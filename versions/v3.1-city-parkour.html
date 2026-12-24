@@ -272,6 +272,7 @@
     </div>
     <div class="top-right">
       <select class="ver-select" id="verSelect" aria-label="Switch version">
+        <option value="v3.2">v3.2 · 300m Trash Only Up</option>
         <option value="v3.1" selected>v3.1 · 300m Sky Parkour</option>
         <option value="v3.0">v3.0 · City + Editor</option>
         <option value="v2.4">v2.4 · Single 108m</option>
@@ -347,7 +348,8 @@ var IN_SUB = window.location.pathname.indexOf('/versions/') !== -1;
   if(!sel) return;
   sel.addEventListener('change', function(){
     var map = {
-      'v3.1': IN_SUB ? '../index.html' : 'index.html',
+      'v3.2': IN_SUB ? '../index.html' : 'index.html',
+      'v3.1': IN_SUB ? 'v3.1-city-parkour.html' : 'versions/v3.1-city-parkour.html',
       'v3.0': IN_SUB ? 'v3.0-city-editor.html' : 'versions/v3.0-city-editor.html',
       'v2.4': IN_SUB ? 'v2.4-single-tower.html' : 'versions/v2.4-single-tower.html',
       'v2.3': IN_SUB ? 'v2.3-center-and-walls.html' : 'versions/v2.3-center-and-walls.html',

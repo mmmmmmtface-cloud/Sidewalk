@@ -1,18 +1,18 @@
-# Sidewalk — Cube Hopper v3.1 (Cartoon City + 300m Sky Parkour & Editor)
+# Sidewalk — Cube Hopper v3.2 (300m Trash Parkour · Only Up)
 
-A crisp, zero-dependency 3D platformer, walkable **Cartoon City**, **300m Sky Parkour**, and **in-game City Editor** built with pure vanilla WebGL2 (no Three.js) and smooth cartoon 3D models created with **Sculta 0.5.0**:
+A crisp, zero-dependency 3D **Only-Up Trash Parkour** built in pure vanilla WebGL2 (no Three.js) matching the exact architectural slate-blue atrium style from the original GDScript game, with real **2048×2048 9-tap PCF cast shadows** and **10 smooth Sculta 3D trash models**:
 
-- **300m Cartoon Sky Parkour:** Starting right behind Town Square, climb 112 colorful platforms, moving sky platforms, and super-bouncy Sculta sky sofas all the way up to **300m**—with checkpoints every 25m and **3 enterable Sky Houses** at **100m** (*Cloud Cottage*), **200m** (*Starlight Villa*), and **300m** (*Sky King's Palace*)!
-- **Walk Into Literally Every House:** Every ground and sky house has a real swinging hinged 3D **Door** and a full furnished living room inside — complete with a bouncy **Sculta Sofa**, **Coffee Table**, **Cherry Pie**, rug, glowing floor lamp, potted plant, and bookshelf!
-- **Built-In City Editor (`EDIT CITY` / `B`):** Click anywhere to place new enterable **Houses**, **Sofas**, **Pies**, **Trees**, **Streetlamps**, **Fountains**, **Jump Blocks**, or **Super Bounce Pads** — rotate 90°, switch color themes (`Terracotta`, `Mint`, `Sunny`, `Sky Blue`, `Lavender`, `Coral`), undo/delete, auto-saved to your browser, and immediately walk inside every house you place!
+- **Pure 300m Only-Up Trash Climb (No Editor):** Climb **112 strictly upward trash platforms** from `0m` straight up to `300.0m` inside the towering sunlit skylight atrium—ridged bottle caps, red-and-white striped soda cups, takeout coffee cups, glossy metallic soda cans, cardboard pizza boxes, 7-stripe drinking straw bridges, fluted trash cans, bouncy teal trash can lids, and crumpled paper balls!
+- **27 Golden Gems, Optional 25m Checkpoints & 300m Crown Trophy:** Real Only-Up gravity falls, optional `C` checkpoint warp every 25m, and the Golden Crown Trash Can Trophy at `300m`.
 
-**Play latest (v3.1 · 300m Sky Parkour):** https://mmmmmmtface-cloud.github.io/Sidewalk/
+**Play latest (v3.2 · 300m Trash Only Up):** https://mmmmmmtface-cloud.github.io/Sidewalk/
 
 ## Saved Versions (All Playable)
 
 | Version | Highlights | Direct Link |
 | :--- | :--- | :--- |
-| **v3.1 (Latest)** | Cartoon City + Editor + towering **300m Sky Parkour** (112 platforms, moving pads, bouncy Sculta sofas, 25m checkpoints, enterable Sky Houses at **100m**, **200m**, and **300m**, + Bounce Pad editor tool) | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v3.1-city-parkour.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.1-city-parkour.html) |
+| **v3.2 (Latest)** | **300m Trash Parkour (Only Up)** in the exact original GDScript atrium style (no editor, 2048×2048 PCF shadows, 10 sculpted Sculta trash models, 112 strictly upward steps, 27 golden gems, 300m Golden Crown Trash Can) | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v3.2-trash-only-up.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.2-trash-only-up.html) |
+| **v3.1** | Cartoon City + Editor + towering 300m Sky Parkour (112 platforms, moving pads, bouncy Sculta sofas, 25m checkpoints, enterable Sky Houses at 100m, 200m, and 300m) | [`v3.1-city-parkour.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.1-city-parkour.html) |
 | **v3.0** | Walkable **Cartoon City** (enter every house with swinging doors, sofas & cherry pies!) + live **City Editor** to build & customize your own town | [`v3.0-city-editor.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.0-city-editor.html) |
 | **v2.4** | Based on v2.2 with **one single `1.8×` (`108m`) tower**, **zero floating platforms up**, and enemies patrolling the climb | [`v2.4-single-tower.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.4-single-tower.html) |
 | **v2.3** | Single colossal `3.35×` (`201m`) tower dead-center in a `112m × 112m` room with 48 tower-only enemies + 50–70% harder enemy-free 4-wall parkour gauntlet | [`v2.3-center-and-walls.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.3-center-and-walls.html) |
