@@ -298,8 +298,8 @@
 <body>
 <div id="ldr">
   <div class="ring"></div>
-  <div id="ldrMsg">Loading Cube Hopper v2.0…</div>
-  <div class="sub">Building 200m mega parkour tower &amp; AI rival</div>
+  <div id="ldrMsg">Loading Cube Hopper v2.1…</div>
+  <div class="sub">Building giant 1.8× colossal 208m parkour tower</div>
 </div>
 
 <canvas id="c"></canvas>
@@ -319,7 +319,8 @@
     <div class="top-right">
       <div class="pill" id="time">0.0s</div>
       <select class="ver-select" id="verSelect" aria-label="Switch game version" title="Switch saved game version">
-        <option value="v2.0" selected>v2.0 · 200m</option>
+        <option value="v2.1" selected>v2.1 · Giant 208m</option>
+        <option value="v2.0">v2.0 · 200m</option>
         <option value="v1.2">v1.2 · 60m Race</option>
         <option value="v1.1">v1.1 · 60m Parkour</option>
         <option value="v1.0">v1.0 · Crisp WebGL</option>
@@ -340,12 +341,12 @@
 
   <div id="countdown">
     <div id="cdNum">3</div>
-    <div id="cdSub">RACE TO THE 200M SUMMIT</div>
+    <div id="cdSub">RACE TO THE 208M SUMMIT</div>
   </div>
 
   <div id="raceTrack" aria-label="Race altitude tracker">
     <div id="racePos">1ST</div>
-    <div class="rt-lbl">200m</div>
+    <div class="rt-lbl">208m</div>
     <div class="rt-bar">
       <div class="rt-dot" id="rtAi" style="bottom:0%"></div>
       <div class="rt-dot" id="rtYou" style="bottom:0%"></div>
@@ -384,7 +385,8 @@
   sel.addEventListener('change', function(){
     var inSub = window.location.pathname.indexOf('/versions/') !== -1;
     var map = {
-      'v2.0': inSub ? '../index.html' : 'index.html',
+      'v2.1': inSub ? '../index.html' : 'index.html',
+      'v2.0': inSub ? 'v2.0-mega-200m.html' : 'versions/v2.0-mega-200m.html',
       'v1.2': inSub ? 'v1.2-race-ai-60m.html' : 'versions/v1.2-race-ai-60m.html',
       'v1.1': inSub ? 'v1.1-parkour-60m.html' : 'versions/v1.1-parkour-60m.html',
       'v1.0': inSub ? 'v1.0-crisp-webgl.html' : 'versions/v1.0-crisp-webgl.html'
@@ -395,9 +397,10 @@
 })();
 
 /* ==================== CONSTANTS & WORLD DATA ==================== */
-var GRAV = 23, SPEED = 6.6, JUMP1 = 10.4, JUMP2 = 9.3, HALF = 0.5, NEAR = 0.18, FAR = 380;
-var RX0 = -15.5, RX1 = 15.5, RZ0 = -7.0, RZ1 = 43.0, RY1 = 228.0;
-var TOWER_X = 7.0, TOWER_Z = 34.0, SUMMIT_Y = 200.0;
+var GRAV = 23, SPEED = 7.4, JUMP1 = 11.4, JUMP2 = 10.2, HALF = 0.5, NEAR = 0.18, FAR = 460;
+var RX0 = -36.0, RX1 = 36.0, RZ0 = -14.0, RZ1 = 76.0, RY1 = 240.0;
+var ORIG_TX = 7.0, ORIG_TZ = 34.0;
+var TOWER_X = 0.0, TOWER_Z = 44.0, SUMMIT_Y = 208.0;
 
 // World-space directional sun light (from upper-front-right-ish for crisp sculpted lighting)
 var LIGHT_DIR = (function(){
@@ -429,16 +432,14 @@ var GEM_POS = [
   [5, 3.45, 13.5], [1.5, 4.75, 17.5], [-1.5, 5.85, 21], [0, 2.35, 24]
 ];
 var TOWER_GEM_POS = [
-  [7.15, 12.15, 32.73], [6.88, 21.84, 35.48], [7.15, 31.95, 34.1], [9.35, 41.23, 32.18],
-  [6.6, 51.13, 33.0], [5.78, 60.93, 32.73], [7.0, 201.15, 34.0]
+  [0.0, 209.2, 44.0]
 ];
 
 var TOWER_TIERS = [
-  { yOff: 0.0,   deg: 0 },
-  { yOff: 56.0,  deg: 90 },
-  { yOff: 112.0, deg: 180 }
+  { yOff: 0.0,   deg: 0,  scale: 1.8 },
+  { yOff: 100.0, deg: 90, scale: 1.8 }
 ];
-var RACE_ROUTE = [[1.0,0,1.5],[7.0,200.0,34.0]];
+var RACE_ROUTE = [[1.0,0,1.5],[0.0,208.0,44.0]];
 
 var towerColliders = [];
 var colliders = boxes.slice();
@@ -1248,12 +1249,12 @@ function step(dt){
     if(surf >= 8.0 && p.y >= cpH + 10.0){
       setCheckpoint(p.x, p.y, p.z);
     }
-    if(!G.summitReached && surf >= 199.0){
+    if(!G.summitReached && surf >= SUMMIT_Y - 1.2){
       G.summitReached = true;
-      setCheckpoint(p.x, p.y, p.z, '200m SUMMIT REACHED!!');
+      setCheckpoint(p.x, p.y, p.z, Math.round(SUMMIT_Y) + 'm SUMMIT REACHED!!');
       puff(p.x, p.y + 0.6, p.z, 34, [1.0, 0.90, 0.40], 2.2, 1.8);
     }
-    if(RACE.active && RACE.state === 'racing' && surf >= 199.0){
+    if(RACE.active && RACE.state === 'racing' && surf >= SUMMIT_Y - 1.2){
       finishRace(true);
     }
   } else {
@@ -1713,15 +1714,15 @@ var MAIN_FS = GLSL_FS_HEAD + [
   '  float dist = length(uCamPos - vWorld);',
 
   '  if(uMatType == 6){',
-  '    // Sunlit twilight-to-amber skylight ceiling with crisp architectural mullions',
-  '    vec2 uv = vec2((vWorld.x + 15.5) / 31.0, (vWorld.z + 7.0) / 50.0);',
+  '    // Sunlit twilight-to-amber giant skylight ceiling with crisp architectural mullions',
+  '    vec2 uv = vec2((vWorld.x + 36.0) / 72.0, (vWorld.z + 14.0) / 90.0);',
   '    vec3 skyA = vec3(0.08, 0.14, 0.28);',
   '    vec3 skyB = vec3(0.24, 0.36, 0.58);',
   '    vec3 skyWarm = vec3(0.95, 0.68, 0.44);',
   '    vec3 sky = mix(skyA, skyB, smoothstep(0.0, 1.0, 1.0 - uv.y * 0.7));',
   '    float sunAmt = pow(max(0.0, dot(normalize(vWorld - uCamPos), L)), 5.0);',
   '    sky += skyWarm * (0.28 * sunAmt + 0.14 * smoothstep(0.4, 1.0, 1.0 - uv.x));',
-  '    float beam = gridLine(vWorld.xz / 7.75, 1.6);',
+  '    float beam = gridLine(vWorld.xz / 12.0, 1.6);',
   '    vec3 outSky = mix(sky, vec3(0.06, 0.09, 0.15), beam * 0.72);',
   '    SET_FRAG(vec4(pow(acesTone(outSky), vec3(1.0 / 2.2)), 1.0));',
   '    return;',
@@ -1742,7 +1743,7 @@ var MAIN_FS = GLSL_FS_HEAD + [
   '  float ao = 1.0;',
 
   '  if(uMatType == 4){',
-  '    // Crisp architectural tiled concrete floor',
+  '    // Crisp architectural tiled concrete floor across wide 72m x 90m atrium',
   '    vec2 tileCoord = vWorld.xz * 0.5;',
   '    vec2 tid = floor(tileCoord);',
   '    float checker = mod(tid.x + tid.y, 2.0);',
@@ -1750,32 +1751,32 @@ var MAIN_FS = GLSL_FS_HEAD + [
   '    albedo = vec3(0.115, 0.145, 0.215) * (0.94 + 0.06 * checker + 0.04 * (h - 0.5));',
   '    float g = gridLine(tileCoord, 1.15);',
   '    float gMajor = gridLine(vWorld.xz * 0.125, 1.35);',
-  '    float gFade = 1.0 - smoothstep(26.0, 62.0, dist);',
+  '    float gFade = 1.0 - smoothstep(42.0, 108.0, dist);',
   '    albedo = mix(albedo, vec3(0.24, 0.31, 0.44), g * 0.42 * gFade);',
   '    albedo = mix(albedo, vec3(0.32, 0.42, 0.58), gMajor * 0.35 * gFade);',
   '    // Crisp wall-floor perimeter AO',
-  '    float edgeX = min(vWorld.x - (-15.5), 15.5 - vWorld.x);',
-  '    float edgeZ = min(vWorld.z - (-7.0), 43.0 - vWorld.z);',
-  '    ao *= 0.62 + 0.38 * smoothstep(0.0, 2.2, min(edgeX, edgeZ));',
+  '    float edgeX = min(vWorld.x - (-36.0), 36.0 - vWorld.x);',
+  '    float edgeZ = min(vWorld.z - (-14.0), 76.0 - vWorld.z);',
+  '    ao *= 0.62 + 0.38 * smoothstep(0.0, 3.0, min(edgeX, edgeZ));',
   '    specPow = 36.0; specStr = 0.12; rimStr = 0.0;',
   '  } else if(uMatType == 5){',
-  '    // Crisp sunlit architectural atrium walls rising 228m toward the sky',
-  '    float hNorm = clamp(vWorld.y / 228.0, 0.0, 1.0);',
+  '    // Crisp sunlit architectural atrium walls rising 240m toward the sky',
+  '    float hNorm = clamp(vWorld.y / 240.0, 0.0, 1.0);',
   '    vec3 lowWall = vec3(0.075, 0.105, 0.175);',
   '    vec3 midWall = vec3(0.145, 0.215, 0.345);',
   '    vec3 hiWall  = vec3(0.240, 0.340, 0.500);',
   '    albedo = hNorm < 0.5 ? mix(lowWall, midWall, hNorm * 2.0) : mix(midWall, hiWall, (hNorm - 0.5) * 2.0);',
   '    // Architectural baseboard plinth',
-  '    float plinth = 1.0 - smoothstep(0.42, 0.48, vWorld.y);',
+  '    float plinth = 1.0 - smoothstep(0.45, 0.52, vWorld.y);',
   '    albedo = mix(albedo, vec3(0.045, 0.062, 0.105), plinth);',
   '    // Derivative-antialiased wall panel joints',
-  '    vec2 wallUV = abs(N.x) > 0.5 ? vec2(vWorld.z / 6.2, vWorld.y / 3.5) : vec2(vWorld.x / 6.2, vWorld.y / 3.5);',
+  '    vec2 wallUV = abs(N.x) > 0.5 ? vec2(vWorld.z / 9.0, vWorld.y / 5.0) : vec2(vWorld.x / 9.0, vWorld.y / 5.0);',
   '    float seam = gridLine(wallUV, 1.05);',
   '    albedo = mix(albedo, vec3(0.24, 0.31, 0.45), seam * 0.22 * (1.0 - plinth));',
   '    // Corner AO',
-  '    float dC = abs(N.x) > 0.5 ? min(vWorld.z - (-7.0), 43.0 - vWorld.z) : min(vWorld.x - (-15.5), 15.5 - vWorld.x);',
-  '    ao *= 0.66 + 0.34 * smoothstep(0.0, 3.0, dC);',
-  '    ao *= 0.76 + 0.24 * smoothstep(0.0, 1.8, vWorld.y);',
+  '    float dC = abs(N.x) > 0.5 ? min(vWorld.z - (-14.0), 76.0 - vWorld.z) : min(vWorld.x - (-36.0), 36.0 - vWorld.x);',
+  '    ao *= 0.66 + 0.34 * smoothstep(0.0, 4.0, dC);',
+  '    ao *= 0.76 + 0.24 * smoothstep(0.0, 2.2, vWorld.y);',
   '    specPow = 18.0; specStr = 0.05; rimStr = 0.0;',
   '  } else if(uMatType == 1){',
   '    // Beveled parkour platform blocks',
@@ -2315,10 +2316,10 @@ var currentShadowZone = -1;
 
 function computeLightVP(yMin, yMax){
   var yc = (yMin + yMax) * 0.5;
-  var center = [2, yc, 22];
-  var eye = [center[0] + LIGHT_DIR[0]*110, center[1] + LIGHT_DIR[1]*110, center[2] + LIGHT_DIR[2]*110];
+  var center = [TOWER_X, yc, TOWER_Z - 8];
+  var eye = [center[0] + LIGHT_DIR[0]*150, center[1] + LIGHT_DIR[1]*150, center[2] + LIGHT_DIR[2]*150];
   var lv = mat4LookAt(new Float32Array(16), eye, center, [0, 1, 0]);
-  var xs = [RX0, RX1], ys = [yMin, yMax], zs = [RZ0, RZ1];
+  var xs = [-32, 32], ys = [yMin, yMax], zs = [-10, 72];
   var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
   for(var i = 0; i < 2; i++) for(var j = 0; j < 2; j++) for(var k = 0; k < 2; k++){
     var x = xs[i], y = ys[j], z = zs[k];
@@ -2329,25 +2330,28 @@ function computeLightVP(yMin, yMax){
     if(vy < minY) minY = vy; if(vy > maxY) maxY = vy;
     if(vz < minZ) minZ = vz; if(vz > maxZ) maxZ = vz;
   }
-  var lp = mat4Ortho(new Float32Array(16), minX - 1, maxX + 1, minY - 1, maxY + 1, -maxZ - 4, -minZ + 4);
+  var lp = mat4Ortho(new Float32Array(16), minX - 1, maxX + 1, minY - 1, maxY + 1, -maxZ - 6, -minZ + 6);
   mat4Mul(lightVP, lp, lv);
 }
-computeLightVP(0, 68);
+computeLightVP(0, 82);
 
-function makeTierMat(yOff, deg){
+function makeTierMat(yOff, deg, sc){
+  sc = sc || 1.0;
   var rad = deg * Math.PI / 180;
   var c = Math.cos(rad), s = Math.sin(rad);
-  // M = T(TX, yOff, TZ) * Ry(rad) * T(-TX, 0, -TZ)
+  // M = T(TOWER_X, yOff, TOWER_Z) * Ry(rad) * S(sc) * T(-ORIG_TX, 0, -ORIG_TZ)
   var m = mat4Identity();
-  m[0] = c;  m[2] = -s;
-  m[8] = s;  m[10] = c;
-  m[12] = TOWER_X - c * TOWER_X - s * TOWER_Z;
+  m[0] = sc * c;  m[2] = -sc * s;
+  m[5] = sc;
+  m[8] = sc * s;  m[10] = sc * c;
+  m[12] = TOWER_X - sc * (c * ORIG_TX + s * ORIG_TZ);
   m[13] = yOff;
-  m[14] = TOWER_Z + s * TOWER_X - c * TOWER_Z;
+  m[14] = TOWER_Z - sc * (-s * ORIG_TX + c * ORIG_TZ);
   return m;
 }
 var towerTierMats = TOWER_TIERS.map(function(t){
-  return { yOff: t.yOff, deg: t.deg, mat: makeTierMat(t.yOff, t.deg) };
+  var sc = t.scale || 1.8;
+  return { yOff: t.yOff, deg: t.deg, scale: sc, height: 60.5 * sc, mat: makeTierMat(t.yOff, t.deg, sc) };
 });
 
 var towerMesh = null;
@@ -2357,8 +2361,8 @@ var tmpMat = new Float32Array(16);
 function bakeStaticShadowMap(zoneIdx){
   if(zoneIdx == null) zoneIdx = 0;
   currentShadowZone = zoneIdx;
-  var yMin = Math.max(0, zoneIdx * 50 - 8);
-  var yMax = yMin + 78;
+  var yMin = Math.max(0, zoneIdx * 52 - 8);
+  var yMax = yMin + 86;
   computeLightVP(yMin, yMax);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
@@ -2393,7 +2397,7 @@ function bakeStaticShadowMap(zoneIdx){
   if(towerMesh){
     for(var ti = 0; ti < towerTierMats.length; ti++){
       var tm = towerTierMats[ti];
-      if(tm.yOff + 60 >= yMin - 4 && tm.yOff <= yMax + 4){
+      if(tm.yOff + tm.height >= yMin - 4 && tm.yOff <= yMax + 4){
         drawShadowMesh(towerMesh, tm.mat, true);
       }
     }
@@ -2410,34 +2414,38 @@ for(var pmi = 0; pmi < platformMeshes.length; pmi++){
   platformMeshes[pmi].y1 = boxes[pmi].y1;
 }
 
-/* ==================== LOAD OPTIMIZED BINARY TOWER MESH & 200M LAYOUT ==================== */
+/* ==================== LOAD OPTIMIZED BINARY TOWER MESH & GIANT 208M LAYOUT ==================== */
 var ID_MAT = mat4Identity();
 
-function rotateCollider90(c, yOff, deg){
-  var x = c[0], z = c[1], hw = c[2], hd = c[3], y0 = c[4], y1 = c[5];
-  var dx = x - TOWER_X, dz = z - TOWER_Z;
-  var nx = x, nz = z, nhw = hw, nhd = hd;
+function rotateCollider90(c, yOff, deg, sc){
+  sc = sc || 1.0;
+  var x = c[0], z = c[1], hw = c[2] * sc, hd = c[3] * sc, y0 = c[4] * sc, y1 = c[5] * sc;
+  var dx = (x - ORIG_TX) * sc, dz = (z - ORIG_TZ) * sc;
+  var nx = TOWER_X + dx, nz = TOWER_Z + dz, nhw = hw, nhd = hd;
   if(deg === 90){ nx = TOWER_X + dz; nz = TOWER_Z - dx; nhw = hd; nhd = hw; }
   else if(deg === 180){ nx = TOWER_X - dx; nz = TOWER_Z - dz; }
   else if(deg === 270){ nx = TOWER_X - dz; nz = TOWER_Z + dx; nhw = hd; nhd = hw; }
   var ny0 = y0 + yOff, ny1 = y1 + yOff;
-  return { x: nx, z: nz, hw: nhw, hd: nhd, y0: ny0, y1: ny1, oneWay: (ny1 - ny0) < 0.72 };
+  return { x: nx, z: nz, hw: nhw, hd: nhd, y0: ny0, y1: ny1, oneWay: (ny1 - ny0) < 0.72 * sc };
 }
 
 async function loadTowerAssets(){
   try{
     var resArr = await Promise.all([
       fetch('assets/tower.twz'),
-      fetch('assets/tower-200m.json')
+      fetch('assets/tower-200m-giant.json')
     ]);
     var meshResp = resArr[0], colResp = resArr[1];
     if(colResp.ok){
       var colData = await colResp.json();
       if(colData.summitY) SUMMIT_Y = colData.summitY;
+      if(Array.isArray(colData.origPivot)){ ORIG_TX = colData.origPivot[0]; ORIG_TZ = colData.origPivot[1]; }
+      if(Array.isArray(colData.newPivot)){ TOWER_X = colData.newPivot[0]; TOWER_Z = colData.newPivot[1]; }
       if(Array.isArray(colData.towerTiers) && colData.towerTiers.length){
         TOWER_TIERS = colData.towerTiers;
         towerTierMats = TOWER_TIERS.map(function(t){
-          return { yOff: t.yOff, deg: t.deg, mat: makeTierMat(t.yOff, t.deg) };
+          var sc = t.scale || 1.8;
+          return { yOff: t.yOff, deg: t.deg, scale: sc, height: 60.5 * sc, mat: makeTierMat(t.yOff, t.deg, sc) };
         });
       }
       var baseCols = colData.baseColliders || colData.colliders || [];
@@ -2445,10 +2453,10 @@ async function loadTowerAssets(){
       for(var ti = 0; ti < TOWER_TIERS.length; ti++){
         var tr = TOWER_TIERS[ti];
         for(var ci = 0; ci < baseCols.length; ci++){
-          towerColliders.push(rotateCollider90(baseCols[ci], tr.yOff, tr.deg));
+          towerColliders.push(rotateCollider90(baseCols[ci], tr.yOff, tr.deg, tr.scale || 1.8));
         }
       }
-      // Build beveled 3D sky-blocks spiraling up to the 200.0m Golden Summit Platform!
+      // Build beveled 3D sky-blocks spiraling up to the 208.0m Golden Summit Platform!
       var skyCols = [];
       if(Array.isArray(colData.skyBlocks)){
         for(var si = 0; si < colData.skyBlocks.length; si++){
@@ -2457,7 +2465,7 @@ async function loadTowerAssets(){
           var obj = { x: sb.x, z: sb.z, hw: sb.hw, hd: sb.hd, y0: sb.y0, y1: sb.y1, col: colRGB, oneWay: false };
           skyCols.push(obj);
           var cy = (sb.y0 + sb.y1) * 0.5, hy = (sb.y1 - sb.y0) * 0.5;
-          var bm = createBeveledBox(sb.hw, hy, sb.hd, 0.085, colRGB);
+          var bm = createBeveledBox(sb.hw, hy, sb.hd, 0.095, colRGB);
           var mdl = mat4Identity();
           mdl[12] = sb.x; mdl[13] = cy; mdl[14] = sb.z;
           platformMeshes.push({ mesh: bm, model: mdl, y0: sb.y0, y1: sb.y1 });
@@ -2553,8 +2561,8 @@ function bindAndDrawMain(m, modelMat, matType, tint, doubleSided){
 }
 
 function render(t){
-  // Re-bake razor-sharp 2048x2048 shadow map once when crossing a 50m altitude zone
-  var wantZone = Math.max(0, Math.min(3, Math.floor(Math.max(0, G.p.y - 6) / 50)));
+  // Re-bake razor-sharp 2048x2048 shadow map once when crossing a 52m altitude zone
+  var wantZone = Math.max(0, Math.min(3, Math.floor(Math.max(0, G.p.y - 6) / 52)));
   if(towerMesh && wantZone !== currentShadowZone){
     bakeStaticShadowMap(wantZone);
   }
@@ -2623,22 +2631,20 @@ function render(t){
   gl.uniform3fv(mnLoc.uGemGlows, gemGlowArr);
   gl.uniform1fv(mnLoc.uGemAlive, gemAliveArr);
 
-  // 1. Architectural Atrium (Floor, Walls, Open 228m Skylight)
+  // 1. Architectural Atrium (72m x 90m Floor, Walls, Open 240m Skylight)
   bindAndDrawMain(floorMesh, ID_MAT, 4, WHITE, false);
   bindAndDrawMain(wallMesh, ID_MAT, 5, WHITE, false);
   bindAndDrawMain(skylightMesh, ID_MAT, 6, WHITE, true);
 
-  // 2. Beveled Parkour Platforms (Arena + 35 Sky-Blocks up to 200m Golden Summit!)
+  // 2. Beveled Parkour Platforms (Arena + 40 Sky-Blocks up to 208m Golden Summit!)
   for(var bi = 0; bi < platformMeshes.length; bi++){
     bindAndDrawMain(platformMeshes[bi].mesh, platformMeshes[bi].model, 1, WHITE, false);
   }
 
-  // 3. Stacked & Rotated 3D Trash Tower Tiers (0m -> 172m, frustum/range culled!)
+  // 3. Colossal 1.8x Stacked & Rotated 3D Trash Tower Tiers (0m -> 208m!)
   if(towerMesh){
     for(var ti = 0; ti < towerTierMats.length; ti++){
       var tm = towerTierMats[ti];
-      // Keep tiers within 145m vertical range (shows massive skyline above & below without wasting GPU)
-      if(tm.yOff + 62 < EY - 145 || tm.yOff > EY + 145) continue;
       bindAndDrawMain(towerMesh, tm.mat, 0, WHITE, true);
     }
   }
