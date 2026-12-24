@@ -157,11 +157,25 @@
     animation:spin .8s linear infinite;
   }
   #ldr .sub{font-size:12px;color:rgba(212,230,245,.55)}
+  #toast{
+    position:fixed;top:calc(env(safe-area-inset-top) + 68px);left:50%;
+    transform:translateX(-50%) translateY(-10px);
+    padding:8px 18px;border-radius:999px;
+    background:rgba(14,26,48,.82);border:1px solid rgba(110,247,223,.45);
+    color:#d8fff8;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:20;
+  }
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #altVal{color:#7cd4ff;font-weight:750}
+  #btnCp{display:none}
+  #btnCp.on{display:inline-flex;border-color:rgba(110,247,223,.38);color:#7cf7e4}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   @media (max-width:640px){
     .top{padding:calc(env(safe-area-inset-top) + 12px) 14px 0 14px}
-    .pill{font-size:14px;padding:7px 11px}
+    .pill{font-size:13.5px;padding:7px 10px}
     #hint{font-size:12px;padding:8px 14px}
   }
 </style>
@@ -170,7 +184,7 @@
 <div id="ldr">
   <div class="ring"></div>
   <div id="ldrMsg">Loading Cube Hopper…</div>
-  <div class="sub">Preparing 3D trash tower &amp; shadows</div>
+  <div class="sub">Preparing 60m parkour trash tower &amp; shadows</div>
 </div>
 
 <canvas id="c"></canvas>
@@ -180,12 +194,16 @@
     <div class="top-left">
       <div class="pill" id="gems" aria-label="Gems collected">
         <i class="gem-icon" aria-hidden="true"></i>
-        <span id="gcol">0</span><span class="dim">/8</span>
+        <span id="gcol">0</span><span class="dim">/<span id="gtot">16</span></span>
       </div>
+      <div class="pill" id="altPill" aria-label="Altitude">ALT <span id="altVal">0m</span></div>
       <div class="pill" id="bestWrap">BEST <span id="bestVal">—</span></div>
     </div>
     <div class="top-right">
       <div class="pill" id="time">0.0s</div>
+      <button class="icon-btn" id="btnCp" title="Warp to checkpoint (C)" aria-label="Warp to checkpoint">
+        <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      </button>
       <button class="icon-btn" id="btnReset" title="Restart run (R)" aria-label="Restart run">
         <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
@@ -195,6 +213,7 @@
       </button>
     </div>
   </div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <div id="stickBase"></div>
   <div id="knob"></div>
@@ -217,8 +236,8 @@
 'use strict';
 
 /* ==================== CONSTANTS & WORLD DATA ==================== */
-var GRAV = 23, SPEED = 6.6, JUMP1 = 10.3, JUMP2 = 9.1, HALF = 0.5, NEAR = 0.18, FAR = 220;
-var RX0 = -15.5, RX1 = 15.5, RZ0 = -7.0, RZ1 = 43.0, RY1 = 63.0;
+var GRAV = 23, SPEED = 6.6, JUMP1 = 10.4, JUMP2 = 9.3, HALF = 0.5, NEAR = 0.18, FAR = 240;
+var RX0 = -15.5, RX1 = 15.5, RZ0 = -7.0, RZ1 = 43.0, RY1 = 74.0;
 var TOWER_X = 7.0, TOWER_Z = 34.0;
 
 // World-space directional sun light (from upper-front-right-ish for crisp sculpted lighting)
@@ -250,14 +269,34 @@ var GEM_POS = [
   [0.5, 2.05, 7], [-7, 3.15, 5], [8, 3.95, 6], [-4.5, 2.55, 13],
   [5, 3.45, 13.5], [1.5, 4.75, 17.5], [-1.5, 5.85, 21], [0, 2.35, 24]
 ];
+var TOWER_GEM_POS = [
+  [2.2, 8.64, 30.25], [3.58, 17.25, 29.15], [7.98, 21.57, 39.88], [9.35, 30.5, 38.5],
+  [4.4, 37.94, 39.88], [2.75, 43.96, 29.7], [7.43, 50.85, 28.05], [5.78, 60.95, 32.73]
+];
 
 var towerColliders = [];
 var colliders = boxes.slice();
+var colliderBuckets = [];
+var BUCKET_H = 3.0;
+function rebuildColliderBuckets(){
+  colliderBuckets = [];
+  for(var i = 0; i < colliders.length; i++){
+    var b = colliders[i];
+    var b0 = Math.max(0, Math.floor((b.y0 - 0.5) / BUCKET_H));
+    var b1 = Math.max(b0, Math.floor((b.y1 + 0.8) / BUCKET_H));
+    for(var k = b0; k <= b1; k++){
+      if(!colliderBuckets[k]) colliderBuckets[k] = [];
+      colliderBuckets[k].push(b);
+    }
+  }
+}
+rebuildColliderBuckets();
 
 /* ==================== GAME STATE ==================== */
 var G = {
   p: { x:0, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0 },
-  gems: [], parts: [], collected: 0, elapsed: 0, won: false, started: false
+  gems: [], parts: [], collected: 0, elapsed: 0, won: false, started: false,
+  cp: null, summitReached: false
 };
 var input = { sx:0, sy:0, jumpBuf:0, coyote:0 };
 var cam = { x:0, y:6.2, z:-7.7, tx:0, ty:1.35, tz:3.2, shake:0 };
@@ -333,9 +372,14 @@ function sfxLand(impact){
 function sfxGem(count){
   unlockAudio();
   var scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
-  var f = scale[Math.min(count - 1, scale.length - 1)];
+  var f = scale[(count - 1) % scale.length] * (count > 8 ? 1.122 : 1.0);
   playTone(f, f * 1.005, 0.22, 'sine', 0.12, 0);
   playTone(f * 1.5, f * 1.505, 0.20, 'triangle', 0.06, 0.055);
+}
+function sfxCheckpoint(){
+  unlockAudio();
+  playTone(587.33, 587.33, 0.14, 'triangle', 0.08, 0);
+  playTone(880.00, 880.00, 0.22, 'sine', 0.09, 0.06);
 }
 function sfxWin(){
   unlockAudio();
@@ -346,18 +390,29 @@ function sfxWin(){
 }
 
 /* ==================== HUD & PERSISTENCE ==================== */
-var BEST_KEY = 'cube_hopper_best_v2';
+var BEST_KEY = 'cube_hopper_parkour_best_v1';
 var bestTime = parseFloat(localStorage.getItem(BEST_KEY) || '0') || 0;
 var elGcol = document.getElementById('gcol'),
+    elGtot = document.getElementById('gtot'),
     elGems = document.getElementById('gems'),
+    elAlt = document.getElementById('altVal'),
     elTime = document.getElementById('time'),
     elHint = document.getElementById('hint'),
     elBestWrap = document.getElementById('bestWrap'),
     elBestVal = document.getElementById('bestVal'),
+    elBtnCp = document.getElementById('btnCp'),
+    elToast = document.getElementById('toast'),
     elWin = document.getElementById('win'),
     elWinTime = document.getElementById('wintime'),
     elWinBest = document.getElementById('winbest');
-var lastGcol = -1, lastTime = '';
+var lastGcol = -1, lastTime = '', lastAlt = -1, toastTimer = null;
+
+function showToast(msg){
+  elToast.textContent = msg;
+  elToast.classList.add('on');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ elToast.classList.remove('on'); }, 2000);
+}
 
 function updateBestUI(){
   if(bestTime > 0){
@@ -372,9 +427,9 @@ function setTouchMode(on){
   isTouch = !!on;
   document.body.classList.toggle('touch-mode', isTouch);
   if(isTouch){
-    elHint.innerHTML = 'Drag bottom-left to move · drag right to look<br>Tap JUMP twice for a double jump';
+    elHint.innerHTML = 'Drag bottom-left to move · drag right to look<br>Climb the 60m trash tower · Tap JUMP twice for double jump';
   } else {
-    elHint.innerHTML = '<kbd>WASD</kbd> move · <kbd>Space</kbd> jump / double jump · Drag to orbit · Scroll to zoom · <kbd>R</kbd> restart';
+    elHint.innerHTML = '<kbd>WASD</kbd> move · <kbd>Space</kbd> double jump · Climb the 60m tower! · <kbd>C</kbd> checkpoint · <kbd>R</kbd> restart';
   }
 }
 setTouchMode(isTouch);
@@ -390,14 +445,52 @@ function syncHud(){
     }
     lastGcol = G.collected;
   }
+  var alt = Math.max(0, Math.round(G.p.y - HALF));
+  if(alt !== lastAlt){ elAlt.textContent = alt + 'm'; lastAlt = alt; }
   var t = G.elapsed.toFixed(1) + 's';
   if(t !== lastTime){ elTime.textContent = t; lastTime = t; }
 }
 
+function buildGems(){
+  var list = [];
+  for(var i = 0; i < GEM_POS.length; i++){
+    var g = GEM_POS[i];
+    list.push({ x:g[0], y:g[1], z:g[2], alive:true, ph: Math.random()*6.283, kind: 0 });
+  }
+  for(var j = 0; j < TOWER_GEM_POS.length; j++){
+    var tg = TOWER_GEM_POS[j];
+    list.push({
+      x:tg[0], y:tg[1], z:tg[2], alive:true, ph: Math.random()*6.283,
+      kind: (j === TOWER_GEM_POS.length - 1) ? 2 : 1
+    });
+  }
+  return list;
+}
+
+function setCheckpoint(x, y, z, label){
+  var h = Math.max(0, Math.round(y - HALF));
+  G.cp = { x: x, y: y, z: z, h: h };
+  elBtnCp.classList.add('on');
+  sfxCheckpoint();
+  showToast(label || ('CHECKPOINT · ' + h + 'm'));
+}
+
+function warpToCheckpoint(){
+  if(!G.cp) return;
+  var p = G.p;
+  p.x = G.cp.x; p.y = G.cp.y + 0.12; p.z = G.cp.z;
+  p.vx = p.vy = p.vz = 0; p.grounded = false; p.jumps = 0;
+  sfxCheckpoint();
+  puff(p.x, p.y, p.z, 16, [0.42, 0.98, 0.88], 1.4, 1.1);
+}
+
 function resetGame(){
   G.p = { x:0, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0 };
-  G.gems = GEM_POS.map(function(g){ return { x:g[0], y:g[1], z:g[2], alive:true, ph: Math.random()*6.283 }; });
+  G.gems = buildGems();
+  elGtot.textContent = G.gems.length;
   G.parts = []; G.collected = 0; G.elapsed = 0; G.won = false; G.started = false;
+  G.cp = null; G.summitReached = false;
+  elBtnCp.classList.remove('on');
   cam.x = 0; cam.y = 6.2; cam.z = -7.7; cam.tx = 0; cam.ty = 1.35; cam.tz = 3.2; cam.shake = 0;
   input.sx = 0; input.sy = 0; input.jumpBuf = 0; input.coyote = 0;
   camYaw = 0; camPitch = 0.52; camDist = 9.4; camDistTarget = 9.4;
@@ -406,6 +499,7 @@ function resetGame(){
   elWinBest.classList.remove('on');
   hinted = false;
   elHint.classList.remove('hide');
+  lastGcol = -1; lastAlt = -1;
   syncHud();
 }
 
@@ -476,8 +570,8 @@ window.addEventListener('pointermove', function(e){
     var sens = e.pointerType === 'touch' ? 0.0085 : 0.0068;
     camYaw += dx * sens;
     camPitch += dy * (sens * 0.65);
-    if(camPitch < -0.32) camPitch = -0.32;
-    if(camPitch > 1.05) camPitch = 1.05;
+    if(camPitch < -0.50) camPitch = -0.50;
+    if(camPitch > 1.24) camPitch = 1.24;
     oX = e.clientX; oY = e.clientY;
     hideHint();
   }
@@ -498,7 +592,7 @@ window.addEventListener('pointercancel', function(e){
   if(e.pointerId === oId) oId = null;
 });
 window.addEventListener('wheel', function(e){
-  camDistTarget = Math.max(5.2, Math.min(16.5, camDistTarget + e.deltaY * 0.008));
+  camDistTarget = Math.max(5.2, Math.min(18.0, camDistTarget + e.deltaY * 0.008));
 }, { passive:true });
 
 jumpEl.addEventListener('pointerdown', function(e){ e.preventDefault(); pressJump(); }, { passive:false });
@@ -514,6 +608,7 @@ window.addEventListener('keydown', function(e){
     if(G.won){ resetGame(); return; }
     pressJump();
   }
+  if(e.code === 'KeyC') warpToCheckpoint();
   if(e.code === 'KeyR') resetGame();
   if(e.code === 'KeyM') toggleMute();
 });
@@ -527,6 +622,7 @@ function toggleMute(){
   document.getElementById('icoSoundOn').style.display = muted ? 'none' : '';
   document.getElementById('icoSoundOff').style.display = muted ? '' : 'none';
 }
+document.getElementById('btnCp').addEventListener('click', warpToCheckpoint);
 document.getElementById('btnMute').addEventListener('click', toggleMute);
 document.getElementById('btnReset').addEventListener('click', resetGame);
 document.getElementById('again').addEventListener('click', resetGame);
@@ -545,21 +641,36 @@ function readKeys(dt){
 }
 
 /* ==================== PHYSICS ==================== */
+function nearbyColliders(yMin, yMax){
+  var b0 = Math.max(0, Math.floor((yMin - 0.5) / BUCKET_H));
+  var b1 = Math.max(b0, Math.floor((yMax + 0.5) / BUCKET_H));
+  if(b0 === b1) return colliderBuckets[b0] || [];
+  var out = [];
+  for(var k = b0; k <= b1; k++){
+    var arr = colliderBuckets[k];
+    if(arr) for(var i = 0; i < arr.length; i++) out.push(arr[i]);
+  }
+  return out;
+}
+
 function surfaceAt(x, z, footPrev){
   var best = -1e9;
   if(x > RX0 - 1 && x < RX1 + 1 && z > RZ0 - 1 && z < RZ1 + 1) best = 0;
-  for(var i = 0; i < colliders.length; i++){
-    var b = colliders[i];
+  var list = nearbyColliders(footPrev - 2.5, footPrev + 0.6);
+  for(var i = 0; i < list.length; i++){
+    var b = list[i];
     if(x + HALF > b.x - b.hw && x - HALF < b.x + b.hw && z + HALF > b.z - b.hd && z - HALF < b.z + b.hd){
-      if(b.y1 <= footPrev + 0.05 && b.y1 > best) best = b.y1;
+      if(b.y1 <= footPrev + 0.14 && b.y1 > best) best = b.y1;
     }
   }
   return best;
 }
 function overlaps(b, x, y, z){
+  // Thin overhanging props (straws, cardboard slabs, lids) are forgiving jump-up ledges
+  if(b.oneWay) return false;
   return x + HALF > b.x - b.hw && x - HALF < b.x + b.hw &&
          z + HALF > b.z - b.hd && z - HALF < b.z + b.hd &&
-         y + HALF > b.y0 + 0.05 && y - HALF < b.y1 - 0.05;
+         y + HALF > b.y0 + 0.06 && y - HALF < b.y1 - 0.06;
 }
 function puff(x, y, z, n, col, spread, speedUp){
   for(var i = 0; i < n; i++){
@@ -594,7 +705,7 @@ function step(dt){
     tx = (fwx * (-sy) + rgx * sx) * SPEED;
     tz = (fwz * (-sy) + rgz * sx) * SPEED;
   }
-  var rate = p.grounded ? 16 : 8.0;
+  var rate = p.grounded ? 16 : 8.2;
   var k = 1 - Math.exp(-rate * dt);
   p.vx += (tx - p.vx) * k;
   p.vz += (tz - p.vz) * k;
@@ -623,7 +734,7 @@ function step(dt){
   p.y += p.vy * dt;
 
   var footPrev = prevY - HALF;
-  var surf = surfaceAt(p.x, p.z, footPrev + 0.03);
+  var surf = surfaceAt(p.x, p.z, footPrev + 0.05);
   var newFoot = p.y - HALF;
   if(p.vy <= 0 && newFoot <= surf){
     var impact = Math.abs(p.vy);
@@ -637,12 +748,25 @@ function step(dt){
       if(impact > 9.5) cam.shake = Math.min(0.28, impact * 0.014);
     }
     p.grounded = true; p.jumps = 0; input.coyote = 0;
+
+    // Auto parkour checkpoints as the player climbs higher up the 60m tower
+    var cpH = G.cp ? G.cp.y : 5.0;
+    if(surf >= 6.0 && p.y >= cpH + 7.5){
+      setCheckpoint(p.x, p.y, p.z);
+    }
+    if(!G.summitReached && surf >= 55.2){
+      G.summitReached = true;
+      setCheckpoint(p.x, p.y, p.z, 'SUMMIT REACHED · ' + Math.round(surf) + 'm!');
+      puff(p.x, p.y + 0.6, p.z, 26, [1.0, 0.90, 0.40], 2.0, 1.6);
+    }
   } else {
     if(p.vy > 0){
-      for(var i = 0; i < colliders.length; i++){
-        var b = colliders[i];
+      var nearUp = nearbyColliders(prevY, p.y + HALF + 0.4);
+      for(var i = 0; i < nearUp.length; i++){
+        var b = nearUp[i];
+        if(b.oneWay) continue;
         if(p.x + HALF > b.x - b.hw && p.x - HALF < b.x + b.hw && p.z + HALF > b.z - b.hd && p.z - HALF < b.z + b.hd){
-          if(prevY + HALF <= b.y0 + 0.04 && p.y + HALF > b.y0){
+          if(prevY + HALF <= b.y0 + 0.05 && p.y + HALF > b.y0){
             p.y = b.y0 - HALF; p.vy = 0;
           }
         }
@@ -651,22 +775,33 @@ function step(dt){
     if(p.grounded){ input.coyote = 0.11; p.grounded = false; }
   }
 
-  /* X axis collision */
+  /* X axis collision with smooth 0.28u step-up over bumpy caps/paper */
+  var nearSide = nearbyColliders(p.y - HALF - 0.2, p.y + HALF + 0.2);
   p.x += p.vx * dt;
-  for(var j = 0; j < colliders.length; j++){
-    var bx = colliders[j];
+  for(var j = 0; j < nearSide.length; j++){
+    var bx = nearSide[j];
     if(overlaps(bx, p.x, p.y, p.z)){
-      p.x = p.vx > 0 ? bx.x - bx.hw - HALF : bx.x + bx.hw + HALF;
-      p.vx = 0;
+      var stepDyX = bx.y1 - (p.y - HALF);
+      if(stepDyX > 0 && stepDyX <= 0.28 && p.vy <= 1.0){
+        p.y = bx.y1 + HALF;
+      } else {
+        p.x = p.vx > 0 ? bx.x - bx.hw - HALF : bx.x + bx.hw + HALF;
+        p.vx = 0;
+      }
     }
   }
-  /* Z axis collision */
+  /* Z axis collision with smooth 0.28u step-up */
   p.z += p.vz * dt;
-  for(var q = 0; q < colliders.length; q++){
-    var bz = colliders[q];
+  for(var q = 0; q < nearSide.length; q++){
+    var bz = nearSide[q];
     if(overlaps(bz, p.x, p.y, p.z)){
-      p.z = p.vz > 0 ? bz.z - bz.hd - HALF : bz.z + bz.hd + HALF;
-      p.vz = 0;
+      var stepDyZ = bz.y1 - (p.y - HALF);
+      if(stepDyZ > 0 && stepDyZ <= 0.28 && p.vy <= 1.0){
+        p.y = bz.y1 + HALF;
+      } else {
+        p.z = p.vz > 0 ? bz.z - bz.hd - HALF : bz.z + bz.hd + HALF;
+        p.vz = 0;
+      }
     }
   }
 
@@ -708,12 +843,18 @@ function step(dt){
     var gm = G.gems[g];
     if(!gm.alive) continue;
     var dx = p.x - gm.x, dy = p.y - gm.y, dz = p.z - gm.z;
-    if(dx * dx + dy * dy + dz * dz < 1.05){
+    var pickupR2 = gm.kind === 2 ? 1.55 : 1.15;
+    if(dx * dx + dy * dy + dz * dz < pickupR2){
       gm.alive = false;
       G.collected++;
       face.expr = 1; face.exprT = 0.95;
       sfxGem(G.collected);
-      puff(gm.x, gm.y, gm.z, 18, [1.0, 0.85, 0.34], 1.5, 1.35);
+      var pCol = gm.kind === 1 ? [1.0, 0.42, 0.78] : (gm.kind === 2 ? [1.0, 0.95, 0.50] : [1.0, 0.85, 0.34]);
+      puff(gm.x, gm.y, gm.z, gm.kind === 2 ? 32 : 18, pCol, gm.kind === 2 ? 2.1 : 1.5, 1.4);
+      if(gm.kind >= 1){
+        setCheckpoint(p.x, Math.max(p.y, gm.y - 0.35), p.z,
+          gm.kind === 2 ? 'CROWN GEM! · 60m SUMMIT' : ('TOWER GEM · ' + Math.round(gm.y) + 'm'));
+      }
       if(G.collected >= G.gems.length) win();
     }
   }
@@ -744,7 +885,7 @@ function win(){
     updateBestUI();
     elWinBest.classList.add('on');
   }
-  elWinTime.textContent = G.elapsed.toFixed(2) + 's  ·  8 / 8 gems';
+  elWinTime.textContent = G.elapsed.toFixed(2) + 's  ·  ' + G.gems.length + ' / ' + G.gems.length + ' gems';
   elWin.classList.add('on');
   puff(G.p.x, G.p.y + 0.5, G.p.z, 36, [0.42, 0.98, 0.88], 2.2, 1.8);
   puff(G.p.x, G.p.y + 0.7, G.p.z, 24, [1.0, 0.85, 0.34], 1.9, 1.6);
@@ -782,12 +923,12 @@ function updateCamera(dt){
   cam.tz += (p.z - cam.tz) * kt;
   var tgt = [cam.tx, cam.ty, cam.tz];
 
-  var posPitch = camPitch > 0.16 ? camPitch : 0.16;
+  var posPitch = camPitch > 0.12 ? camPitch : 0.12;
   var hd = camDist * Math.cos(posPitch);
   var vy = camDist * Math.sin(posPitch);
   var des = [tgt[0] + Math.sin(camYaw) * hd, tgt[1] + vy, tgt[2] - Math.cos(camYaw) * hd];
 
-  if(des[1] > RY1 - 0.7) des[1] = RY1 - 0.7;
+  if(des[1] > RY1 - 0.8) des[1] = RY1 - 0.8;
   if(des[1] < 0.95) des[1] = 0.95;
 
   // Pull camera inside room walls
@@ -799,14 +940,10 @@ function updateCamera(dt){
     else if(d < -1e-6) t = Math.min(t, (ax[i][1] - tgt[k]) / d);
   }
 
-  // Pull camera in if tower shaft or a platform blocks the line of sight to the player
   var rdx = des[0] - tgt[0], rdy = des[1] - tgt[1], rdz = des[2] - tgt[2];
-  var towerShaft = { x: TOWER_X, z: TOWER_Z, hw: 2.3, hd: 2.3, y0: 0, y1: 60 };
-  var th = rayBoxHit(tgt[0], tgt[1], tgt[2], rdx, rdy, rdz, towerShaft, 0.35);
-  if(th < t && th > 0.12) t = Math.max(0.28, th - 0.06);
   for(var bi = 0; bi < boxes.length; bi++){
-    var bh = rayBoxHit(tgt[0], tgt[1], tgt[2], rdx, rdy, rdz, boxes[bi], 0.22);
-    if(bh < t && bh > 0.18) t = Math.max(0.32, bh - 0.05);
+    var bh = rayBoxHit(tgt[0], tgt[1], tgt[2], rdx, rdy, rdz, boxes[bi], 0.20);
+    if(bh < t && bh > 0.20) t = Math.max(0.34, bh - 0.05);
   }
 
   t = Math.max(0.26, Math.min(1, t));
@@ -814,7 +951,7 @@ function updateCamera(dt){
   cam.y = tgt[1] + rdy * t;
   cam.z = tgt[2] + rdz * t;
 
-  var aim = camPitch < 0.16 ? (0.16 - camPitch) * 28 : 0;
+  var aim = camPitch < 0.12 ? (0.12 - camPitch) * 28 : 0;
   var sh = cam.shake;
   EX = cam.x + (Math.random() - 0.5) * sh;
   EY = cam.y + (Math.random() - 0.5) * sh;
@@ -1117,7 +1254,7 @@ var MAIN_FS = GLSL_FS_HEAD + [
   '    specPow = 36.0; specStr = 0.12; rimStr = 0.0;',
   '  } else if(uMatType == 5){',
   '    // Crisp sunlit architectural atrium walls (smooth height gradient, derivative-AA panel seams)',
-  '    float hNorm = clamp(vWorld.y / 63.0, 0.0, 1.0);',
+  '    float hNorm = clamp(vWorld.y / 74.0, 0.0, 1.0);',
   '    vec3 lowWall = vec3(0.075, 0.105, 0.175);',
   '    vec3 hiWall  = vec3(0.155, 0.215, 0.335);',
   '    albedo = mix(lowWall, hiWall, pow(hNorm, 0.72));',
@@ -1188,8 +1325,8 @@ var MAIN_FS = GLSL_FS_HEAD + [
 
   '  vec3 lit = albedo * (hemi * ao + sunCol * diff * shadow * 1.08) + sunCol * spec + skyFill * fres * 0.65;',
 
-  '  // Subtle warm golden glow cast by nearby uncollected gems onto platforms/player',
-  '  if(uMatType == 1 || uMatType == 2 || uMatType == 4){',
+  '  // Subtle warm golden glow cast by nearby uncollected gems onto platforms/tower/player',
+  '  if(uMatType == 0 || uMatType == 1 || uMatType == 2 || uMatType == 4){',
   '    for(int gi = 0; gi < 8; gi++){',
   '      if(uGemAlive[gi] > 0.5){',
   '        vec3 gd = uGemGlows[gi] - vWorld;',
@@ -1661,11 +1798,24 @@ async function loadTowerAssets(){
     ]);
     var meshResp = resArr[0], colResp = resArr[1];
     if(colResp.ok){
-      var rawCols = await colResp.json();
+      var colData = await colResp.json();
+      var rawCols = Array.isArray(colData) ? colData : (colData.colliders || []);
       towerColliders = rawCols.map(function(c){
-        return { x: c[0], z: c[1], hw: c[2], hd: c[2], y0: c[3], y1: c[4] };
+        if(c.length >= 6){
+          var y0 = c[4], y1 = c[5];
+          return { x: c[0], z: c[1], hw: c[2], hd: c[3], y0: y0, y1: y1, oneWay: (y1 - y0) < 0.72 };
+        }
+        return { x: c[0], z: c[1], hw: c[2], hd: c[2], y0: c[3], y1: c[4], oneWay: false };
       });
       colliders = boxes.concat(towerColliders);
+      rebuildColliderBuckets();
+      if(colData && Array.isArray(colData.towerGems) && colData.towerGems.length){
+        TOWER_GEM_POS = colData.towerGems;
+        if(!G.started && G.collected === 0){
+          G.gems = buildGems();
+          elGtot.textContent = G.gems.length;
+        }
+      }
     }
     if(meshResp.ok && extUint){
       var rawBuf = await meshResp.arrayBuffer();
@@ -1782,13 +1932,26 @@ function render(t){
   gl.uniform4f(mnLoc.uPlayerShadow, p.x, p.z, surf, 0.56);
   gl.uniform3f(mnLoc.uPlayerPos, p.x, p.y, p.z);
 
+  // Pick up to 8 closest live gems to the player for local glow illumination
+  var nearGems = [];
   for(var gi = 0; gi < G.gems.length; gi++){
     var gm = G.gems[gi];
-    var bob = Math.sin(t * 2.4 + gm.ph) * 0.13;
-    gemGlowArr[gi*3]   = gm.x;
-    gemGlowArr[gi*3+1] = gm.y + bob;
-    gemGlowArr[gi*3+2] = gm.z;
-    gemAliveArr[gi]    = gm.alive ? 1.0 : 0.0;
+    if(!gm.alive) continue;
+    var gdx = gm.x - p.x, gdy = gm.y - p.y, gdz = gm.z - p.z;
+    nearGems.push({ gm: gm, d2: gdx*gdx + gdy*gdy + gdz*gdz });
+  }
+  nearGems.sort(function(a, b){ return a.d2 - b.d2; });
+  for(var gu = 0; gu < 8; gu++){
+    if(gu < nearGems.length){
+      var ng = nearGems[gu].gm;
+      var bob = Math.sin(t * 2.4 + ng.ph) * 0.13;
+      gemGlowArr[gu*3]   = ng.x;
+      gemGlowArr[gu*3+1] = ng.y + bob;
+      gemGlowArr[gu*3+2] = ng.z;
+      gemAliveArr[gu]    = 1.0;
+    } else {
+      gemAliveArr[gu] = 0.0;
+    }
   }
   gl.uniform3fv(mnLoc.uGemGlows, gemGlowArr);
   gl.uniform1fv(mnLoc.uGemAlive, gemAliveArr);
@@ -1812,13 +1975,17 @@ function render(t){
   var playerMat = mat4TRS(new Float32Array(16), p.x, p.y, p.z, p.yaw, p.tiltX, p.tiltZ, p.sxz, p.sy, p.sxz);
   bindAndDrawMain(playerMesh, playerMat, 2, WHITE, false);
 
-  // 5. Spinning Faceted Golden Gems
+  // 5. Spinning Faceted Gems (Gold Arena · Radiant Rose Tower · Crown Summit)
+  var TOWER_GEM_TINT = [1.0, 0.44, 0.92];
+  var CROWN_GEM_TINT = [1.22, 1.15, 0.85];
   for(var i = 0; i < G.gems.length; i++){
     var g = G.gems[i];
     if(!g.alive) continue;
-    var gBob = Math.sin(t * 2.4 + g.ph) * 0.13;
-    mat4TRS(objMat, g.x, g.y + gBob, g.z, t * 2.1 + g.ph, Math.sin(t * 1.3 + g.ph) * 0.16, 0, 1, 1, 1);
-    bindAndDrawMain(gemMesh, objMat, 3, WHITE, false);
+    var gBob = Math.sin(t * 2.4 + g.ph) * (g.kind === 2 ? 0.20 : 0.13);
+    var gScale = g.kind === 2 ? 1.55 : (g.kind === 1 ? 1.16 : 1.0);
+    var gSpin = t * (g.kind === 2 ? 2.8 : 2.1) + g.ph;
+    mat4TRS(objMat, g.x, g.y + gBob, g.z, gSpin, Math.sin(t * 1.3 + g.ph) * 0.16, 0, gScale, gScale, gScale);
+    bindAndDrawMain(gemMesh, objMat, 3, g.kind === 2 ? CROWN_GEM_TINT : (g.kind === 1 ? TOWER_GEM_TINT : WHITE), false);
   }
 
   // 6. Crisp 3D Particles
