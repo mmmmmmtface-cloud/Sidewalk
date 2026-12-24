@@ -320,6 +320,7 @@
     <div class="top-right">
       <div class="pill" id="time">0.0s</div>
       <select class="ver-select" id="verSelect" aria-label="Switch game version" title="Switch saved game version">
+        <option value="v2.4">v2.4 · Single 108m</option>
         <option value="v2.3" selected>v2.3 · Center + Walls</option>
         <option value="v2.2">v2.2 · Enemies</option>
         <option value="v2.1">v2.1 · Giant 208m</option>
@@ -388,7 +389,8 @@
   sel.addEventListener('change', function(){
     var inSub = window.location.pathname.indexOf('/versions/') !== -1;
     var map = {
-      'v2.3': inSub ? '../index.html' : 'index.html',
+      'v2.4': inSub ? '../index.html' : 'index.html',
+      'v2.3': inSub ? 'v2.3-center-and-walls.html' : 'versions/v2.3-center-and-walls.html',
       'v2.2': inSub ? 'v2.2-tower-enemies.html' : 'versions/v2.2-tower-enemies.html',
       'v2.1': inSub ? 'v2.1-giant-tower.html' : 'versions/v2.1-giant-tower.html',
       'v2.0': inSub ? 'v2.0-mega-200m.html' : 'versions/v2.0-mega-200m.html',

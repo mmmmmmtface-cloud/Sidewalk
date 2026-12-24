@@ -1,17 +1,15 @@
-# Sidewalk — Cube Hopper v2.3 (Colossal Center Tower + Hard Wall Parkour)
+# Sidewalk — Cube Hopper v2.4 (Single 108m Tower · Pure Climb + Enemies)
 
-A crisp, zero-dependency 3D parkour platformer & AI racer built with pure vanilla WebGL2 (with WebGL1 fallback — no Three.js). Choose your ascent to the **201m Golden Summit** inside a massive `112m × 112m × 236m` cathedral atrium:
+A crisp, zero-dependency 3D parkour platformer & AI racer built with pure vanilla WebGL2 (with WebGL1 fallback — no Three.js). Based directly on **v2.2**, scaled to **one single 108m (`1.8×`) giant trash tower** with **zero floating platforms** going up — climb purely on the 3D tower objects while dodging or stomping 3D enemies!
 
-- **Colossal Single Center Tower (with Enemies):** One single giant `3.35×` tower (`201m` tall, `~49m` wide) dead-center in the room, guarded by **48 animated 3D enemies** (Patrollers, Hopper Bouncers, and Orbit Drones — Mario-style **stomp to bounce higher** and reset your double jump!).
-- **Hardcore Perimeter Wall Parkour (50–70% Harder, ZERO Enemies):** Head left from spawn onto an enemy-free precision parkour gauntlet wrapping all 4 outer walls (`85` narrow precision jumps, wider double-jump gaps, sparser `+18m` checkpoints, and a dizzying `200m` Sky-Bridge straight to the Golden Summit).
-
-**Play latest (v2.3 · Center + Walls):** https://mmmmmmtface-cloud.github.io/Sidewalk/
+**Play latest (v2.4 · Single 108m):** https://mmmmmmtface-cloud.github.io/Sidewalk/
 
 ## Saved Versions (All Playable)
 
 | Version | Highlights | Direct Link |
 | :--- | :--- | :--- |
-| **v2.3 (Latest)** | Single colossal `3.35×` (`201m`) tower dead-center in a `112m × 112m` room with 48 tower-only enemies + 50–70% harder enemy-free 4-wall parkour gauntlet | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v2.3-center-and-walls.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.3-center-and-walls.html) |
+| **v2.4 (Latest)** | Based on v2.2 with **one single `1.8×` (`108m`) tower**, **zero floating platforms up**, and enemies patrolling the climb | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v2.4-single-tower.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.4-single-tower.html) |
+| **v2.3** | Single colossal `3.35×` (`201m`) tower dead-center in a `112m × 112m` room with 48 tower-only enemies + 50–70% harder enemy-free 4-wall parkour gauntlet | [`v2.3-center-and-walls.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.3-center-and-walls.html) |
 | **v2.2** | 3D Tower Enemies (Patrollers, Hoppers, Orbit Drones) with Mario-style stomp-bounce & knockback on the 208m giant tower | [`v2.2-tower-enemies.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.2-tower-enemies.html) |
 | **v2.1** | Giant `1.8×` 2-tier 208m colossal tower inside a wide `72m × 90m × 240m` hall | [`v2.1-giant-tower.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.1-giant-tower.html) |
 | **v2.0** | 200m Mega Parkour Tower (3 rotated trash tiers + 35 sky-blocks), 28 gems, 0m→200m AI Racing Mode, zone-sliding 2048×2048 shadows, in-HUD version switcher | [`v2.0-mega-200m.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.0-mega-200m.html) |
