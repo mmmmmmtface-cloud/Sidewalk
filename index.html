@@ -171,12 +171,115 @@
   #altVal{color:#7cd4ff;font-weight:750}
   #btnCp{display:none}
   #btnCp.on{display:inline-flex;border-color:rgba(110,247,223,.38);color:#7cf7e4}
+
+  /* Race AI mode controls & overlays */
+  .mode-btn{
+    pointer-events:auto;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:14px;
+    font-family:inherit;font-size:13.5px;font-weight:750;letter-spacing:.05em;
+    color:#fff;background:linear-gradient(135deg,rgba(255,71,108,.85),rgba(255,126,64,.82));
+    border:1px solid rgba(255,180,195,.42);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 6px 20px rgba(255,71,108,.28);
+    transition:transform .12s ease,filter .15s ease,background .15s ease;
+  }
+  .mode-btn:hover{filter:brightness(1.1)}
+  .mode-btn:active{transform:scale(.94)}
+  .mode-btn.in-race{
+    background:rgba(14,26,48,.76);border-color:rgba(110,247,223,.42);color:#7cf7e4;
+    box-shadow:0 6px 20px rgba(4,8,18,.28);
+  }
+  #btnDiff{
+    display:none;pointer-events:auto;cursor:pointer;
+    padding:8px 12px;border-radius:14px;
+    font-family:inherit;font-size:12.5px;font-weight:750;letter-spacing:.08em;
+    color:#ffd6df;background:rgba(255,71,108,.22);border:1px solid rgba(255,110,140,.45);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    transition:transform .12s ease,background .15s ease;
+  }
+  #btnDiff.on{display:inline-flex;align-items:center;gap:5px}
+  #btnDiff:hover{background:rgba(255,71,108,.34)}
+  #btnDiff:active{transform:scale(.94)}
+
+  #countdown{
+    position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    pointer-events:none;z-index:25;
+  }
+  #countdown.on{display:flex}
+  #cdNum{
+    font-size:88px;font-weight:900;letter-spacing:.04em;color:#fff;
+    text-shadow:0 8px 34px rgba(0,0,0,.55),0 0 36px rgba(110,247,223,.55);
+    animation:cdPop .36s cubic-bezier(.22,1.28,.36,1);
+  }
+  #cdNum.go{color:#6ef7df}
+  #cdSub{
+    margin-top:4px;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(235,245,255,.88);background:rgba(10,18,34,.68);
+    padding:6px 16px;border-radius:999px;border:1px solid rgba(190,220,255,.22);
+  }
+  @keyframes cdPop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* Vertical live altitude race bar on right edge */
+  #raceTrack{
+    position:fixed;right:18px;top:50%;transform:translateY(-50%);
+    display:none;flex-direction:column;align-items:center;gap:8px;z-index:15;
+    pointer-events:none;
+  }
+  #raceTrack.on{display:flex}
+  #racePos{
+    padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.08em;
+    background:rgba(11,18,34,.75);border:1px solid rgba(255,216,107,.5);color:#ffd86b;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  #racePos.second{border-color:rgba(255,95,126,.55);color:#ff7a96}
+  .rt-bar{
+    position:relative;width:10px;height:210px;border-radius:999px;
+    background:rgba(11,18,34,.66);border:1px solid rgba(190,220,255,.22);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 20px rgba(0,0,0,.32);
+  }
+  .rt-dot{
+    position:absolute;left:50%;width:16px;height:16px;border-radius:50%;
+    transform:translate(-50%,50%);transition:bottom .08s linear;
+    border:2px solid #0b1222;
+  }
+  #rtAi{background:#ff476c;box-shadow:0 0 12px rgba(255,71,108,.85);z-index:1}
+  #rtYou{background:#2ee6c8;box-shadow:0 0 12px rgba(46,230,200,.85);z-index:2}
+  .rt-lbl{font-size:10.5px;font-weight:750;letter-spacing:.06em;color:rgba(230,242,255,.72)}
+
+  /* Floating 3D-projected AI rival badge */
+  #aiTag{
+    position:fixed;left:0;top:0;display:none;align-items:center;gap:5px;
+    padding:4px 10px;border-radius:999px;
+    background:rgba(255,56,96,.88);border:1px solid rgba(255,215,225,.65);
+    color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.05em;
+    box-shadow:0 4px 14px rgba(0,0,0,.38);
+    transform:translate(-50%,-100%);pointer-events:none;z-index:14;
+    white-space:nowrap;
+  }
+  #aiTag.on{display:inline-flex}
+
+  .win-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+  .win-btn-sec{
+    padding:12px 22px;border-radius:999px;cursor:pointer;
+    border:1.5px solid rgba(190,220,255,.32);background:rgba(255,255,255,.07);
+    color:#dceaff;font-size:13.5px;font-weight:700;letter-spacing:.08em;
+    transition:transform .12s ease,background .15s ease;
+  }
+  .win-btn-sec:hover{background:rgba(255,255,255,.16)}
+  .win-btn-sec:active{transform:scale(.95)}
+  #win h1.lose{color:#ff6b8a}
+
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   @media (max-width:640px){
-    .top{padding:calc(env(safe-area-inset-top) + 12px) 14px 0 14px}
-    .pill{font-size:13.5px;padding:7px 10px}
+    .top{padding:calc(env(safe-area-inset-top) + 12px) 12px 0 12px;gap:6px}
+    .top-left,.top-right{gap:6px;flex-wrap:wrap}
+    .pill,.mode-btn,#btnDiff{font-size:12.5px;padding:6px 9px}
     #hint{font-size:12px;padding:8px 14px}
+    #raceTrack{right:10px}
+    .rt-bar{height:160px}
   }
 </style>
 </head>
@@ -184,7 +287,7 @@
 <div id="ldr">
   <div class="ring"></div>
   <div id="ldrMsg">Loading Cube Hopper…</div>
-  <div class="sub">Preparing 60m parkour trash tower &amp; shadows</div>
+  <div class="sub">Preparing 60m parkour trash tower &amp; AI rival</div>
 </div>
 
 <canvas id="c"></canvas>
@@ -192,6 +295,8 @@
 <div id="hud">
   <div class="top">
     <div class="top-left">
+      <button class="mode-btn" id="btnMode" type="button" title="Toggle Race AI mode">RACE AI</button>
+      <button id="btnDiff" type="button" title="Cycle AI difficulty">PRO</button>
       <div class="pill" id="gems" aria-label="Gems collected">
         <i class="gem-icon" aria-hidden="true"></i>
         <span id="gcol">0</span><span class="dim">/<span id="gtot">16</span></span>
@@ -215,6 +320,22 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <div id="countdown">
+    <div id="cdNum">3</div>
+    <div id="cdSub">RACE TO THE 60M SUMMIT</div>
+  </div>
+
+  <div id="raceTrack" aria-label="Race altitude tracker">
+    <div id="racePos">1ST</div>
+    <div class="rt-lbl">60m</div>
+    <div class="rt-bar">
+      <div class="rt-dot" id="rtAi" style="bottom:0%"></div>
+      <div class="rt-dot" id="rtYou" style="bottom:0%"></div>
+    </div>
+    <div class="rt-lbl">0m</div>
+  </div>
+  <div id="aiTag">AI · 0m</div>
+
   <div id="stickBase"></div>
   <div id="knob"></div>
   <button id="jump" type="button" aria-label="Jump">JUMP</button>
@@ -225,7 +346,10 @@
       <h1 id="winTitle">ALL GEMS COLLECTED</h1>
       <div id="winbest">NEW PERSONAL BEST</div>
       <p id="wintime">0.0s</p>
-      <button id="again" type="button">RUN AGAIN</button>
+      <div class="win-actions">
+        <button id="again" type="button">RUN AGAIN</button>
+        <button id="winSwitch" class="win-btn-sec" type="button" style="display:none">FREE PLAY</button>
+      </div>
       <div class="win-sub">Press Space or R to restart</div>
     </div>
   </div>
@@ -274,6 +398,14 @@ var TOWER_GEM_POS = [
   [4.4, 37.94, 39.88], [2.75, 43.96, 29.7], [7.43, 50.85, 28.05], [5.78, 60.95, 32.73]
 ];
 
+var RACE_ROUTE = [
+  [1.0,0,1.5],[0.5,1.2,7.0],[5.0,2.6,13.5],[4.5,0,21.0],[6.5,0,25.5],[5.78,1.4,30.53],
+  [4.68,4.54,28.6],[3.58,7.53,31.63],[7.15,11.23,32.73],[8.25,13.72,33.28],[6.88,15.49,31.35],
+  [3.58,17.97,34.1],[6.88,20.92,35.48],[6.88,24.45,33.55],[7.98,28.02,34.1],[7.15,31.03,34.1],
+  [7.15,33.42,33.55],[6.88,37.05,34.93],[9.35,40.31,32.18],[9.08,44.06,34.1],[9.62,47.28,34.1],
+  [6.6,50.21,33.0],[5.78,53.09,34.65],[6.6,56.01,33.28],[5.23,57.34,32.73],[6.05,59.91,32.18]
+];
+
 var towerColliders = [];
 var colliders = boxes.slice();
 var colliderBuckets = [];
@@ -297,6 +429,18 @@ var G = {
   p: { x:0, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0 },
   gems: [], parts: [], collected: 0, elapsed: 0, won: false, started: false,
   cp: null, summitReached: false
+};
+var DIFF_CFG = [
+  { name: 'CHILL', speed: 4.8, hopDur: 1.05, pause: 0.55, jitter: 0.30, key: 'race_best_chill' },
+  { name: 'PRO',   speed: 6.2, hopDur: 0.80, pause: 0.28, jitter: 0.16, key: 'race_best_pro' },
+  { name: 'TURBO', speed: 7.4, hopDur: 0.62, pause: 0.10, jitter: 0.06, key: 'race_best_turbo' }
+];
+var RACE = { active: false, diff: 1, state: 'idle', cd: 0, lastBeep: 4, winner: null };
+var AI = {
+  x: 1.1, y: 0.5, z: 1.5, vx: 0, vy: 0, vz: 0, yaw: 0, sy: 1, sxz: 1, tiltX: 0, tiltZ: 0,
+  wp: 0, phase: 'idle', segT: 0, segDur: 1, pauseT: 0,
+  from: [1.1, 0, 1.5], to: [1.1, 0, 1.5], isRun: false, isDouble: false, dblDone: false,
+  expr: 0, exprT: 0, celT: 0
 };
 var input = { sx:0, sy:0, jumpBuf:0, coyote:0 };
 var cam = { x:0, y:6.2, z:-7.7, tx:0, ty:1.35, tz:3.2, shake:0 };
@@ -381,11 +525,27 @@ function sfxCheckpoint(){
   playTone(587.33, 587.33, 0.14, 'triangle', 0.08, 0);
   playTone(880.00, 880.00, 0.22, 'sine', 0.09, 0.06);
 }
+function sfxBeep(isGo){
+  unlockAudio();
+  if(isGo){
+    playTone(880, 1174.66, 0.28, 'triangle', 0.14, 0);
+    playTone(1318.5, 1318.5, 0.26, 'sine', 0.08, 0.04);
+  } else {
+    playTone(440, 440, 0.14, 'triangle', 0.10, 0);
+  }
+}
 function sfxWin(){
   unlockAudio();
   var notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
   for(var i = 0; i < notes.length; i++){
     playTone(notes[i], notes[i], 0.42, 'triangle', 0.10, i * 0.075);
+  }
+}
+function sfxLose(){
+  unlockAudio();
+  var notes = [440, 392, 349.23, 293.66];
+  for(var i = 0; i < notes.length; i++){
+    playTone(notes[i], notes[i] * 0.98, 0.24, 'triangle', 0.09, i * 0.11);
   }
 }
 
@@ -401,10 +561,23 @@ var elGcol = document.getElementById('gcol'),
     elBestWrap = document.getElementById('bestWrap'),
     elBestVal = document.getElementById('bestVal'),
     elBtnCp = document.getElementById('btnCp'),
+    elBtnMode = document.getElementById('btnMode'),
+    elBtnDiff = document.getElementById('btnDiff'),
+    elCountdown = document.getElementById('countdown'),
+    elCdNum = document.getElementById('cdNum'),
+    elCdSub = document.getElementById('cdSub'),
+    elRaceTrack = document.getElementById('raceTrack'),
+    elRacePos = document.getElementById('racePos'),
+    elRtYou = document.getElementById('rtYou'),
+    elRtAi = document.getElementById('rtAi'),
+    elAiTag = document.getElementById('aiTag'),
     elToast = document.getElementById('toast'),
     elWin = document.getElementById('win'),
+    elWinTitle = document.getElementById('winTitle'),
     elWinTime = document.getElementById('wintime'),
-    elWinBest = document.getElementById('winbest');
+    elWinBest = document.getElementById('winbest'),
+    elAgain = document.getElementById('again'),
+    elWinSwitch = document.getElementById('winSwitch');
 var lastGcol = -1, lastTime = '', lastAlt = -1, toastTimer = null;
 
 function showToast(msg){
@@ -415,9 +588,13 @@ function showToast(msg){
 }
 
 function updateBestUI(){
-  if(bestTime > 0){
-    elBestVal.textContent = bestTime.toFixed(1) + 's';
+  var k = RACE.active ? DIFF_CFG[RACE.diff].key : BEST_KEY;
+  var bt = parseFloat(localStorage.getItem(k) || '0') || 0;
+  if(bt > 0){
+    elBestVal.textContent = bt.toFixed(1) + 's';
     elBestWrap.classList.add('on');
+  } else {
+    elBestWrap.classList.remove('on');
   }
 }
 updateBestUI();
@@ -426,10 +603,14 @@ var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matche
 function setTouchMode(on){
   isTouch = !!on;
   document.body.classList.toggle('touch-mode', isTouch);
-  if(isTouch){
-    elHint.innerHTML = 'Drag bottom-left to move · drag right to look<br>Climb the 60m trash tower · Tap JUMP twice for double jump';
+  if(RACE.active){
+    elHint.innerHTML = isTouch
+      ? 'Beat the AI Rival to the 60m Summit! · Tap flag for checkpoint'
+      : 'Beat the AI Rival to the 60m Summit! · <kbd>WASD</kbd> + <kbd>Space</kbd> double jump · <kbd>C</kbd> checkpoint';
+  } else if(isTouch){
+    elHint.innerHTML = 'Drag bottom-left to move · drag right to look<br>Climb the 60m trash tower · Tap RACE AI to race a bot!';
   } else {
-    elHint.innerHTML = '<kbd>WASD</kbd> move · <kbd>Space</kbd> double jump · Climb the 60m tower! · <kbd>C</kbd> checkpoint · <kbd>R</kbd> restart';
+    elHint.innerHTML = '<kbd>WASD</kbd> move · <kbd>Space</kbd> double jump · Climb the 60m tower or click <b>RACE AI</b> · <kbd>C</kbd> checkpoint';
   }
 }
 setTouchMode(isTouch);
@@ -449,6 +630,16 @@ function syncHud(){
   if(alt !== lastAlt){ elAlt.textContent = alt + 'm'; lastAlt = alt; }
   var t = G.elapsed.toFixed(1) + 's';
   if(t !== lastTime){ elTime.textContent = t; lastTime = t; }
+
+  if(RACE.active){
+    var pPct = Math.max(0, Math.min(100, ((G.p.y - HALF) / 60.0) * 100));
+    var aPct = Math.max(0, Math.min(100, ((AI.y - HALF) / 60.0) * 100));
+    elRtYou.style.bottom = pPct.toFixed(1) + '%';
+    elRtAi.style.bottom = aPct.toFixed(1) + '%';
+    var ahead = G.p.y >= AI.y - 0.15;
+    elRacePos.textContent = ahead ? '1ST' : '2ND';
+    elRacePos.classList.toggle('second', !ahead);
+  }
 }
 
 function buildGems(){
@@ -476,7 +667,7 @@ function setCheckpoint(x, y, z, label){
 }
 
 function warpToCheckpoint(){
-  if(!G.cp) return;
+  if(!G.cp || (RACE.active && RACE.state === 'countdown')) return;
   var p = G.p;
   p.x = G.cp.x; p.y = G.cp.y + 0.12; p.z = G.cp.z;
   p.vx = p.vy = p.vz = 0; p.grounded = false; p.jumps = 0;
@@ -484,8 +675,229 @@ function warpToCheckpoint(){
   puff(p.x, p.y, p.z, 16, [0.42, 0.98, 0.88], 1.4, 1.1);
 }
 
+function initAIForRace(){
+  var s = RACE_ROUTE[0] || [1.0, 0, 1.5];
+  AI.x = s[0]; AI.y = s[1] + HALF; AI.z = s[2];
+  AI.vx = AI.vy = AI.vz = 0; AI.yaw = 0; AI.sy = 1; AI.sxz = 1; AI.tiltX = 0; AI.tiltZ = 0;
+  AI.wp = 0; AI.phase = 'idle'; AI.segT = 0; AI.segDur = 1; AI.pauseT = 0;
+  AI.from = [s[0], s[1], s[2]]; AI.to = [s[0], s[1], s[2]];
+  AI.isRun = false; AI.isDouble = false; AI.dblDone = false;
+  AI.expr = 0; AI.exprT = 0; AI.celT = 0;
+}
+
+function prepareAISegment(){
+  if(AI.wp >= RACE_ROUTE.length - 1){
+    AI.phase = 'done';
+    if(RACE.active && RACE.state === 'racing') finishRace(false);
+    return;
+  }
+  var cfg = DIFF_CFG[RACE.diff];
+  var a = RACE_ROUTE[AI.wp];
+  var b = RACE_ROUTE[AI.wp + 1];
+  AI.from = [a[0], a[1], a[2]];
+  AI.to = [b[0], b[1], b[2]];
+  var dy = b[1] - a[1];
+  var dh = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  AI.isRun = Math.abs(dy) <= 0.15 && dh > 1.8;
+  AI.isDouble = !AI.isRun && (dy > 2.05 || dh > 4.2);
+  AI.dblDone = false;
+  AI.segT = 0;
+  if(AI.isRun){
+    AI.segDur = Math.max(0.28, dh / cfg.speed);
+    AI.phase = 'move';
+  } else {
+    var baseDur = cfg.hopDur * (AI.isDouble ? 1.16 : 0.88) + dh * 0.045;
+    AI.segDur = Math.max(0.42, baseDur);
+    // Launch immediately after pause
+    AI.phase = 'move';
+    AI.sy = 1.24; AI.sxz = 0.85;
+    AI.expr = 2; AI.exprT = 0.35;
+    puff(AI.x, AI.y - HALF + 0.06, AI.z, 6, [1.0, 0.72, 0.78], 0.8, 0.75);
+  }
+}
+
+function stepAI(dt){
+  if(!RACE.active) return;
+  if(AI.exprT > 0){ AI.exprT -= dt; if(AI.exprT <= 0) AI.expr = 0; }
+  AI.sy += (1 - AI.sy) * Math.min(1, dt * 12);
+  AI.sxz += (1 - AI.sxz) * Math.min(1, dt * 12);
+
+  if(RACE.state === 'countdown'){
+    // Eager idle bounce at starting line looking at the tower / player
+    AI.sy = 1 + Math.sin(performance.now() * 0.008) * 0.03;
+    AI.yaw = Math.atan2(G.p.x - AI.x, G.p.z - AI.z) * 0.35;
+    return;
+  }
+  if(AI.phase === 'done'){
+    AI.celT += dt;
+    var hop = Math.abs(Math.sin(AI.celT * 5.2)) * 0.85;
+    var lastWp = RACE_ROUTE[RACE_ROUTE.length - 1];
+    AI.x = lastWp[0]; AI.z = lastWp[2]; AI.y = lastWp[1] + HALF + hop;
+    AI.yaw += dt * 2.4;
+    AI.expr = 1; AI.exprT = 1.0;
+    return;
+  }
+  if(AI.phase === 'pause'){
+    AI.pauseT -= dt;
+    AI.tiltX *= 0.88; AI.tiltZ *= 0.88;
+    // Turn toward next waypoint while gearing up
+    if(AI.wp < RACE_ROUTE.length - 1){
+      var nxt = RACE_ROUTE[AI.wp + 1];
+      var wy = Math.atan2(nxt[0] - AI.x, nxt[2] - AI.z);
+      var dw = wy - AI.yaw;
+      while(dw > Math.PI) dw -= Math.PI * 2;
+      while(dw < -Math.PI) dw += Math.PI * 2;
+      AI.yaw += dw * Math.min(1, dt * 10);
+    }
+    if(AI.pauseT <= 0) prepareAISegment();
+    return;
+  }
+  if(AI.phase === 'move'){
+    var px0 = AI.x, py0 = AI.y, pz0 = AI.z;
+    AI.segT += dt / AI.segDur;
+    var u = Math.min(1, AI.segT);
+    var fx = AI.from[0], fy = AI.from[1], fz = AI.from[2];
+    var tx = AI.to[0],   ty = AI.to[1],   tz = AI.to[2];
+    var easeH = AI.isRun ? u : (u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2) * 0.35 + u * 0.65;
+    AI.x = fx + (tx - fx) * easeH;
+    AI.z = fz + (tz - fz) * easeH;
+
+    if(AI.isRun){
+      AI.y = fy + (ty - fy) * u + HALF + Math.abs(Math.sin(u * Math.PI * 4)) * 0.08;
+    } else {
+      // Smooth physical jump / double-jump arc
+      var peak = Math.max(fy, ty) + (AI.isDouble ? 1.55 : 0.92);
+      var yBase = fy + (ty - fy) * u;
+      var arc = 4 * u * (1 - u) * (peak - (fy + ty) * 0.5);
+      // Add authentic double-jump mid-air kick around u = 0.44
+      if(AI.isDouble && !AI.dblDone && u >= 0.44){
+        AI.dblDone = true;
+        AI.sy = 1.22; AI.sxz = 0.86;
+        AI.expr = 2; AI.exprT = 0.30;
+        puff(AI.x, AI.y - 0.15, AI.z, 10, [1.0, 0.50, 0.32], 1.15, 0.85);
+      }
+      AI.y = yBase + arc + HALF;
+    }
+
+    AI.vx = (AI.x - px0) / Math.max(dt, 0.001);
+    AI.vy = (AI.y - py0) / Math.max(dt, 0.001);
+    AI.vz = (AI.z - pz0) / Math.max(dt, 0.001);
+    if(Math.hypot(AI.vx, AI.vz) > 0.25){
+      var want = Math.atan2(AI.vx, AI.vz);
+      var d = want - AI.yaw;
+      while(d > Math.PI) d -= Math.PI * 2;
+      while(d < -Math.PI) d += Math.PI * 2;
+      AI.yaw += d * Math.min(1, dt * 12);
+    }
+    AI.tiltX += (AI.vz * 0.015 - AI.tiltX) * Math.min(1, dt * 10);
+    AI.tiltZ += (-AI.vx * 0.015 - AI.tiltZ) * Math.min(1, dt * 10);
+
+    if(u >= 1){
+      AI.x = tx; AI.y = ty + HALF; AI.z = tz;
+      AI.wp++;
+      if(!AI.isRun){
+        AI.sy = 0.72; AI.sxz = 1.15;
+        AI.expr = 1; AI.exprT = 0.45;
+        puff(AI.x, ty + 0.06, AI.z, 6, [1.0, 0.86, 0.78], 0.8, 0.65);
+      }
+      if(AI.wp >= RACE_ROUTE.length - 1){
+        AI.phase = 'done';
+        if(RACE.active && RACE.state === 'racing') finishRace(false);
+      } else {
+        var cfg = DIFF_CFG[RACE.diff];
+        // Natural slight rhythm pause on ledges; no pause during flat arena sprints
+        var nextDy = RACE_ROUTE[AI.wp + 1][1] - RACE_ROUTE[AI.wp][1];
+        if(AI.wp <= 4 && nextDy <= 1.5){
+          prepareAISegment();
+        } else {
+          AI.phase = 'pause';
+          AI.pauseT = cfg.pause * (0.75 + Math.random() * 0.65) + (Math.random() < 0.14 ? cfg.jitter : 0);
+        }
+      }
+    }
+  }
+}
+
+function finishRace(playerWon){
+  if(RACE.state === 'finished') return;
+  RACE.state = 'finished';
+  RACE.winner = playerWon ? 'player' : 'ai';
+  G.won = true;
+  elCountdown.classList.remove('on');
+  var cfg = DIFF_CFG[RACE.diff];
+  elWinTitle.classList.toggle('lose', !playerWon);
+  elWinBest.classList.remove('on');
+  elAgain.textContent = 'RACE AGAIN';
+  elWinSwitch.style.display = '';
+  elWinSwitch.textContent = 'FREE PLAY';
+
+  if(playerWon){
+    sfxWin();
+    elWinTitle.textContent = 'YOU BEAT THE AI!';
+    var prevBest = parseFloat(localStorage.getItem(cfg.key) || '0') || 0;
+    if(!prevBest || G.elapsed < prevBest){
+      try{ localStorage.setItem(cfg.key, G.elapsed.toFixed(2)); }catch(e){}
+      elWinBest.textContent = 'NEW ' + cfg.name + ' RECORD!';
+      elWinBest.classList.add('on');
+      updateBestUI();
+    }
+    var aiAlt = Math.max(0, Math.round(AI.y - HALF));
+    elWinTime.textContent = G.elapsed.toFixed(2) + 's  ·  AI reached ' + aiAlt + 'm (' + cfg.name + ')';
+    puff(G.p.x, G.p.y + 0.5, G.p.z, 36, [0.42, 0.98, 0.88], 2.2, 1.8);
+    puff(G.p.x, G.p.y + 0.7, G.p.z, 26, [1.0, 0.85, 0.34], 1.9, 1.6);
+  } else {
+    sfxLose();
+    elWinTitle.textContent = 'AI REACHED THE SUMMIT!';
+    var pAlt = Math.max(0, Math.round(G.p.y - HALF));
+    elWinTime.textContent = 'AI finished in ' + G.elapsed.toFixed(2) + 's  ·  You reached ' + pAlt + 'm (' + cfg.name + ')';
+  }
+  elWin.classList.add('on');
+}
+
+function syncModeUI(){
+  elBtnMode.textContent = RACE.active ? 'FREE PLAY' : 'RACE AI';
+  elBtnMode.classList.toggle('in-race', RACE.active);
+  elBtnDiff.classList.toggle('on', RACE.active);
+  elBtnDiff.textContent = DIFF_CFG[RACE.diff].name;
+  elRaceTrack.classList.toggle('on', RACE.active);
+  elGems.style.display = RACE.active ? 'none' : '';
+  if(!RACE.active){
+    elCountdown.classList.remove('on');
+    elAiTag.classList.remove('on');
+  }
+  updateBestUI();
+  setTouchMode(isTouch);
+}
+
+function startRace(){
+  RACE.active = true;
+  RACE.state = 'countdown';
+  RACE.cd = 3.15;
+  RACE.lastBeep = 4;
+  RACE.winner = null;
+  resetGame();
+}
+
+function toggleMode(){
+  unlockAudio();
+  if(RACE.active){
+    RACE.active = false;
+    RACE.state = 'idle';
+    resetGame();
+  } else {
+    startRace();
+  }
+}
+
+function cycleDifficulty(){
+  unlockAudio();
+  RACE.diff = (RACE.diff + 1) % DIFF_CFG.length;
+  startRace();
+}
+
 function resetGame(){
-  G.p = { x:0, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0 };
+  var startX = RACE.active ? -1.0 : 0;
+  G.p = { x:startX, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0 };
   G.gems = buildGems();
   elGtot.textContent = G.gems.length;
   G.parts = []; G.collected = 0; G.elapsed = 0; G.won = false; G.started = false;
@@ -493,13 +905,30 @@ function resetGame(){
   elBtnCp.classList.remove('on');
   cam.x = 0; cam.y = 6.2; cam.z = -7.7; cam.tx = 0; cam.ty = 1.35; cam.tz = 3.2; cam.shake = 0;
   input.sx = 0; input.sy = 0; input.jumpBuf = 0; input.coyote = 0;
-  camYaw = 0; camPitch = 0.52; camDist = 9.4; camDistTarget = 9.4;
+  camYaw = 0; camPitch = 0.44; camDist = 9.4; camDistTarget = 9.4;
   resetFace();
   elWin.classList.remove('on');
   elWinBest.classList.remove('on');
+  elWinTitle.classList.remove('lose');
+  elWinTitle.textContent = 'ALL GEMS COLLECTED';
+  elAgain.textContent = RACE.active ? 'RACE AGAIN' : 'RUN AGAIN';
+  elWinSwitch.style.display = 'none';
   hinted = false;
   elHint.classList.remove('hide');
   lastGcol = -1; lastAlt = -1;
+
+  if(RACE.active){
+    RACE.state = 'countdown';
+    RACE.cd = 3.15;
+    RACE.lastBeep = 4;
+    RACE.winner = null;
+    initAIForRace();
+    elCdNum.textContent = '3';
+    elCdNum.classList.remove('go');
+    elCdSub.textContent = 'RACE TO THE 60M SUMMIT · ' + DIFF_CFG[RACE.diff].name;
+    elCountdown.classList.add('on');
+  }
+  syncModeUI();
   syncHud();
 }
 
@@ -622,6 +1051,9 @@ function toggleMute(){
   document.getElementById('icoSoundOn').style.display = muted ? 'none' : '';
   document.getElementById('icoSoundOff').style.display = muted ? '' : 'none';
 }
+document.getElementById('btnMode').addEventListener('click', toggleMode);
+document.getElementById('btnDiff').addEventListener('click', cycleDifficulty);
+document.getElementById('winSwitch').addEventListener('click', toggleMode);
 document.getElementById('btnCp').addEventListener('click', warpToCheckpoint);
 document.getElementById('btnMute').addEventListener('click', toggleMute);
 document.getElementById('btnReset').addEventListener('click', resetGame);
@@ -693,6 +1125,34 @@ function puff(x, y, z, n, col, spread, speedUp){
 function step(dt){
   var p = G.p;
 
+  // Race countdown phase: freeze player at starting line until GO!
+  if(RACE.active && RACE.state === 'countdown'){
+    RACE.cd -= dt;
+    var sec = Math.ceil(RACE.cd);
+    if(sec < RACE.lastBeep && sec >= 1){
+      RACE.lastBeep = sec;
+      elCdNum.textContent = String(sec);
+      elCdNum.classList.remove('go');
+      elCdNum.style.animation = 'none'; void elCdNum.offsetWidth; elCdNum.style.animation = '';
+      sfxBeep(false);
+    }
+    if(RACE.cd <= 0){
+      RACE.state = 'racing';
+      elCdNum.textContent = 'GO!';
+      elCdNum.classList.add('go');
+      elCdNum.style.animation = 'none'; void elCdNum.offsetWidth; elCdNum.style.animation = '';
+      sfxBeep(true);
+      prepareAISegment();
+      setTimeout(function(){
+        if(RACE.state !== 'countdown') elCountdown.classList.remove('on');
+      }, 650);
+    }
+    input.jumpBuf = 0;
+    facePose(dt);
+    stepAI(dt);
+    return;
+  }
+
   var tx = 0, tz = 0;
   var sx = input.sx, sy = input.sy;
   var mag = Math.hypot(sx, sy);
@@ -758,6 +1218,9 @@ function step(dt){
       G.summitReached = true;
       setCheckpoint(p.x, p.y, p.z, 'SUMMIT REACHED · ' + Math.round(surf) + 'm!');
       puff(p.x, p.y + 0.6, p.z, 26, [1.0, 0.90, 0.40], 2.0, 1.6);
+    }
+    if(RACE.active && RACE.state === 'racing' && surf >= 58.2){
+      finishRace(true);
     }
   } else {
     if(p.vy > 0){
@@ -855,9 +1318,16 @@ function step(dt){
         setCheckpoint(p.x, Math.max(p.y, gm.y - 0.35), p.z,
           gm.kind === 2 ? 'CROWN GEM! · 60m SUMMIT' : ('TOWER GEM · ' + Math.round(gm.y) + 'm'));
       }
-      if(G.collected >= G.gems.length) win();
+      if(RACE.active && RACE.state === 'racing' && gm.kind === 2){
+        finishRace(true);
+      } else if(!RACE.active && G.collected >= G.gems.length){
+        win();
+      }
     }
   }
+
+  /* AI Rival update */
+  stepAI(dt);
 
   /* Particles */
   for(var pi = G.parts.length - 1; pi >= 0; pi--){
@@ -871,7 +1341,7 @@ function step(dt){
     pt.spin += dt * 7.0;
   }
 
-  if(!G.won) G.elapsed += dt;
+  if(!G.won && (!RACE.active || RACE.state === 'racing')) G.elapsed += dt;
   if(cam.shake > 0) cam.shake = Math.max(0, cam.shake - dt * 1.8);
 }
 
@@ -1156,6 +1626,8 @@ var MAIN_FS = GLSL_FS_HEAD + [
   'uniform vec3 uTint;',
   'uniform vec4 uPlayerShadow;', // x, z, surfaceY, radius
   'uniform vec3 uPlayerPos;',
+  'uniform vec3 uRivalPos;',
+  'uniform float uRivalActive;',
   'uniform vec3 uGemGlows[8];',
   'uniform float uGemAlive[8];',
   'uniform float uTime;',
@@ -1303,14 +1775,25 @@ var MAIN_FS = GLSL_FS_HEAD + [
   '  float diff = max(0.0, ndotl);',
   '  float shadow = (uMatType == 3) ? 1.0 : sampleShadow(vWorld, N, diff);',
 
-  '  // Dynamic crisp player drop shadow on floor/platforms below player',
-  '  if((uMatType == 4 || uMatType == 1 || uMatType == 0) && N.y > 0.65 && vWorld.y <= uPlayerPos.y - 0.38){',
-  '    float dyP = max(0.0, (uPlayerPos.y - 0.5) - vWorld.y);',
-  '    if(dyP < 7.0){',
-  '      float dHoriz = length(vWorld.xz - uPlayerShadow.xy);',
-  '      float rad = mix(0.58, 0.32, clamp(dyP / 5.5, 0.0, 1.0));',
-  '      float pSh = 1.0 - (1.0 - smoothstep(rad * 0.35, rad * 1.15, dHoriz)) * mix(0.58, 0.18, clamp(dyP / 5.5, 0.0, 1.0));',
-  '      ao *= pSh;',
+  '  // Dynamic crisp player & AI rival drop shadows on floor/platforms/tower ledges',
+  '  if((uMatType == 4 || uMatType == 1 || uMatType == 0) && N.y > 0.65){',
+  '    if(vWorld.y <= uPlayerPos.y - 0.38){',
+  '      float dyP = max(0.0, (uPlayerPos.y - 0.5) - vWorld.y);',
+  '      if(dyP < 7.0){',
+  '        float dHoriz = length(vWorld.xz - uPlayerShadow.xy);',
+  '        float rad = mix(0.58, 0.32, clamp(dyP / 5.5, 0.0, 1.0));',
+  '        float pSh = 1.0 - (1.0 - smoothstep(rad * 0.35, rad * 1.15, dHoriz)) * mix(0.58, 0.18, clamp(dyP / 5.5, 0.0, 1.0));',
+  '        ao *= pSh;',
+  '      }',
+  '    }',
+  '    if(uRivalActive > 0.5 && vWorld.y <= uRivalPos.y - 0.38){',
+  '      float dyR = max(0.0, (uRivalPos.y - 0.5) - vWorld.y);',
+  '      if(dyR < 7.0){',
+  '        float dR = length(vWorld.xz - uRivalPos.xz);',
+  '        float radR = mix(0.58, 0.32, clamp(dyR / 5.5, 0.0, 1.0));',
+  '        float rSh = 1.0 - (1.0 - smoothstep(radR * 0.35, radR * 1.15, dR)) * mix(0.58, 0.18, clamp(dyR / 5.5, 0.0, 1.0));',
+  '        ao *= rSh;',
+  '      }',
   '    }',
   '  }',
 
@@ -1410,6 +1893,8 @@ var mnLoc = {
   uTint: gl.getUniformLocation(progMain, 'uTint'),
   uPlayerShadow: gl.getUniformLocation(progMain, 'uPlayerShadow'),
   uPlayerPos: gl.getUniformLocation(progMain, 'uPlayerPos'),
+  uRivalPos: gl.getUniformLocation(progMain, 'uRivalPos'),
+  uRivalActive: gl.getUniformLocation(progMain, 'uRivalActive'),
   uGemGlows: gl.getUniformLocation(progMain, 'uGemGlows'),
   uGemAlive: gl.getUniformLocation(progMain, 'uGemAlive'),
   uTime: gl.getUniformLocation(progMain, 'uTime')
@@ -1565,8 +2050,9 @@ var platformMeshes = boxes.map(function(b){
   return { mesh: m, model: mdl };
 });
 
-// Player beveled cube mesh
+// Player & AI Rival beveled cube meshes
 var playerMesh = createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#2ee6c8'));
+var rivalMesh  = createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#ff476c'));
 
 // Gem faceted octahedron mesh (sharp crisp diamond facets)
 var gemMesh = (function(){
@@ -1706,6 +2192,68 @@ function makeFaceTex(expr){
 }
 var faceTextures = [0, 1, 2, 3, 4].map(makeFaceTex);
 
+// 512x512 Procedural Rival AI Face Textures (0=determined, 1=smug grin, 2=surprised jump)
+function makeRivalFaceTex(expr){
+  var S = 512;
+  var c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var g = c.getContext('2d');
+  g.clearRect(0, 0, S, S);
+  var lx = 178, rx = 334, ey = 232;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  function rivalEye(cx, cy, pupilR){
+    g.fillStyle = '#120c18';
+    g.beginPath(); g.ellipse(cx, cy, 54, 58, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff5f7';
+    g.beginPath(); g.ellipse(cx, cy, 46, 50, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#140c1a';
+    g.beginPath(); g.arc(cx, cy + 4, pupilR, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.arc(cx - 10, cy - 8, pupilR * 0.36, 0, Math.PI * 2); g.fill();
+  }
+
+  if(expr === 1){ // Triumphant / smug grin
+    g.strokeStyle = '#120c18'; g.lineWidth = 20;
+    g.beginPath(); g.arc(lx, ey + 18, 42, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+    g.beginPath(); g.arc(rx, ey + 18, 42, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+    g.fillStyle = '#120c18';
+    g.beginPath();
+    g.moveTo(192, 314); g.lineTo(320, 314);
+    g.arc(256, 314, 64, 0, Math.PI);
+    g.closePath(); g.fill();
+    g.fillStyle = '#ffd166';
+    g.beginPath(); g.ellipse(256, 358, 32, 14, 0, 0, Math.PI * 2); g.fill();
+  } else if(expr === 2){ // Surprised mid-jump
+    rivalEye(lx, ey - 6, 22);
+    rivalEye(rx, ey - 6, 22);
+    g.fillStyle = '#120c18';
+    g.beginPath(); g.ellipse(256, 344, 24, 30, 0, 0, Math.PI * 2); g.fill();
+  } else { // Determined competitive racer eyes + angled eyebrows + confident smirk
+    rivalEye(lx, ey, 25);
+    rivalEye(rx, ey, 25);
+    // Furrowed competitive brows
+    g.strokeStyle = '#120c18'; g.lineWidth = 22;
+    g.beginPath(); g.moveTo(126, 160); g.lineTo(222, 186); g.stroke();
+    g.beginPath(); g.moveTo(386, 160); g.lineTo(290, 186); g.stroke();
+    // Confident smirk
+    g.lineWidth = 17;
+    g.beginPath(); g.moveTo(206, 340); g.quadraticCurveTo(264, 366, 318, 326); g.stroke();
+  }
+
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if(extAniso) gl.texParameterf(gl.TEXTURE_2D, extAniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+  return tex;
+}
+var rivalFaceTextures = [0, 1, 2].map(makeRivalFaceTex);
+
 /* ==================== STATIC 2048x2048 SHADOW MAP ==================== */
 var SHADOW_SIZE = 2048;
 var shadowFBO = gl.createFramebuffer();
@@ -1815,6 +2363,9 @@ async function loadTowerAssets(){
           G.gems = buildGems();
           elGtot.textContent = G.gems.length;
         }
+      }
+      if(colData && Array.isArray(colData.raceRoute) && colData.raceRoute.length >= 2){
+        RACE_ROUTE = colData.raceRoute;
       }
     }
     if(meshResp.ok && extUint){
@@ -1931,6 +2482,8 @@ function render(t){
   var surf = surfaceAt(p.x, p.z, p.y - HALF + 0.05);
   gl.uniform4f(mnLoc.uPlayerShadow, p.x, p.z, surf, 0.56);
   gl.uniform3f(mnLoc.uPlayerPos, p.x, p.y, p.z);
+  gl.uniform3f(mnLoc.uRivalPos, AI.x, AI.y, AI.z);
+  gl.uniform1f(mnLoc.uRivalActive, RACE.active ? 1.0 : 0.0);
 
   // Pick up to 8 closest live gems to the player for local glow illumination
   var nearGems = [];
@@ -1971,9 +2524,15 @@ function render(t){
     bindAndDrawMain(towerMesh, ID_MAT, 0, WHITE, true);
   }
 
-  // 4. Beveled Player Cube
+  // 4. Beveled Player Cube & AI Rival Cube
   var playerMat = mat4TRS(new Float32Array(16), p.x, p.y, p.z, p.yaw, p.tiltX, p.tiltZ, p.sxz, p.sy, p.sxz);
   bindAndDrawMain(playerMesh, playerMat, 2, WHITE, false);
+
+  var rivalMat = null;
+  if(RACE.active){
+    rivalMat = mat4TRS(new Float32Array(16), AI.x, AI.y, AI.z, AI.yaw, AI.tiltX, AI.tiltZ, AI.sxz, AI.sy, AI.sxz);
+    bindAndDrawMain(rivalMesh, rivalMat, 2, WHITE, false);
+  }
 
   // 5. Spinning Faceted Gems (Gold Arena · Radiant Rose Tower · Crown Summit)
   var TOWER_GEM_TINT = [1.0, 0.44, 0.92];
@@ -1996,7 +2555,7 @@ function render(t){
     bindAndDrawMain(partMesh, objMat, 7, pt.col, false);
   }
 
-  // 7. Perspective-Correct Crisp Player Face Overlay
+  // 7. Perspective-Correct Crisp Face Overlays (Player + AI Rival)
   if(mnLoc.aPos >= 0) gl.disableVertexAttribArray(mnLoc.aPos);
   if(mnLoc.aNrm >= 0) gl.disableVertexAttribArray(mnLoc.aNrm);
   if(mnLoc.aCol >= 0) gl.disableVertexAttribArray(mnLoc.aCol);
@@ -2009,11 +2568,8 @@ function render(t){
 
   gl.enableVertexAttribArray(fcLoc.aPos);
   gl.enableVertexAttribArray(fcLoc.aUV);
-
-  gl.uniformMatrix4fv(fcLoc.uModel, false, playerMat);
   gl.uniformMatrix4fv(fcLoc.uVP, false, vpMat);
   gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, faceTextures[faceFrameIdx()]);
   gl.uniform1i(fcLoc.uTex, 0);
 
   gl.bindBuffer(gl.ARRAY_BUFFER, faceQuad.bp);
@@ -2021,12 +2577,49 @@ function render(t){
   gl.bindBuffer(gl.ARRAY_BUFFER, faceQuad.bu);
   gl.vertexAttribPointer(fcLoc.aUV, 2, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, faceQuad.bi);
+
+  // Player face
+  gl.uniformMatrix4fv(fcLoc.uModel, false, playerMat);
+  gl.bindTexture(gl.TEXTURE_2D, faceTextures[faceFrameIdx()]);
   gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+
+  // AI Rival face
+  if(RACE.active && rivalMat){
+    gl.uniformMatrix4fv(fcLoc.uModel, false, rivalMat);
+    gl.bindTexture(gl.TEXTURE_2D, rivalFaceTextures[AI.expr] || rivalFaceTextures[0]);
+    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+  }
 
   gl.disableVertexAttribArray(fcLoc.aPos);
   gl.disableVertexAttribArray(fcLoc.aUV);
   gl.depthMask(true);
   gl.disable(gl.BLEND);
+
+  // 8. Live 3D-projected floating AI rival marker in Race Mode
+  if(RACE.active){
+    var ax = AI.x, ay = AI.y + 0.92, az = AI.z;
+    var cx = vpMat[0]*ax + vpMat[4]*ay + vpMat[8]*az + vpMat[12];
+    var cy = vpMat[1]*ax + vpMat[5]*ay + vpMat[9]*az + vpMat[13];
+    var cw = vpMat[3]*ax + vpMat[7]*ay + vpMat[11]*az + vpMat[15];
+    var aiM = Math.max(0, Math.round(AI.y - HALF));
+    var sxTag, syTag, arrow = '';
+    if(cw > 0.05){
+      sxTag = (cx / cw * 0.5 + 0.5) * W;
+      syTag = (0.5 - cy / cw * 0.5) * H;
+    } else {
+      sxTag = cx >= 0 ? 48 : W - 48;
+      syTag = ay > EY ? 76 : H - 48;
+    }
+    var padX = 52, padTop = 76, padBot = 62;
+    if(syTag < padTop){ syTag = padTop; arrow = ' ▲'; }
+    else if(syTag > H - padBot){ syTag = H - padBot; arrow = ' ▼'; }
+    if(sxTag < padX){ sxTag = padX; arrow = arrow || ' ◀'; }
+    else if(sxTag > W - padX){ sxTag = W - padX; arrow = arrow || ' ▶'; }
+    elAiTag.textContent = 'AI · ' + aiM + 'm' + arrow;
+    elAiTag.style.left = sxTag.toFixed(0) + 'px';
+    elAiTag.style.top = syTag.toFixed(0) + 'px';
+    elAiTag.classList.add('on');
+  }
 }
 
 /* ==================== MAIN LOOP & DEBUG HOOKS ==================== */
