@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>3D PBR Trash Can — Procedural Model &amp; Texture Preview</title>
+<title>Cartoon 3D Trash Can — Tower Style</title>
 <style>
   :root{--foreground:#eef5ff;--muted-foreground:#9fb4d4;--card-border:rgba(190,220,255,.22);--primary:#2ee6c8;--primary-foreground:#081624}
   body{margin:0;padding:16px;background:#090d16;color:var(--foreground);font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;max-width:860px;margin-inline:auto}
   .flex{display:flex}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}
-  .gap-2{gap:8px}.gap-1\.5{gap:6px}.pb-2{padding-bottom:10px}.mb-2{margin-bottom:8px}.space-y-2\.5>*+*{margin-top:10px}
+  .gap-2{gap:8px}.gap-1\.5{gap:6px}.pb-2{padding-bottom:10px}.space-y-2\.5>*+*{margin-top:10px}
   .border-b{border-bottom:1px solid var(--card-border)}.text-xs{font-size:12px}.font-medium{font-weight:500}.font-semibold{font-weight:700}.font-mono{font-family:ui-monospace,monospace}
   button{background:rgba(255,255,255,.06);color:var(--foreground);border:1px solid var(--card-border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}
   button[class*="bg-[var(--primary)]"]{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
   .relative{position:relative}.absolute{position:absolute}.top-2\.5{top:10px}.left-3{left:12px}.bottom-2\.5{bottom:10px}.right-3{right:12px}
-  .rounded-xl{border-radius:14px}.rounded-full{border-radius:999px}.rounded-lg{border-radius:10px}.overflow-hidden{overflow:hidden}
-  .pointer-events-none{pointer-events:none}.hidden{display:none}.px-2{padding-inline:8px}.py-0\.5{padding-block:3px}.p-2{padding:8px}
-  .bg-black\/55{background:rgba(0,0,0,.55)}.bg-black\/45{background:rgba(0,0,0,.45)}.bg-black\/75{background:rgba(0,0,0,.78)}
+  .rounded-xl{border-radius:14px}.rounded-full{border-radius:999px}.overflow-hidden{overflow:hidden}
+  .pointer-events-none{pointer-events:none}.px-2{padding-inline:8px}.py-0\.5{padding-block:3px}
+  .bg-black\/50{background:rgba(0,0,0,.50)}.bg-black\/45{background:rgba(0,0,0,.45)}
   .text-white\/90{color:rgba(255,255,255,.92)}.text-white\/80{color:rgba(255,255,255,.82)}.text-white\/75{color:rgba(255,255,255,.75)}
 </style>
 <style>
@@ -24,7 +24,7 @@
 </head>
 <body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
   <div class="space-y-2.5 min-w-0">
-    <!-- Single compact control row -->
+    <!-- Compact single control row -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="text-[var(--muted-foreground)] font-medium mr-0.5">Lid:</span>
@@ -32,44 +32,25 @@
         <button data-lid="closed" class="lid-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Closed</button>
         <button data-lid="open"   class="lid-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Open</button>
 
-        <span class="text-[var(--muted-foreground)] font-medium ml-2 mr-0.5">Finish:</span>
-        <button data-mat="steel" class="mat-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Steel</button>
-        <button data-mat="green" class="mat-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Park</button>
-        <button data-mat="rust"  class="mat-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Weathered</button>
+        <span class="text-[var(--muted-foreground)] font-medium ml-2 mr-0.5">Color:</span>
+        <button data-mat="silver" class="mat-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Silver</button>
+        <button data-mat="mint"   class="mat-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Mint</button>
+        <button data-mat="blue"   class="mat-btn px-2 py-1 rounded-md border border-[var(--card-border)] font-medium transition cursor-pointer">Blue</button>
       </div>
       <div class="flex items-center gap-1.5">
-        <button id="btnMaps" class="px-2 py-1 rounded-md border border-[var(--card-border)] text-[var(--foreground)] hover:opacity-80 font-medium cursor-pointer" title="Toggle PBR texture maps overlay">Maps</button>
-        <button id="btnGlb"  class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 cursor-pointer" title="Download textured glTF 2.0 (.glb)">Export .GLB</button>
+        <button id="btnGlb" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 cursor-pointer" title="Download clean cartoon glTF 2.0 (.glb)">Export .GLB</button>
       </div>
     </div>
 
-    <!-- Interactive 3D PBR Viewport -->
-    <div class="relative w-full rounded-xl overflow-hidden border border-[var(--card-border)]" style="width:100%;height:min(74vh,560px);background:#0b0f18;">
+    <!-- Interactive 3D Viewport -->
+    <div class="relative w-full rounded-xl overflow-hidden border border-[var(--card-border)]" style="width:100%;height:min(74vh,560px);background:#0e1628;">
       <canvas id="glc" width="640" height="365" style="width:100%;height:min(74vh,560px);display:block;" class="cursor-grab active:cursor-grabbing"></canvas>
-
-      <!-- Live stats readout -->
       <div class="pointer-events-none absolute top-2.5 left-3 flex items-center gap-2 text-xs font-mono">
-        <span id="statTris" class="px-2 py-0.5 rounded-full bg-black/55 text-white/90 backdrop-blur-sm">Building…</span>
-        <span id="statMode" class="px-2 py-0.5 rounded-full bg-black/55 text-white/80 backdrop-blur-sm">PBR</span>
+        <span id="statTris" class="px-2 py-0.5 rounded-full bg-black/50 text-white/90 backdrop-blur-sm">Building…</span>
+        <span class="px-2 py-0.5 rounded-full bg-black/50 text-white/80 backdrop-blur-sm">Smooth Cartoon</span>
       </div>
       <div class="pointer-events-none absolute bottom-2.5 right-3 text-xs text-white/75 bg-black/45 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
         Drag to orbit · Scroll to zoom
-      </div>
-
-      <!-- Optional PBR Texture Maps Preview Strip -->
-      <div id="mapsPanel" class="hidden absolute bottom-2.5 left-3 flex items-center gap-2 p-2 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 text-xs text-white/90">
-        <div class="text-center">
-          <canvas id="prevAlb" width="76" height="76" class="rounded border border-white/20"></canvas>
-          <div class="mt-0.5 text-[11px] opacity-80">Albedo</div>
-        </div>
-        <div class="text-center">
-          <canvas id="prevNrm" width="76" height="76" class="rounded border border-white/20"></canvas>
-          <div class="mt-0.5 text-[11px] opacity-80">Normal</div>
-        </div>
-        <div class="text-center">
-          <canvas id="prevOrm" width="76" height="76" class="rounded border border-white/20"></canvas>
-          <div class="mt-0.5 text-[11px] opacity-80">Metal/Rough</div>
-        </div>
       </div>
     </div>
   </div>
@@ -118,247 +99,123 @@ function m4TRS(tx,ty,tz, rx,ry,rz, sx,sy,sz){
   return m;
 }
 
-/* ==================== ULTRA-FAST INTEGER HASH NOISE FOR INSTANT PBR TEXTURES ==================== */
-function hash2i(ix, iy){
-  var h = (ix * 374761393 + iy * 668265263) | 0;
-  h = ((h ^ (h >> 13)) * 1274126177) | 0;
-  return ((h ^ (h >> 16)) >>> 0) / 4294967295;
-}
-function vnoise(x, y, px, py){
-  var xi = x | 0; if(x < xi) xi--;
-  var yi = y | 0; if(y < yi) yi--;
-  var xf = x - xi, yf = y - yi;
-  var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-  var x0 = ((xi % px) + px) % px, x1 = (x0 + 1) % px;
-  var y0 = ((yi % py) + py) % py, y1 = (y0 + 1) % py;
-  var a = hash2i(x0, y0), b = hash2i(x1, y0), c = hash2i(x0, y1), d = hash2i(x1, y1);
-  return (a + (b - a) * u) + ((c - a) + (a - b - c + d) * u) * v;
-}
-function fbm(x, y, px, py){
-  return vnoise(x, y, px, py) * 0.56
-       + vnoise(x*2, y*2, px*2, py*2) * 0.28
-       + vnoise(x*4, y*4, px*4, py*4) * 0.16;
-}
+/* ==================== CLEAN CARTOON PALETTES (MATCHING CUBE HOPPER TOWER) ==================== */
+var PALETTES = {
+  silver: {
+    body:   '#9eb3c9',
+    ribHi:  '#b4c7db',
+    rim:    '#c9d8e8',
+    band:   '#6f859e',
+    lid:    '#b6c9dc',
+    handle: '#52657a',
+    inner:  '#243044',
+    badgeBg:'#273850',
+    badgeFg:'#f4f8ff',
+    accent: '#2ee6c8'
+  },
+  mint: {
+    body:   '#38b88e',
+    ribHi:  '#49cc9f',
+    rim:    '#74e0b8',
+    band:   '#248c6b',
+    lid:    '#4fd0a4',
+    handle: '#1d6952',
+    inner:  '#153b31',
+    badgeBg:'#ffffff',
+    badgeFg:'#1b6b52',
+    accent: '#ffd86b'
+  },
+  blue: {
+    body:   '#4686e6',
+    ribHi:  '#5d9af2',
+    rim:    '#82b6ff',
+    band:   '#2c60b5',
+    lid:    '#62a0f7',
+    handle: '#234a8c',
+    inner:  '#182d54',
+    badgeBg:'#ffffff',
+    badgeFg:'#2556a8',
+    accent: '#ffd86b'
+  }
+};
 
-/* ==================== FAST 512x512 PROCEDURAL PBR TEXTURE GENERATOR (<35ms!) ==================== */
+/* ==================== CLEAN 512x512 CARTOON ALBEDO TEXTURE (ZERO GRIME/RUST) ==================== */
 var TEX_SIZE = 512;
-var texData = { alb: null, nrm: null, orm: null };
+var texAlbCanvas = document.createElement('canvas');
+texAlbCanvas.width = TEX_SIZE;
+texAlbCanvas.height = TEX_SIZE;
 
-function generatePBRTextures(style){
+function buildCartoonTexture(styleKey){
+  var P = PALETTES[styleKey] || PALETTES.silver;
   var S = TEX_SIZE;
-  var cAlb = document.createElement('canvas'); cAlb.width = S; cAlb.height = S;
-  var ctxA = cAlb.getContext('2d');
-  var imgA = ctxA.createImageData(S, S);
-  var dA = imgA.data;
+  var g = texAlbCanvas.getContext('2d');
 
-  var cOrm = document.createElement('canvas'); cOrm.width = S; cOrm.height = S;
-  var ctxO = cOrm.getContext('2d');
-  var imgO = ctxO.createImageData(S, S);
-  var dO = imgO.data;
+  // Smooth vertical soft cartoon gradient (brighter near top, gently grounded at bottom — zero noise!)
+  var grad = g.createLinearGradient(0, 0, 0, S);
+  grad.addColorStop(0.00, P.band);
+  grad.addColorStop(0.08, P.body);
+  grad.addColorStop(0.55, P.ribHi);
+  grad.addColorStop(0.90, P.body);
+  grad.addColorStop(1.00, P.rim);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, S, S);
 
-  var H = new Float32Array(S * S);
+  // Two clean stylized accent bands matching the barrel contour
+  g.fillStyle = P.band;
+  g.globalAlpha = 0.36;
+  g.fillRect(0, S * 0.24, S, S * 0.032);
+  g.fillRect(0, S * 0.77, S, S * 0.032);
+  g.globalAlpha = 1.0;
 
-  // Tileable Voronoi galvanized zinc spangle cells (24x24)
-  var G = 24;
-  var cellX = new Float32Array(G * G), cellY = new Float32Array(G * G), cellTone = new Float32Array(G * G);
-  for(var gy = 0; gy < G; gy++){
-    for(var gx = 0; gx < G; gx++){
-      var idx = gy * G + gx;
-      cellX[idx] = gx + 0.15 + hash2i(gx * 3 + 11, gy * 5 + 7) * 0.70;
-      cellY[idx] = gy + 0.15 + hash2i(gx * 7 + 19, gy * 2 + 3) * 0.70;
-      cellTone[idx] = hash2i(gx * 13 + 5, gy * 17 + 9);
-    }
-  }
+  // Clean crisp cartoon front badge (rounded pill + recycle arrows, upright on outer cylinder!)
+  g.save();
+  g.translate(S * 0.25, S * 0.52);
+  g.scale(-1, -1);
 
-  var isGreen = (style === 'green');
-  var isRust  = (style === 'rust');
-  var invS = 1 / S;
+  // Rounded badge pill
+  var bw = 114, bh = 60, br = 14;
+  g.fillStyle = P.badgeBg;
+  g.beginPath();
+  g.moveTo(-bw/2 + br, -bh/2);
+  g.lineTo(bw/2 - br, -bh/2);
+  g.quadraticCurveTo(bw/2, -bh/2, bw/2, -bh/2 + br);
+  g.lineTo(bw/2, bh/2 - br);
+  g.quadraticCurveTo(bw/2, bh/2, bw/2 - br, bh/2);
+  g.lineTo(-bw/2 + br, bh/2);
+  g.quadraticCurveTo(-bw/2, bh/2, -bw/2, bh/2 - br);
+  g.lineTo(-bw/2, -bh/2 + br);
+  g.quadraticCurveTo(-bw/2, -bh/2, -bw/2 + br, -bh/2);
+  g.closePath();
+  g.fill();
 
-  for(var y = 0; y < S; y++){
-    var v = y * invS;
-    var botGrime = Math.pow(Math.max(0, 1.0 - v * 4.4), 1.8);
-    var topRimWear = Math.pow(Math.max(0, (v - 0.86) / 0.14), 1.6);
+  // Crisp accent stripe at bottom of badge
+  g.fillStyle = P.accent;
+  g.fillRect(-bw/2 + 12, bh/2 - 9, bw - 24, 4);
 
-    for(var x = 0; x < S; x++){
-      var u = x * invS;
-      var i = y * S + x;
-
-      var fx = u * G, fy = v * G;
-      var cx0 = fx | 0, cy0 = fy | 0;
-      var minD = 99, spangleVal = 0.5;
-      for(var oy = -1; oy <= 1; oy++){
-        var ny = (cy0 + oy + G) % G;
-        var rowOff = ny * G;
-        var dcy = cy0 + oy - ny;
-        for(var ox = -1; ox <= 1; ox++){
-          var nx = (cx0 + ox + G) % G;
-          var ci = rowOff + nx;
-          var dx = (cx0 + ox - nx) + cellX[ci] - fx;
-          var dy = dcy + cellY[ci] - fy;
-          var dd = dx * dx + dy * dy;
-          if(dd < minD){ minD = dd; spangleVal = cellTone[ci]; }
-        }
-      }
-
-      var brush = vnoise(u * 12, v * 160, 12, 160);
-      var nBig  = fbm(u * 8, v * 8, 8, 8);
-      var nFine = vnoise(u * 32, v * 32, 32, 32);
-
-      var rustBase = isRust ? 0.42 : (isGreen ? 0.12 : 0.16);
-      var rustMask = Math.max(0, Math.min(1, (nBig * 0.85 + botGrime * 0.55 + topRimWear * 0.25 - (1.0 - rustBase)) * 3.4));
-      var grimeMask = Math.max(0, Math.min(1, botGrime * 0.72 + (nBig - 0.45) * 0.45));
-
-      var r, g, b, rough, metal, hVal;
-      if(isGreen){
-        var chip = Math.max(0, Math.min(1, (nFine + topRimWear * 0.65 + botGrime * 0.4 - 0.84) * 7.0));
-        var coat = 0.88 + 0.12 * nFine + (brush - 0.5) * 0.05;
-        r = 34 * coat; g = 96 * coat; b = 66 * coat;
-        var metB = 172 + (spangleVal - 0.5) * 40;
-        r = r * (1 - chip) + metB * chip;
-        g = g * (1 - chip) + (metB + 4) * chip;
-        b = b * (1 - chip) + (metB + 10) * chip;
-        metal = 0.18 * (1 - chip) + 0.86 * chip;
-        rough = 0.42 * (1 - chip) + 0.34 * chip + (nFine - 0.5) * 0.08;
-        hVal = 0.55 - chip * 0.18 + (nFine - 0.5) * 0.12 + (brush - 0.5) * 0.08;
-      } else {
-        var baseLum = 176 + (spangleVal - 0.5) * 44 + (brush - 0.5) * 20 + (nBig - 0.5) * 24;
-        r = baseLum * 0.98;
-        g = baseLum * 1.00;
-        b = baseLum * 1.04;
-        metal = 0.88 - grimeMask * 0.22;
-        rough = 0.27 + (1.0 - spangleVal) * 0.18 + (brush - 0.5) * 0.08 + grimeMask * 0.22;
-        hVal = 0.5 + (spangleVal - 0.5) * 0.14 + (brush - 0.5) * 0.16 + (nFine - 0.5) * 0.10;
-      }
-
-      var gd = grimeMask * (isRust ? 0.55 : 0.34);
-      r = r * (1 - gd) + 46 * gd;
-      g = g * (1 - gd) + 43 * gd;
-      b = b * (1 - gd) + 39 * gd;
-
-      if(rustMask > 0.01){
-        var rr = 128 + nFine * 46, rg = 60 + nFine * 26, rb = 28 + nFine * 14;
-        r = r * (1 - rustMask) + rr * rustMask;
-        g = g * (1 - rustMask) + rg * rustMask;
-        b = b * (1 - rustMask) + rb * rustMask;
-        metal = metal * (1 - rustMask) + 0.08 * rustMask;
-        rough = rough * (1 - rustMask) + (0.86 + nFine * 0.10) * rustMask;
-        hVal += rustMask * (nFine - 0.35) * 0.38;
-      }
-
-      var p4 = i * 4;
-      dA[p4]   = r < 0 ? 0 : (r > 255 ? 255 : r);
-      dA[p4+1] = g < 0 ? 0 : (g > 255 ? 255 : g);
-      dA[p4+2] = b < 0 ? 0 : (b > 255 ? 255 : b);
-      dA[p4+3] = 255;
-
-      var aoByte = Math.max(0, Math.min(255, ((1.0 - botGrime * 0.32) * 255) | 0));
-      dO[p4]   = aoByte;
-      dO[p4+1] = Math.max(25, Math.min(250, (rough * 255) | 0));
-      dO[p4+2] = Math.max(0,  Math.min(255, (metal * 255) | 0));
-      dO[p4+3] = 255;
-      H[i] = hVal;
-    }
-  }
-  ctxA.putImageData(imgA, 0, 0);
-  ctxO.putImageData(imgO, 0, 0);
-
-  // Crisp upright front urban stencil (scale(-1,-1) so it reads left-to-right on the outer cylinder!)
-  ctxA.save();
-  ctxA.translate(S * 0.25, S * 0.56);
-  ctxA.scale(-1, -1);
-  ctxA.globalAlpha = isRust ? 0.65 : 0.86;
-  ctxA.strokeStyle = isGreen ? '#eaf7ee' : '#182436';
-  ctxA.fillStyle   = isGreen ? '#eaf7ee' : '#182436';
-  ctxA.lineWidth = 3.2;
-  ctxA.strokeRect(-62, -27, 124, 54);
-  ctxA.font = '900 24px system-ui, -apple-system, sans-serif';
-  ctxA.textAlign = 'center';
-  ctxA.textBaseline = 'middle';
-  ctxA.fillText('TRASH', 0, -5);
-  ctxA.font = '700 9.5px system-ui, -apple-system, sans-serif';
-  ctxA.fillText('CITY DEPT · 04', 0, 15);
-  ctxA.restore();
-
-  ctxO.save();
-  ctxO.translate(S * 0.25, S * 0.56);
-  ctxO.scale(-1, -1);
-  ctxO.globalAlpha = 0.65;
-  ctxO.fillStyle = 'rgb(245, 200, 25)';
-  ctxO.fillRect(-62, -27, 124, 54);
-  ctxO.restore();
-
-  // Subtle surface scratches
-  ctxA.save();
-  ctxA.strokeStyle = 'rgba(235, 244, 255, 0.22)';
-  for(var sc = 0; sc < 110; sc++){
-    var sx = hash2i(sc * 3, 17) * S;
-    var sy = (0.08 + hash2i(sc * 5, 29) * 0.84) * S;
-    var len = 10 + hash2i(sc * 7, 41) * 34;
-    var ang = (hash2i(sc * 11, 53) - 0.5) * 0.35;
-    ctxA.lineWidth = 0.7 + hash2i(sc, 67) * 0.9;
-    ctxA.beginPath();
-    ctxA.moveTo(sx, sy);
-    ctxA.lineTo(sx + Math.cos(ang)*len, sy + Math.sin(ang)*len);
-    ctxA.stroke();
-  }
-  ctxA.restore();
-
-  // Sobel tangent-space Normal Map
-  var cNrm = document.createElement('canvas'); cNrm.width = S; cNrm.height = S;
-  var ctxN = cNrm.getContext('2d');
-  var imgN = ctxN.createImageData(S, S);
-  var dN = imgN.data;
-  var strength = isRust ? 3.2 : 2.1;
-  for(var ny = 0; ny < S; ny++){
-    var ym = (ny - 1 + S) % S, yp = (ny + 1) % S;
-    var rm = ym * S, r0o = ny * S, rp = yp * S;
-    for(var nx = 0; nx < S; nx++){
-      var xm = (nx - 1 + S) % S, xp = (nx + 1) % S;
-      var tl = H[rm+xm], t = H[rm+nx], tr = H[rm+xp];
-      var l  = H[r0o+xm],              r0 = H[r0o+xp];
-      var bl = H[rp+xm], b0= H[rp+nx], br = H[rp+xp];
-      var dx = (tr + 2*r0 + br) - (tl + 2*l + bl);
-      var dy = (bl + 2*b0 + br) - (tl + 2*t + tr);
-      var vx = -dx * strength, vy = -dy * strength, vz = 1.0;
-      var il = 1.0 / Math.sqrt(vx*vx + vy*vy + 1.0);
-      var p = (r0o + nx) * 4;
-      dN[p]   = ((vx * il * 0.5 + 0.5) * 255) | 0;
-      dN[p+1] = ((vy * il * 0.5 + 0.5) * 255) | 0;
-      dN[p+2] = ((vz * il * 0.5 + 0.5) * 255) | 0;
-      dN[p+3] = 255;
-    }
-  }
-  ctxN.putImageData(imgN, 0, 0);
-
-  texData.alb = cAlb;
-  texData.nrm = cNrm;
-  texData.orm = cOrm;
-
-  function blitPreview(id, src){
-    var el = document.getElementById(id);
-    if(!el) return;
-    var g2 = el.getContext('2d');
-    g2.save();
-    g2.translate(el.width, el.height); g2.scale(-1, -1);
-    g2.drawImage(src, 0, 0, el.width, el.height);
-    g2.restore();
-  }
-  blitPreview('prevAlb', cAlb);
-  blitPreview('prevNrm', cNrm);
-  blitPreview('prevOrm', cOrm);
+  // Clean bold cartoon label
+  g.fillStyle = P.badgeFg;
+  g.font = '900 26px system-ui, -apple-system, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('TRASH', 0, -4);
+  g.restore();
 }
 
-/* ==================== HIGH-DETAIL SMOOTH 3D TRASH CAN GEOMETRY BUILDER ==================== */
+function hexRGB(h){
+  var n = parseInt(h.slice(1), 16);
+  return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
+}
+
+/* ==================== SMOOTH CARTOON 3D TRASH CAN GEOMETRY ==================== */
 function createMeshBuilder(){
-  return { pos: [], nrm: [], uv: [], idx: [], col: [] };
+  return { pos: [], nrm: [], uv: [], idx: [], col: [], useTex: [] };
 }
 
-function appendLathe(mb, profile, segs, ribCfg, tint){
+function appendLathe(mb, profile, segs, ribCfg, tint, useTex){
   tint = tint || [1, 1, 1];
   var rows = profile.length;
   var baseVert = mb.pos.length / 3;
   var ring = segs + 1;
-
   for(var j = 0; j < rows; j++){
     var pj = profile[j];
     for(var i = 0; i <= segs; i++){
@@ -366,65 +223,54 @@ function appendLathe(mb, profile, segs, ribCfg, tint){
       var ang = u * Math.PI * 2;
       var rr = pj.r;
       if(ribCfg && pj.ribWeight > 0){
-        var flute = Math.cos(ang * ribCfg.count);
-        var rib = Math.sign(flute) * Math.pow(Math.abs(flute), 0.78) * ribCfg.amp * pj.ribWeight;
-        var dent = (Math.sin(ang * 3.0 + pj.y * 5.0) * Math.cos(ang * 2.0 - pj.y * 3.2)) * 0.0045 * pj.ribWeight;
-        rr += rib + dent;
+        // Gentle, silky smooth cartoon flutes (soft sine wave — zero dents or grime!)
+        rr += Math.sin(ang * ribCfg.count) * ribCfg.amp * pj.ribWeight;
       }
       mb.pos.push(Math.cos(ang) * rr, pj.y, Math.sin(ang) * rr);
       mb.nrm.push(0, 0, 0);
       mb.uv.push(u, pj.v);
       mb.col.push(tint[0], tint[1], tint[2]);
+      mb.useTex.push(useTex ? 1 : 0);
     }
   }
   for(var j = 0; j < rows - 1; j++){
     for(var i = 0; i < segs; i++){
       var a = baseVert + j * ring + i;
-      var b = a + 1;
-      var c = a + ring;
-      var d = c + 1;
+      var b = a + 1, c = a + ring, d = c + 1;
       mb.idx.push(a, c, b, b, c, d);
     }
   }
 }
 
 function appendTube(mb, pts, radius, radSegs, tint){
-  tint = tint || [0.95, 0.97, 1.0];
   var baseVert = mb.pos.length / 3;
-  var n = pts.length;
-  var ring = radSegs + 1;
+  var n = pts.length, ring = radSegs + 1;
   for(var i = 0; i < n; i++){
-    var p = pts[i];
-    var pPrev = pts[Math.max(0, i - 1)];
-    var pNext = pts[Math.min(n - 1, i + 1)];
+    var p = pts[i], pPrev = pts[Math.max(0, i-1)], pNext = pts[Math.min(n-1, i+1)];
     var T = v3Norm(v3Sub(pNext, pPrev));
     var ref = Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
-    var B = v3Norm(v3Cross(T, ref));
-    var N = v3Norm(v3Cross(B, T));
-    var vCoord = i / (n - 1);
+    var B = v3Norm(v3Cross(T, ref)), N = v3Norm(v3Cross(B, T));
     for(var j = 0; j <= radSegs; j++){
       var a = (j / radSegs) * Math.PI * 2;
       var ca = Math.cos(a), sa = Math.sin(a);
       var nx = B[0]*ca + N[0]*sa, ny = B[1]*ca + N[1]*sa, nz = B[2]*ca + N[2]*sa;
-      mb.pos.push(p[0] + nx*radius, p[1] + ny*radius, p[2] + nz*radius);
+      mb.pos.push(p[0]+nx*radius, p[1]+ny*radius, p[2]+nz*radius);
       mb.nrm.push(nx, ny, nz);
-      mb.uv.push(j / radSegs * 0.22, vCoord * 0.22);
+      mb.uv.push(0.5, 0.5);
       mb.col.push(tint[0], tint[1], tint[2]);
+      mb.useTex.push(0);
     }
   }
   for(var i = 0; i < n - 1; i++){
     for(var j = 0; j < radSegs; j++){
       var a = baseVert + i * ring + j;
-      var b = a + 1;
-      var c = a + ring;
-      var d = c + 1;
+      var b = a + 1, c = a + ring, d = c + 1;
       mb.idx.push(a, b, c, b, d, c);
     }
   }
 }
 
-function appendSphereCap(mb, cx, cy, cz, r, segs, tint){
-  tint = tint || [0.85, 0.88, 0.91];
+function appendRoundedCap(mb, cx, cy, cz, rx, ry, rz, segs, tint){
   var baseVert = mb.pos.length / 3;
   var rings = Math.max(5, Math.floor(segs / 2));
   for(var j = 0; j <= rings; j++){
@@ -433,51 +279,24 @@ function appendSphereCap(mb, cx, cy, cz, r, segs, tint){
     for(var i = 0; i <= segs; i++){
       var th = (i / segs) * Math.PI * 2;
       var nx = sp * Math.cos(th), ny = cp, nz = sp * Math.sin(th);
-      mb.pos.push(cx + nx*r, cy + ny*r, cz + nz*r);
+      mb.pos.push(cx + nx*rx, cy + ny*ry, cz + nz*rz);
       mb.nrm.push(nx, ny, nz);
-      mb.uv.push(0.08 + (i/segs)*0.1, 0.08 + (j/rings)*0.1);
+      mb.uv.push(0.5, 0.5);
       mb.col.push(tint[0], tint[1], tint[2]);
+      mb.useTex.push(0);
     }
   }
   var row = segs + 1;
   for(var j = 0; j < rings; j++){
     for(var i = 0; i < segs; i++){
       var a = baseVert + j * row + i;
-      var b = a + 1;
-      var c = a + row;
-      var d = c + 1;
+      var b = a + 1, c = a + row, d = c + 1;
       mb.idx.push(a, c, b, b, c, d);
     }
   }
 }
 
-function appendPlate(mb, cx, cy, cz, normalDir, w, h, thick, tint){
-  tint = tint || [0.88, 0.90, 0.93];
-  var hw = w * 0.5, hh = h * 0.5, ht = thick * 0.5;
-  var faces = [
-    [[ 1,0,0], [ [ht,-hh,-hw],[ht,hh,-hw],[ht,hh,hw],[ht,-hh,hw] ]],
-    [[-1,0,0], [ [-ht,-hh,hw],[-ht,hh,hw],[-ht,hh,-hw],[-ht,-hh,-hw] ]],
-    [[ 0,1,0], [ [-ht,hh,-hw],[-ht,hh,hw],[ht,hh,hw],[ht,hh,-hw] ]],
-    [[ 0,-1,0],[ [-ht,-hh,hw],[-ht,-hh,-hw],[ht,-hh,-hw],[ht,-hh,hw] ]],
-    [[ 0,0,1], [ [-ht,-hh,hw],[ht,-hh,hw],[ht,hh,hw],[-ht,hh,hw] ]],
-    [[ 0,0,-1],[ [ht,-hh,-hw],[-ht,-hh,-hw],[-ht,hh,-hw],[ht,hh,-hw] ]]
-  ];
-  for(var f = 0; f < faces.length; f++){
-    var n = faces[f][0], vs = faces[f][1];
-    var b0 = mb.pos.length / 3;
-    for(var k = 0; k < 4; k++){
-      var vx = vs[k][0], vy = vs[k][1], vz = vs[k][2];
-      if(normalDir === 'y'){ var t0 = vx; vx = vy; vy = t0; }
-      mb.pos.push(cx + vx, cy + vy, cz + vz);
-      mb.nrm.push(normalDir === 'y' ? n[1] : n[0], normalDir === 'y' ? n[0] : n[1], n[2]);
-      mb.uv.push(0.05 + (k===1||k===2?0.08:0), 0.05 + (k>=2?0.08:0));
-      mb.col.push(tint[0], tint[1], tint[2]);
-    }
-    mb.idx.push(b0, b0+1, b0+2, b0, b0+2, b0+3);
-  }
-}
-
-function recomputeSmoothNormals(mb){
+function recomputeSmoothNormals(mb, startVert, endVert){
   var nv = mb.pos.length / 3;
   var nx = new Float32Array(nv), ny = new Float32Array(nv), nz = new Float32Array(nv);
   var idx = mb.idx, P = mb.pos;
@@ -493,130 +312,122 @@ function recomputeSmoothNormals(mb){
     nx[i1]+=fnx; ny[i1]+=fny; nz[i1]+=fnz;
     nx[i2]+=fnx; ny[i2]+=fny; nz[i2]+=fnz;
   }
-  for(var v = 0; v < nv; v++){
+  for(var v = startVert; v < endVert; v++){
     var l = Math.hypot(nx[v], ny[v], nz[v]) || 1;
     mb.nrm[v*3] = nx[v]/l; mb.nrm[v*3+1] = ny[v]/l; mb.nrm[v*3+2] = nz[v]/l;
   }
 }
 
-function buildTrashCanParts(){
-  var body = createMeshBuilder();
-  var prof = [];
-  prof.push({ y: 0.035, r: 0.001, v: 0.00, ribWeight: 0 });
-  prof.push({ y: 0.035, r: 0.355, v: 0.01, ribWeight: 0 });
-  prof.push({ y: 0.002, r: 0.378, v: 0.02, ribWeight: 0 });
-  prof.push({ y: 0.000, r: 0.402, v: 0.03, ribWeight: 0 });
-  prof.push({ y: 0.024, r: 0.414, v: 0.04, ribWeight: 0 });
-  prof.push({ y: 0.052, r: 0.408, v: 0.06, ribWeight: 0.1 });
+function buildCartoonTrashCan(styleKey){
+  var P = PALETTES[styleKey] || PALETTES.silver;
+  var colHandle = hexRGB(P.handle);
+  var colLid    = hexRGB(P.lid);
+  var colInner  = hexRGB(P.inner);
 
-  var steps = 36;
+  /* ---------- SMOOTH STYLIZED CARTOON BARREL ---------- */
+  var body = createMeshBuilder();
+  var prof = [
+    { y: 0.00, r: 0.001, v: 0.00, ribWeight: 0 },
+    { y: 0.00, r: 0.375, v: 0.01, ribWeight: 0 },
+    { y: 0.025, r: 0.405, v: 0.03, ribWeight: 0 },
+    { y: 0.065, r: 0.415, v: 0.06, ribWeight: 0.15 }
+  ];
+  // Chunky, friendly tapered silhouette with 12 super-smooth soft vertical ridges!
+  var steps = 20;
   for(var s = 0; s <= steps; s++){
     var t = s / steps;
-    var y = 0.06 + t * 0.97;
-    var r = 0.406 + t * 0.098;
-    var ribW = Math.min(1, t * 8.5) * Math.min(1, (1 - t) * 9.5);
-    var bead1 = Math.exp(-Math.pow((t - 0.22) / 0.022, 2));
-    var bead2 = Math.exp(-Math.pow((t - 0.78) / 0.022, 2));
-    var bead = Math.max(bead1, bead2);
-    r += bead * 0.015;
-    ribW *= (1.0 - bead * 0.85);
-    prof.push({ y: y, r: r, v: 0.07 + t * 0.84, ribWeight: ribW });
+    var y = 0.08 + t * 0.90;
+    var r = 0.412 + t * 0.108;
+    var ribW = Math.min(1, t * 5.0) * Math.min(1, (1 - t) * 5.5);
+    prof.push({ y: y, r: r, v: 0.08 + t * 0.80, ribWeight: ribW });
   }
-
-  var lipSteps = 10;
-  var lipCy = 1.046, lipCr = 0.514, lipR = 0.020;
-  for(var ls = 0; ls <= lipSteps; ls++){
-    var la = -Math.PI * 0.65 + (ls / lipSteps) * Math.PI * 1.65;
-    prof.push({ y: lipCy + Math.sin(la) * lipR, r: lipCr + Math.cos(la) * lipR, v: 0.93 + (ls/lipSteps)*0.06, ribWeight: 0 });
+  // Thick chunky cartoon rolled top rim!
+  var lipCy = 1.005, lipCr = 0.534, lipR = 0.034;
+  for(var ls = 0; ls <= 10; ls++){
+    var la = -Math.PI * 0.55 + (ls / 10) * Math.PI * 1.55;
+    prof.push({ y: lipCy + Math.sin(la)*lipR, r: lipCr + Math.cos(la)*lipR, v: 0.92 + (ls/10)*0.07, ribWeight: 0 });
   }
-  prof.push({ y: 1.02, r: 0.488, v: 0.98, ribWeight: 0 });
-  prof.push({ y: 0.62, r: 0.445, v: 0.99, ribWeight: 0 });
-  prof.push({ y: 0.60, r: 0.001, v: 0.99, ribWeight: 0 });
+  appendLathe(body, prof, 56, { count: 12, amp: 0.011 }, [1, 1, 1], true);
+  recomputeSmoothNormals(body, 0, body.pos.length / 3);
 
-  appendLathe(body, prof, 84, { count: 24, amp: 0.0135 }, [1, 1, 1]);
-  recomputeSmoothNormals(body);
-
-  for(var side = -1; side <= 1; side += 2){
-    var hx = side * 0.492;
-    appendPlate(body, hx, 0.78, 0.0, 'x', 0.21, 0.085, 0.016, [0.90, 0.92, 0.95]);
-    for(var rx = -1; rx <= 1; rx += 2) for(var ry = -1; ry <= 1; ry += 2){
-      appendSphereCap(body, hx + side * 0.008, 0.78 + ry * 0.024, rx * 0.078, 0.010, 10, [0.96, 0.98, 1.0]);
-    }
-    var hPts = [];
-    for(var k = 0; k <= 16; k++){
-      var a = (k / 16) * Math.PI;
-      hPts.push([hx + side * (0.010 + Math.sin(a) * 0.082), 0.78 - Math.sin(a) * 0.036, Math.cos(a) * 0.088]);
-    }
-    appendTube(body, hPts, 0.0135, 12, [0.96, 0.98, 1.0]);
-  }
-
-  var bagProf = [
-    { y: 0.62, r: 0.435, v: 0.02, ribWeight: 0 },
-    { y: 0.88, r: 0.450, v: 0.04, ribWeight: 0.4 },
-    { y: 0.98, r: 0.410, v: 0.06, ribWeight: 0.8 },
-    { y: 1.01, r: 0.240, v: 0.07, ribWeight: 0.5 },
-    { y: 0.94, r: 0.001, v: 0.08, ribWeight: 0 }
+  // Clean dark smooth interior liner (solid smooth vertex color)
+  var vIn0 = body.pos.length / 3;
+  var inProf = [
+    { y: 1.00, r: 0.500, v: 0.5, ribWeight: 0 },
+    { y: 0.68, r: 0.455, v: 0.5, ribWeight: 0 },
+    { y: 0.66, r: 0.001, v: 0.5, ribWeight: 0 }
   ];
-  appendLathe(body, bagProf, 36, { count: 9, amp: 0.022 }, [0.16, 0.18, 0.22]);
-  appendSphereCap(body, -0.14, 0.99, 0.10, 0.11, 12, [0.90, 0.86, 0.78]);
-  appendTube(body, [[0.14, 0.92, -0.08], [0.22, 1.07, -0.02]], 0.052, 14, [0.85, 0.18, 0.20]);
+  appendLathe(body, inProf, 36, null, colInner, false);
+  recomputeSmoothNormals(body, vIn0, body.pos.length / 3);
 
+  // Cute stylized cartoon trash peeking inside (pastel crumpled paper + bright red soda can!)
+  appendRoundedCap(body, -0.14, 0.90, 0.10, 0.13, 0.12, 0.13, 14, [0.97, 0.94, 0.86]);
+  appendTube(body, [[0.14, 0.82, -0.06], [0.22, 1.00, 0.02]], 0.062, 16, [0.95, 0.30, 0.32]);
+  appendRoundedCap(body, 0.22, 1.00, 0.02, 0.062, 0.018, 0.062, 14, [0.88, 0.92, 0.96]);
+
+  // Chunky smooth cartoon curved side handles (-X and +X)
+  for(var side = -1; side <= 1; side += 2){
+    var hx = side * 0.502;
+    appendRoundedCap(body, hx, 0.74,  0.095, 0.026, 0.032, 0.032, 12, colHandle);
+    appendRoundedCap(body, hx, 0.74, -0.095, 0.026, 0.032, 0.032, 12, colHandle);
+    var hPts = [];
+    for(var k = 0; k <= 14; k++){
+      var a = (k / 14) * Math.PI;
+      hPts.push([hx + side * (0.012 + Math.sin(a) * 0.088), 0.74 - Math.sin(a) * 0.028, Math.cos(a) * 0.095]);
+    }
+    appendTube(body, hPts, 0.024, 14, colHandle);
+  }
+
+  /* ---------- CHUNKY SMOOTH DOMED CARTOON LID ---------- */
   var lid = createMeshBuilder();
   var lProf = [
-    { y: -0.055, r: 0.525, v: 0.92, ribWeight: 0 },
-    { y: -0.058, r: 0.548, v: 0.93, ribWeight: 0 },
-    { y: -0.042, r: 0.554, v: 0.94, ribWeight: 0 },
-    { y:  0.004, r: 0.542, v: 0.95, ribWeight: 0 },
-    { y:  0.018, r: 0.522, v: 0.95, ribWeight: 0 },
-    { y:  0.032, r: 0.455, v: 0.90, ribWeight: 0 },
-    { y:  0.048, r: 0.432, v: 0.86, ribWeight: 0 },
-    { y:  0.062, r: 0.345, v: 0.82, ribWeight: 0 },
-    { y:  0.080, r: 0.312, v: 0.78, ribWeight: 0 },
-    { y:  0.098, r: 0.205, v: 0.74, ribWeight: 0 },
-    { y:  0.114, r: 0.145, v: 0.70, ribWeight: 0 },
-    { y:  0.120, r: 0.001, v: 0.68, ribWeight: 0 }
+    { y: -0.052, r: 0.545, v: 0.9, ribWeight: 0 },
+    { y: -0.062, r: 0.568, v: 0.9, ribWeight: 0 },
+    { y: -0.044, r: 0.580, v: 0.9, ribWeight: 0 },
+    { y:  0.008, r: 0.566, v: 0.9, ribWeight: 0 },
+    { y:  0.042, r: 0.515, v: 0.8, ribWeight: 0 },
+    { y:  0.082, r: 0.410, v: 0.7, ribWeight: 0 },
+    { y:  0.118, r: 0.255, v: 0.6, ribWeight: 0 },
+    { y:  0.136, r: 0.115, v: 0.5, ribWeight: 0 },
+    { y:  0.142, r: 0.001, v: 0.5, ribWeight: 0 }
   ];
-  appendLathe(lid, lProf, 84, null, [1.02, 1.03, 1.05]);
-  recomputeSmoothNormals(lid);
+  appendLathe(lid, lProf, 56, null, colLid, false);
+  recomputeSmoothNormals(lid, 0, lid.pos.length / 3);
 
-  appendPlate(lid, -0.11, 0.112, 0.0, 'y', 0.055, 0.055, 0.014, [0.90, 0.92, 0.95]);
-  appendPlate(lid,  0.11, 0.112, 0.0, 'y', 0.055, 0.055, 0.014, [0.90, 0.92, 0.95]);
-  appendSphereCap(lid, -0.12, 0.121, 0, 0.010, 10, [0.98, 0.99, 1.0]);
-  appendSphereCap(lid,  0.12, 0.121, 0, 0.010, 10, [0.98, 0.99, 1.0]);
+  // Chunky arched top handle
+  appendRoundedCap(lid, -0.115, 0.132, 0, 0.030, 0.026, 0.030, 12, colHandle);
+  appendRoundedCap(lid,  0.115, 0.132, 0, 0.030, 0.026, 0.030, 12, colHandle);
   var topHPts = [];
-  for(var tk = 0; tk <= 18; tk++){
-    var ta = (tk / 18) * Math.PI;
-    topHPts.push([-Math.cos(ta) * 0.11, 0.112 + Math.sin(ta) * 0.092, 0]);
+  for(var tk = 0; tk <= 16; tk++){
+    var ta = (tk / 16) * Math.PI;
+    topHPts.push([-Math.cos(ta) * 0.115, 0.132 + Math.sin(ta) * 0.105, 0]);
   }
-  appendTube(lid, topHPts, 0.0145, 14, [0.97, 0.99, 1.0]);
+  appendTube(lid, topHPts, 0.026, 14, colHandle);
 
   return { body: body, lid: lid };
 }
 
-/* ==================== BUILD ASSETS FIRST ==================== */
-var parts = buildTrashCanParts();
-var totalTris = Math.round((parts.body.idx.length + parts.lid.idx.length) / 3);
-document.getElementById('statTris').textContent = totalTris.toLocaleString() + ' tris';
-
-var currentStyle = 'steel';
+/* ==================== STATE ==================== */
+var currentStyle = 'silver';
 var lidMode = 'tilted';
-generatePBRTextures(currentStyle);
+buildCartoonTexture(currentStyle);
+var parts = buildCartoonTrashCan(currentStyle);
+document.getElementById('statTris').textContent = Math.round((parts.body.idx.length + parts.lid.idx.length) / 3).toLocaleString() + ' tris';
 
-/* ==================== ORBIT CAMERA & LID STATE ==================== */
-var yaw = 0.28, pitch = 0.28, dist = 2.42;
+var yaw = 0.28, pitch = 0.28, dist = 2.45;
 var drag = false, lastX = 0, lastY = 0, autoSpin = true;
-var lidAnim = { x: 0.08, y: 1.075, z: -0.02, rz: -0.22 };
+var lidAnim = { x: 0.09, y: 1.075, z: -0.02, rz: -0.22 };
 
 function getLidTarget(){
-  if(lidMode === 'closed') return { x: 0.0,  y: 1.070, z: 0.0,   rz: 0.0 };
-  if(lidMode === 'open')   return { x: 0.56, y: 0.38,  z: -0.28, rz: -1.32 };
-  return                          { x: 0.09, y: 1.095, z: -0.02, rz: -0.24 };
+  if(lidMode === 'closed') return { x: 0.0,  y: 1.055, z: 0.0,   rz: 0.0 };
+  if(lidMode === 'open')   return { x: 0.60, y: 0.36,  z: -0.26, rz: -1.30 };
+  return                          { x: 0.09, y: 1.080, z: -0.02, rz: -0.23 };
 }
 function getLidMatrix(){
-  return m4TRS(lidAnim.x, lidAnim.y, lidAnim.z, 0.06 * Math.abs(lidAnim.rz), 0.15, lidAnim.rz, 1, 1, 1);
+  return m4TRS(lidAnim.x, lidAnim.y, lidAnim.z, 0.05 * Math.abs(lidAnim.rz), 0.15, lidAnim.rz, 1, 1, 1);
 }
 
-/* ==================== WEBGL2 / WEBGL1 PBR RENDERER (SAFARI & METAL SAFE) ==================== */
+/* ==================== CLEAN STYLIZED WEBGL SHADER (MATCHING CUBE HOPPER ENGINE) ==================== */
 var cv = document.getElementById('glc');
 var gl = null;
 try{
@@ -624,15 +435,19 @@ try{
     || cv.getContext('webgl',  { antialias: true, alpha: false, preserveDrawingBuffer: true })
     || cv.getContext('experimental-webgl', { antialias: true, alpha: false });
 } catch(e){ gl = null; }
-
 var isGL2 = !!(gl && (typeof WebGL2RenderingContext !== 'undefined') && (gl instanceof WebGL2RenderingContext));
-var hasDeriv = isGL2;
-if(gl && !isGL2){
-  hasDeriv = !!gl.getExtension('OES_standard_derivatives');
-}
 
-var glReady = false, prog = null, loc = null, gpuBody = null, gpuLid = null, gpuFloor = null;
-var glTexAlb = null, glTexNrm = null, glTexOrm = null;
+var glReady = false, prog = null, loc = null, gpuBody = null, gpuLid = null, gpuFloor = null, glTexAlb = null;
+
+function uploadMesh(mb){
+  var bPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.pos), gl.STATIC_DRAW);
+  var bNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bNrm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.nrm), gl.STATIC_DRAW);
+  var bUV  = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bUV);  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.uv),  gl.STATIC_DRAW);
+  var bCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.col), gl.STATIC_DRAW);
+  var bTex = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bTex); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.useTex), gl.STATIC_DRAW);
+  var bIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mb.idx), gl.STATIC_DRAW);
+  return { bPos: bPos, bNrm: bNrm, bUV: bUV, bCol: bCol, bTex: bTex, bIdx: bIdx, count: mb.idx.length };
+}
 
 function initWebGL(){
   if(!gl) return false;
@@ -643,88 +458,54 @@ function initWebGL(){
       'ATTR vec3 aNrm;',
       'ATTR vec2 aUV;',
       'ATTR vec3 aCol;',
+      'ATTR float aUseTex;',
       'uniform mat4 uModel;',
       'uniform mat4 uVP;',
       'VARY vec3 vWorld;',
       'VARY vec3 vNrm;',
       'VARY vec2 vUV;',
       'VARY vec3 vCol;',
+      'VARY float vUseTex;',
       'void main(){',
       '  vec4 wp = uModel * vec4(aPos, 1.0);',
       '  vWorld = wp.xyz;',
       '  vNrm = (uModel * vec4(aNrm, 0.0)).xyz;',
       '  vUV = aUV;',
       '  vCol = aCol;',
+      '  vUseTex = aUseTex;',
       '  gl_Position = uVP * wp;',
       '}'
     ].join('\n');
 
+    // Clean, vibrant Cube Hopper stylized lighting (Hemisphere + Crisp Sun + Soft Gloss Specular + Sky Rim!)
     var FS = (isGL2
-      ? '#version 300 es\nprecision highp float;\n#define VARY in\n#define TEX2D texture\n#define HAS_D 1\nout vec4 oFrag;\n#define OUT(c) oFrag = (c)\n'
-      : (hasDeriv ? '#extension GL_OES_standard_derivatives : enable\n#define HAS_D 1\n' : '#define HAS_D 0\n') +
-        'precision highp float;\n#define VARY varying\n#define TEX2D texture2D\n#define OUT(c) gl_FragColor = (c)\n'
+      ? '#version 300 es\nprecision highp float;\n#define VARY in\n#define TEX2D texture\nout vec4 oFrag;\n#define OUT(c) oFrag = (c)\n'
+      : 'precision highp float;\n#define VARY varying\n#define TEX2D texture2D\n#define OUT(c) gl_FragColor = (c)\n'
     ) + [
       'VARY vec3 vWorld;',
       'VARY vec3 vNrm;',
       'VARY vec2 vUV;',
       'VARY vec3 vCol;',
+      'VARY float vUseTex;',
       'uniform vec3 uCamPos;',
       'uniform sampler2D uAlb;',
-      'uniform sampler2D uNrm;',
-      'uniform sampler2D uOrm;',
       'uniform int uIsFloor;',
       'uniform float uLightTheme;',
-      'const float PI = 3.14159265;',
 
       'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }',
-
-      'vec3 sampleStudioEnv(vec3 R, float rough){',
-      '  vec3 skyTop = mix(vec3(0.28, 0.36, 0.48), vec3(0.75, 0.82, 0.92), uLightTheme);',
-      '  vec3 horiz  = mix(vec3(0.14, 0.17, 0.24), vec3(0.55, 0.60, 0.68), uLightTheme);',
-      '  vec3 floorC = mix(vec3(0.08, 0.09, 0.12), vec3(0.42, 0.44, 0.48), uLightTheme);',
-      '  vec3 env = R.y >= 0.0 ? mix(horiz, skyTop, pow(max(R.y, 0.0001), 0.65)) : mix(horiz, floorC, pow(max(-R.y, 0.0001), 0.55));',
-      '  float sb1 = pow(max(0.0001, dot(R, normalize(vec3(0.55, 0.72, 0.42)))), mix(26.0, 3.0, rough));',
-      '  float sb2 = pow(max(0.0001, dot(R, normalize(vec3(-0.72, 0.42, -0.55)))), mix(18.0, 2.5, rough));',
-      '  float sb3 = pow(max(0.0001, dot(R, normalize(vec3(-0.25, 0.88, 0.40)))), mix(36.0, 4.0, rough));',
-      '  env += vec3(1.55, 1.48, 1.38) * sb1 * mix(1.15, 0.35, rough);',
-      '  env += vec3(0.72, 0.98, 1.45) * sb2 * mix(0.85, 0.25, rough);',
-      '  env += vec3(1.10, 1.15, 1.25) * sb3 * mix(0.75, 0.20, rough);',
-      '  return env;',
-      '}',
-
-      'vec3 evalGGX(vec3 N, vec3 V, vec3 L, vec3 lightCol, vec3 albedo, float rough, float metal){',
-      '  float ndl = max(dot(N, L), 0.0);',
-      '  if(ndl <= 0.0001) return vec3(0.0);',
-      '  vec3 H = normalize(V + L);',
-      '  float ndv = max(dot(N, V), 0.001);',
-      '  float ndh = max(dot(N, H), 0.0);',
-      '  float vdh = clamp(dot(V, H), 0.0, 0.9999);',
-      '  float a = max(0.04, rough * rough);',
-      '  float a2 = a * a;',
-      '  float d = (ndh * ndh) * (a2 - 1.0) + 1.0;',
-      '  float D = a2 / (PI * d * d + 0.0001);',
-      '  float k = (rough + 1.0); k = (k * k) / 8.0;',
-      '  float G = (ndv / (ndv*(1.0-k)+k)) * (ndl / (ndl*(1.0-k)+k));',
-      '  vec3 F0 = mix(vec3(0.04), albedo, metal);',
-      '  vec3 F = F0 + (1.0 - F0) * pow(1.0 - vdh, 5.0);',
-      '  vec3 spec = (D * G * F) / (4.0 * ndv * ndl + 0.001);',
-      '  vec3 kD = (1.0 - F) * (1.0 - metal);',
-      '  return (kD * albedo / PI + spec) * lightCol * ndl;',
-      '}',
 
       'void main(){',
       '  if(uIsFloor == 1){',
       '    float r = length(vWorld.xz);',
-      '    vec3 bg = mix(vec3(0.045, 0.058, 0.095), vec3(0.88, 0.90, 0.93), uLightTheme);',
-      '    vec3 fl = mix(vec3(0.085, 0.105, 0.155), vec3(0.80, 0.83, 0.88), uLightTheme);',
-      '    vec2 g = abs(fract(vWorld.xz * 2.5 - 0.5) - 0.5);',
-      '    float gln = 1.0 - smoothstep(0.015, 0.04, min(g.x, g.y));',
-      '    vec3 col = mix(fl, fl * (uLightTheme > 0.5 ? 0.90 : 1.25), gln * 0.35);',
-      '    float shCore = 1.0 - smoothstep(0.28, 0.62, r);',
-      '    float shSoft = 1.0 - smoothstep(0.32, 1.35, length(vWorld.xz - vec2(-0.18, -0.14)));',
-      '    col *= (1.0 - shCore * 0.68) * (1.0 - shSoft * 0.28);',
-      '    float fade = smoothstep(1.2, 3.6, r);',
-      '    col = mix(col, bg, fade);',
+      '    vec3 bg = mix(vec3(0.055, 0.085, 0.155), vec3(0.89, 0.92, 0.96), uLightTheme);',
+      '    vec3 fl = mix(vec3(0.115, 0.148, 0.220), vec3(0.82, 0.86, 0.92), uLightTheme);',
+      '    vec2 g = abs(fract(vWorld.xz * 2.2 - 0.5) - 0.5);',
+      '    float gln = 1.0 - smoothstep(0.016, 0.04, min(g.x, g.y));',
+      '    vec3 col = mix(fl, fl * (uLightTheme > 0.5 ? 0.92 : 1.24), gln * 0.35);',
+      '    float shCore = 1.0 - smoothstep(0.30, 0.62, r);',
+      '    float shSoft = 1.0 - smoothstep(0.32, 1.32, length(vWorld.xz - vec2(-0.18, -0.14)));',
+      '    col *= (1.0 - shCore * 0.62) * (1.0 - shSoft * 0.22);',
+      '    col = mix(col, bg, smoothstep(1.25, 3.6, r));',
       '    OUT(vec4(pow(max(aces(col), vec3(0.0001)), vec3(1.0/2.2)), 1.0));',
       '    return;',
       '  }',
@@ -732,45 +513,24 @@ function initWebGL(){
       '  vec3 N = normalize(vNrm);',
       '  if(!gl_FrontFacing) N = -N;',
       '  vec3 V = normalize(uCamPos - vWorld);',
+      '  vec3 L = normalize(vec3(0.55, 0.80, 0.52));',
 
-      '  vec3 albS = TEX2D(uAlb, vUV).rgb;',
-      '  vec3 orm  = TEX2D(uOrm, vUV).rgb;',
-      '  vec3 nMap = TEX2D(uNrm, vUV).xyz * 2.0 - 1.0;',
+      '  vec3 texC = TEX2D(uAlb, vUV).rgb;',
+      '  vec3 base = mix(vCol, texC * vCol, clamp(vUseTex, 0.0, 1.0));',
+      '  vec3 albedo = pow(max(base, vec3(0.002)), vec3(2.2));',
 
-      '#if HAS_D',
-      '  vec3 dp1 = dFdx(vWorld); vec3 dp2 = dFdy(vWorld);',
-      '  vec2 duv1 = dFdx(vUV);   vec2 duv2 = dFdy(vUV);',
-      '  vec3 dp2p = cross(dp2, N); vec3 dp1p = cross(N, dp1);',
-      '  vec3 T = dp2p * duv1.x + dp1p * duv2.x;',
-      '  vec3 B = dp2p * duv1.y + dp1p * duv2.y;',
-      '  float maxTB = max(dot(T, T), dot(B, B));',
-      '  if(maxTB > 1e-8){',
-      '    float invMax = inversesqrt(maxTB);',
-      '    mat3 TBN = mat3(T * invMax, B * invMax, N);',
-      '    N = normalize(TBN * normalize(vec3(nMap.xy * 0.85, max(nMap.z, 0.2))));',
-      '  }',
-      '#endif',
+      '  // Exact Cube Hopper stylized hemisphere + warm key sun + soft glossy highlight + cool sky rim!',
+      '  vec3 skyFill    = vec3(0.46, 0.62, 0.88);',
+      '  vec3 groundFill = vec3(0.20, 0.19, 0.26);',
+      '  vec3 hemi = mix(groundFill, skyFill, N.y * 0.5 + 0.5) * 0.60;',
+      '  vec3 sunCol = vec3(1.16, 1.10, 1.00);',
+      '  float diff = max(0.0, dot(N, L));',
+      '  vec3 H = normalize(L + V);',
+      '  float spec = pow(max(0.0001, dot(N, H)), 38.0) * 0.34 * smoothstep(0.0, 0.15, diff);',
+      '  float fres = pow(clamp(1.0 - max(0.0, dot(N, V)), 0.0001, 1.0), 3.0) * 0.24;',
 
-      '  vec3 albedo = pow(max(albS * vCol, vec3(0.002)), vec3(2.2));',
-      '  float ao    = orm.r;',
-      '  float rough = clamp(orm.g, 0.08, 0.96);',
-      '  float metal = clamp(orm.b, 0.0, 1.0);',
-      '  if(vCol.r < 0.3 && vCol.g < 0.3){ metal = 0.05; rough = 0.62; }',
-
-      '  vec3 lit = vec3(0.0);',
-      '  lit += evalGGX(N, V, normalize(vec3( 0.65,  0.82,  0.55)), vec3(2.55, 2.42, 2.25), albedo, rough, metal);',
-      '  lit += evalGGX(N, V, normalize(vec3(-0.80,  0.35, -0.45)), vec3(0.95, 1.25, 1.65), albedo, rough, metal);',
-      '  lit += evalGGX(N, V, normalize(vec3(-0.20,  0.40,  0.90)), vec3(0.75, 0.68, 0.60), albedo, rough, metal);',
-
-      '  vec3 R = reflect(-V, N);',
-      '  vec3 envSpec = sampleStudioEnv(R, rough);',
-      '  vec3 envDiff = sampleStudioEnv(N, 0.92);',
-      '  vec3 F0 = mix(vec3(0.04), albedo, metal);',
-      '  float ndv = clamp(dot(N, V), 0.0, 0.9999);',
-      '  vec3 F = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - ndv, 5.0);',
-      '  lit += ((1.0 - F) * (1.0 - metal) * albedo * envDiff * 0.55 + F * envSpec * mix(1.05, 0.35, rough)) * ao;',
-
-      '  lit *= (0.78 + 0.22 * smoothstep(0.0, 0.16, vWorld.y));',
+      '  float ao = 0.78 + 0.22 * smoothstep(0.0, 0.18, vWorld.y);',
+      '  vec3 lit = albedo * (hemi * ao + sunCol * diff * 1.06) + sunCol * spec + skyFill * fres * 0.65;',
       '  OUT(vec4(pow(max(aces(lit), vec3(0.0001)), vec3(1.0 / 2.2)), 1.0));',
       '}'
     ].join('\n');
@@ -793,196 +553,116 @@ function initWebGL(){
       aNrm: gl.getAttribLocation(prog, 'aNrm'),
       aUV:  gl.getAttribLocation(prog, 'aUV'),
       aCol: gl.getAttribLocation(prog, 'aCol'),
+      aUseTex: gl.getAttribLocation(prog, 'aUseTex'),
       uModel: gl.getUniformLocation(prog, 'uModel'),
       uVP: gl.getUniformLocation(prog, 'uVP'),
       uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
       uAlb: gl.getUniformLocation(prog, 'uAlb'),
-      uNrm: gl.getUniformLocation(prog, 'uNrm'),
-      uOrm: gl.getUniformLocation(prog, 'uOrm'),
       uIsFloor: gl.getUniformLocation(prog, 'uIsFloor'),
       uLightTheme: gl.getUniformLocation(prog, 'uLightTheme')
     };
 
-    function uploadMesh(mb){
-      var bPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.pos), gl.STATIC_DRAW);
-      var bNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bNrm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.nrm), gl.STATIC_DRAW);
-      var bUV  = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bUV);  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.uv),  gl.STATIC_DRAW);
-      var bCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mb.col), gl.STATIC_DRAW);
-      // Use Uint16Array + UNSIGNED_SHORT (works on 100% of WebGL1/WebGL2/iOS/Android devices!)
-      var bIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mb.idx), gl.STATIC_DRAW);
-      return { bPos: bPos, bNrm: bNrm, bUV: bUV, bCol: bCol, bIdx: bIdx, count: mb.idx.length };
-    }
+    glTexAlb = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, glTexAlb);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-    gpuBody = uploadMesh(parts.body);
-    gpuLid  = uploadMesh(parts.lid);
     var fs = 4.2;
     gpuFloor = uploadMesh({
       pos: [-fs,0,-fs, fs,0,-fs, fs,0,fs, -fs,0,fs],
       nrm: [0,1,0, 0,1,0, 0,1,0, 0,1,0],
       uv:  [0,0, 1,0, 1,1, 0,1],
       col: [1,1,1, 1,1,1, 1,1,1, 1,1,1],
+      useTex: [0,0,0,0],
       idx: [0,2,1, 0,3,2]
     });
-
-    function makeTex(unit){
-      var t = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      return t;
-    }
-    glTexAlb = makeTex(0); glTexNrm = makeTex(1); glTexOrm = makeTex(2);
-    uploadPBRTextures();
-    document.getElementById('statMode').textContent = (isGL2 ? 'WebGL2' : 'WebGL1') + ' PBR';
+    uploadSceneAssets();
     return true;
   } catch(err){
-    console.warn('WebGL init failed, switching to 2D 3D-fallback:', err);
     return false;
   }
 }
 
-function uploadPBRTextures(){
-  if(!gl || !glTexAlb) return;
+function uploadSceneAssets(){
+  if(!gl) return;
+  gpuBody = uploadMesh(parts.body);
+  gpuLid  = uploadMesh(parts.lid);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, glTexAlb);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  [[glTexAlb, 0, texData.alb], [glTexNrm, 1, texData.nrm], [glTexOrm, 2, texData.orm]].forEach(function(item){
-    gl.activeTexture(gl.TEXTURE0 + item[1]);
-    gl.bindTexture(gl.TEXTURE_2D, item[0]);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, item[2]);
-    gl.generateMipmap(gl.TEXTURE_2D);
-  });
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texAlbCanvas);
+  gl.generateMipmap(gl.TEXTURE_2D);
 }
 
 glReady = initWebGL();
 
-/* ==================== AUTOMATIC SOFTWARE 3D FALLBACK IF WEBGL IS DISABLED ==================== */
+/* ==================== AUTOMATIC SOFTWARE 3D FALLBACK ==================== */
 var ctx2d = null, albPixels = null;
 function refreshAlbPixels(){
-  if(!glReady && texData.alb){
-    albPixels = texData.alb.getContext('2d').getImageData(0, 0, TEX_SIZE, TEX_SIZE).data;
-  }
+  if(!glReady) albPixels = texAlbCanvas.getContext('2d').getImageData(0, 0, TEX_SIZE, TEX_SIZE).data;
 }
-if(!glReady){
-  ctx2d = cv.getContext('2d');
-  document.getElementById('statMode').textContent = '3D Software';
-  refreshAlbPixels();
-}
+if(!glReady){ ctx2d = cv.getContext('2d'); refreshAlbPixels(); }
 
 function renderSoftware3D(vp, camPos, lightMode){
   if(!ctx2d) return;
   var w = cv.width, h = cv.height;
-  var grad = ctx2d.createLinearGradient(0, 0, 0, h);
-  if(lightMode){ grad.addColorStop(0, '#dfe5ee'); grad.addColorStop(1, '#c8d1de'); }
-  else { grad.addColorStop(0, '#0c111d'); grad.addColorStop(1, '#182235'); }
-  ctx2d.fillStyle = grad;
+  ctx2d.fillStyle = lightMode ? '#e2e8f0' : '#0e1628';
   ctx2d.fillRect(0, 0, w, h);
-
-  // Soft studio contact shadow under barrel
-  var sCx = w * 0.5, sCy = h * 0.80;
-  var rg = ctx2d.createRadialGradient(sCx, sCy, w*0.04, sCx, sCy, w*0.24);
-  rg.addColorStop(0, 'rgba(0,0,0,0.52)');
-  rg.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx2d.fillStyle = rg;
-  ctx2d.beginPath(); ctx2d.ellipse(sCx, sCy, w*0.24, h*0.09, 0, 0, Math.PI*2); ctx2d.fill();
-
-  var tris = [];
-  var L1 = v3Norm([0.65, 0.82, 0.55]), L2 = v3Norm([-0.8, 0.35, -0.45]);
+  var tris = [], L = v3Norm([0.55, 0.80, 0.52]);
   function collect(mb, mat){
-    var P = mb.pos, N = mb.nrm, U = mb.uv, C = mb.col, I = mb.idx;
-    var nv = P.length / 3;
+    var P = mb.pos, N = mb.nrm, U = mb.uv, C = mb.col, UT = mb.useTex, I = mb.idx, nv = P.length/3;
     var sx = new Float32Array(nv), sy = new Float32Array(nv), sz = new Float32Array(nv);
-    var wx = new Float32Array(nv), wy = new Float32Array(nv), wz = new Float32Array(nv);
     for(var v = 0; v < nv; v++){
       var x = P[v*3], y = P[v*3+1], z = P[v*3+2];
-      var gx = mat[0]*x + mat[4]*y + mat[8]*z + mat[12];
-      var gy = mat[1]*x + mat[5]*y + mat[9]*z + mat[13];
-      var gz = mat[2]*x + mat[6]*y + mat[10]*z + mat[14];
-      wx[v] = gx; wy[v] = gy; wz[v] = gz;
-      var cx = vp[0]*gx + vp[4]*gy + vp[8]*gz + vp[12];
-      var cy = vp[1]*gx + vp[5]*gy + vp[9]*gz + vp[13];
-      var cw = vp[3]*gx + vp[7]*gy + vp[11]*gz + vp[15];
-      if(cw > 0.05){
-        sx[v] = (cx / cw * 0.5 + 0.5) * w;
-        sy[v] = (0.5 - cy / cw * 0.5) * h;
-        sz[v] = cw;
-      } else sz[v] = -1;
+      var gx = mat[0]*x+mat[4]*y+mat[8]*z+mat[12], gy = mat[1]*x+mat[5]*y+mat[9]*z+mat[13], gz = mat[2]*x+mat[6]*y+mat[10]*z+mat[14];
+      var cx = vp[0]*gx+vp[4]*gy+vp[8]*gz+vp[12], cy = vp[1]*gx+vp[5]*gy+vp[9]*gz+vp[13], cw = vp[3]*gx+vp[7]*gy+vp[11]*gz+vp[15];
+      if(cw > 0.05){ sx[v]=(cx/cw*0.5+0.5)*w; sy[v]=(0.5-cy/cw*0.5)*h; sz[v]=cw; } else sz[v]=-1;
     }
     for(var i = 0; i < I.length; i += 3){
-      var a = I[i], b = I[i+1], c = I[i+2];
-      if(sz[a] < 0 || sz[b] < 0 || sz[c] < 0) continue;
-      // Average normal & world pos
-      var nx = N[a*3]+N[b*3]+N[c*3], ny = N[a*3+1]+N[b*3+1]+N[c*3+1], nz = N[a*3+2]+N[b*3+2]+N[c*3+2];
-      var rnx = mat[0]*nx + mat[4]*ny + mat[8]*nz;
-      var rny = mat[1]*nx + mat[5]*ny + mat[9]*nz;
-      var rnz = mat[2]*nx + mat[6]*ny + mat[10]*nz;
-      var nl = Math.hypot(rnx, rny, rnz) || 1;
-      rnx /= nl; rny /= nl; rnz /= nl;
-      var mx = (wx[a]+wx[b]+wx[c])/3, my = (wy[a]+wy[b]+wy[c])/3, mz = (wz[a]+wz[b]+wz[c])/3;
-      var vx = camPos[0]-mx, vy = camPos[1]-my, vz = camPos[2]-mz;
-      var vl = Math.hypot(vx, vy, vz) || 1; vx /= vl; vy /= vl; vz /= vl;
-      var ndv = rnx*vx + rny*vy + rnz*vz;
-      if(ndv < -0.05) continue;
-      if(ndv < 0){ rnx = -rnx; rny = -rny; rnz = -rnz; }
-      var u0 = ((U[a*2]+U[b*2]+U[c*2])/3) % 1; if(u0 < 0) u0 += 1;
-      var v0 = ((U[a*2+1]+U[b*2+1]+U[c*2+1])/3) % 1; if(v0 < 0) v0 += 1;
-      var tx = Math.min(TEX_SIZE-1, (u0 * TEX_SIZE) | 0);
-      var ty = Math.min(TEX_SIZE-1, (v0 * TEX_SIZE) | 0);
-      var tp = (ty * TEX_SIZE + tx) * 4;
-      var ar = albPixels ? albPixels[tp] : 180;
-      var ag = albPixels ? albPixels[tp+1] : 185;
-      var ab = albPixels ? albPixels[tp+2] : 195;
-      ar *= C[a*3]; ag *= C[a*3+1]; ab *= C[a*3+2];
-      var d1 = Math.max(0, rnx*L1[0] + rny*L1[1] + rnz*L1[2]);
-      var d2 = Math.max(0, rnx*L2[0] + rny*L2[1] + rnz*L2[2]);
-      var hx = L1[0]+vx, hy = L1[1]+vy, hz = L1[2]+vz;
-      var hl = Math.hypot(hx, hy, hz) || 1;
-      var sp = Math.pow(Math.max(0, (rnx*hx + rny*hy + rnz*hz) / hl), 22) * 145;
-      var shade = 0.28 + d1 * 0.85 + d2 * 0.30;
-      var cr = Math.min(255, (ar * shade + sp) | 0);
-      var cg = Math.min(255, (ag * shade + sp) | 0);
-      var cb = Math.min(255, (ab * shade + sp * 1.05) | 0);
-      tris.push([ (sz[a]+sz[b]+sz[c])/3, sx[a], sy[a], sx[b], sy[b], sx[c], sy[c], 'rgb('+cr+','+cg+','+cb+')' ]);
+      var a=I[i], b=I[i+1], c=I[i+2];
+      if(sz[a]<0||sz[b]<0||sz[c]<0) continue;
+      var nx=N[a*3]+N[b*3]+N[c*3], ny=N[a*3+1]+N[b*3+1]+N[c*3+1], nz=N[a*3+2]+N[b*3+2]+N[c*3+2];
+      var rnx=mat[0]*nx+mat[4]*ny+mat[8]*nz, rny=mat[1]*nx+mat[5]*ny+mat[9]*nz, rnz=mat[2]*nx+mat[6]*ny+mat[10]*nz;
+      var nl=Math.hypot(rnx,rny,rnz)||1; rnx/=nl; rny/=nl; rnz/=nl;
+      var ar=C[a*3]*255, ag=C[a*3+1]*255, ab=C[a*3+2]*255;
+      if(UT[a] > 0.5 && albPixels){
+        var u0=((U[a*2]+U[b*2]+U[c*2])/3)%1; if(u0<0)u0+=1;
+        var v0=((U[a*2+1]+U[b*2+1]+U[c*2+1])/3)%1; if(v0<0)v0+=1;
+        var tp=(Math.min(TEX_SIZE-1,(v0*TEX_SIZE)|0)*TEX_SIZE+Math.min(TEX_SIZE-1,(u0*TEX_SIZE)|0))*4;
+        ar=albPixels[tp]; ag=albPixels[tp+1]; ab=albPixels[tp+2];
+      }
+      var diff = Math.max(0, rnx*L[0]+rny*L[1]+rnz*L[2]);
+      var sh = 0.36 + diff * 0.72;
+      tris.push([(sz[a]+sz[b]+sz[c])/3, sx[a], sy[a], sx[b], sy[b], sx[c], sy[c],
+        'rgb('+Math.min(255,(ar*sh)|0)+','+Math.min(255,(ag*sh)|0)+','+Math.min(255,(ab*sh)|0)+')']);
     }
   }
   collect(parts.body, m4Ident());
   collect(parts.lid, getLidMatrix());
-  tris.sort(function(a, b){ return b[0] - a[0]; });
-  for(var t = 0; t < tris.length; t++){
-    var q = tris[t];
-    ctx2d.fillStyle = q[7];
-    ctx2d.beginPath();
-    ctx2d.moveTo(q[1], q[2]); ctx2d.lineTo(q[3], q[4]); ctx2d.lineTo(q[5], q[6]);
-    ctx2d.closePath(); ctx2d.fill();
+  tris.sort(function(a,b){ return b[0]-a[0]; });
+  for(var t=0;t<tris.length;t++){
+    var q=tris[t]; ctx2d.fillStyle=q[7]; ctx2d.beginPath();
+    ctx2d.moveTo(q[1],q[2]); ctx2d.lineTo(q[3],q[4]); ctx2d.lineTo(q[5],q[6]); ctx2d.closePath(); ctx2d.fill();
   }
 }
 
 /* ==================== BINARY GLTF 2.0 (.GLB) EXPORTER ==================== */
-function canvasToPngBytes(canvas){
-  var b64 = canvas.toDataURL('image/png').split(',')[1];
-  var bin = atob(b64), out = new Uint8Array(bin.length);
-  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
 function exportGLB(){
   var lidMat = getLidMatrix();
-  var P = [], N = [], U = [], I = [];
+  var P = [], N = [], U = [], C = [], I = [];
   function pushPart(mb, mat){
     var off = P.length / 3;
     for(var v = 0; v < mb.pos.length; v += 3){
       var x = mb.pos[v], y = mb.pos[v+1], z = mb.pos[v+2];
-      P.push(
-        mat[0]*x + mat[4]*y + mat[8]*z + mat[12],
-        mat[1]*x + mat[5]*y + mat[9]*z + mat[13],
-        mat[2]*x + mat[6]*y + mat[10]*z + mat[14]
-      );
+      P.push(mat[0]*x+mat[4]*y+mat[8]*z+mat[12], mat[1]*x+mat[5]*y+mat[9]*z+mat[13], mat[2]*x+mat[6]*y+mat[10]*z+mat[14]);
       var nx = mb.nrm[v], ny = mb.nrm[v+1], nz = mb.nrm[v+2];
-      var rnx = mat[0]*nx + mat[4]*ny + mat[8]*nz;
-      var rny = mat[1]*nx + mat[5]*ny + mat[9]*nz;
-      var rnz = mat[2]*nx + mat[6]*ny + mat[10]*nz;
+      var rnx = mat[0]*nx+mat[4]*ny+mat[8]*nz, rny = mat[1]*nx+mat[5]*ny+mat[9]*nz, rnz = mat[2]*nx+mat[6]*ny+mat[10]*nz;
       var il = 1 / (Math.hypot(rnx, rny, rnz) || 1);
       N.push(rnx*il, rny*il, rnz*il);
+      C.push(mb.col[v], mb.col[v+1], mb.col[v+2]);
     }
     for(var u = 0; u < mb.uv.length; u += 2) U.push(mb.uv[u], mb.uv[u+1]);
     for(var k = 0; k < mb.idx.length; k++) I.push(mb.idx[k] + off);
@@ -990,108 +670,78 @@ function exportGLB(){
   pushPart(parts.body, m4Ident());
   pushPart(parts.lid, lidMat);
 
-  var posArr = new Float32Array(P), nrmArr = new Float32Array(N), uvArr = new Float32Array(U), idxArr = new Uint32Array(I);
+  var posArr = new Float32Array(P), nrmArr = new Float32Array(N), uvArr = new Float32Array(U), colArr = new Float32Array(C), idxArr = new Uint32Array(I);
   var pMin = [1e9,1e9,1e9], pMax = [-1e9,-1e9,-1e9];
-  for(var i = 0; i < posArr.length; i += 3){
-    for(var k = 0; k < 3; k++){
-      if(posArr[i+k] < pMin[k]) pMin[k] = posArr[i+k];
-      if(posArr[i+k] > pMax[k]) pMax[k] = posArr[i+k];
-    }
+  for(var i = 0; i < posArr.length; i += 3) for(var k = 0; k < 3; k++){
+    if(posArr[i+k] < pMin[k]) pMin[k] = posArr[i+k];
+    if(posArr[i+k] > pMax[k]) pMax[k] = posArr[i+k];
   }
-  var pngAlb = canvasToPngBytes(texData.alb);
-  var pngNrm = canvasToPngBytes(texData.nrm);
-  var pngOrm = canvasToPngBytes(texData.orm);
+  var b64 = texAlbCanvas.toDataURL('image/png').split(',')[1];
+  var bin = atob(b64), pngAlb = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) pngAlb[i] = bin.charCodeAt(i);
 
-  var chunks = [
-    new Uint8Array(posArr.buffer),
-    new Uint8Array(nrmArr.buffer),
-    new Uint8Array(uvArr.buffer),
-    new Uint8Array(idxArr.buffer),
-    pngAlb, pngNrm, pngOrm
-  ];
+  var chunks = [new Uint8Array(posArr.buffer), new Uint8Array(nrmArr.buffer), new Uint8Array(uvArr.buffer), new Uint8Array(colArr.buffer), new Uint8Array(idxArr.buffer), pngAlb];
   var offsets = [], totalBin = 0;
   for(var c = 0; c < chunks.length; c++){
-    offsets.push(totalBin);
-    totalBin += chunks[c].byteLength;
+    offsets.push(totalBin); totalBin += chunks[c].byteLength;
     while(totalBin % 4 !== 0) totalBin++;
   }
   var binBuf = new Uint8Array(totalBin);
   for(var c = 0; c < chunks.length; c++) binBuf.set(chunks[c], offsets[c]);
 
   var gltf = {
-    asset: { version: '2.0', generator: 'Antigravity Procedural PBR 3D Builder' },
-    scene: 0,
-    scenes: [{ nodes: [0] }],
-    nodes: [{ name: 'TrashCan', mesh: 0 }],
+    asset: { version: '2.0', generator: 'Cube Hopper Cartoon 3D Builder' },
+    scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'CartoonTrashCan', mesh: 0 }],
     materials: [{
-      name: 'GalvanizedTrashCan_' + currentStyle,
-      pbrMetallicRoughness: {
-        baseColorTexture: { index: 0 },
-        metallicRoughnessTexture: { index: 2 },
-        metallicFactor: 1.0,
-        roughnessFactor: 1.0
-      },
-      normalTexture: { index: 1, scale: 0.85 },
-      occlusionTexture: { index: 2, strength: 0.7 },
+      name: 'CartoonTrashCan_' + currentStyle,
+      pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0.15, roughnessFactor: 0.42 },
       doubleSided: true
     }],
-    textures: [{ source: 0 }, { source: 1 }, { source: 2 }],
-    images: [
-      { bufferView: 4, mimeType: 'image/png' },
-      { bufferView: 5, mimeType: 'image/png' },
-      { bufferView: 6, mimeType: 'image/png' }
-    ],
+    textures: [{ source: 0 }],
+    images: [{ bufferView: 5, mimeType: 'image/png' }],
     meshes: [{
-      name: 'TrashCanMesh',
-      primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3, material: 0 }]
+      name: 'CartoonTrashCanMesh',
+      primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2, COLOR_0: 3 }, indices: 4, material: 0 }]
     }],
     bufferViews: [
       { buffer: 0, byteOffset: offsets[0], byteLength: chunks[0].byteLength, target: 34962 },
       { buffer: 0, byteOffset: offsets[1], byteLength: chunks[1].byteLength, target: 34962 },
       { buffer: 0, byteOffset: offsets[2], byteLength: chunks[2].byteLength, target: 34962 },
-      { buffer: 0, byteOffset: offsets[3], byteLength: chunks[3].byteLength, target: 34963 },
-      { buffer: 0, byteOffset: offsets[4], byteLength: chunks[4].byteLength },
-      { buffer: 0, byteOffset: offsets[5], byteLength: chunks[5].byteLength },
-      { buffer: 0, byteOffset: offsets[6], byteLength: chunks[6].byteLength }
+      { buffer: 0, byteOffset: offsets[3], byteLength: chunks[3].byteLength, target: 34962 },
+      { buffer: 0, byteOffset: offsets[4], byteLength: chunks[4].byteLength, target: 34963 },
+      { buffer: 0, byteOffset: offsets[5], byteLength: chunks[5].byteLength }
     ],
     accessors: [
       { bufferView: 0, componentType: 5126, count: posArr.length/3, type: 'VEC3', min: pMin, max: pMax },
       { bufferView: 1, componentType: 5126, count: nrmArr.length/3, type: 'VEC3' },
       { bufferView: 2, componentType: 5126, count: uvArr.length/2,  type: 'VEC2' },
-      { bufferView: 3, componentType: 5125, count: idxArr.length,   type: 'SCALAR' }
+      { bufferView: 3, componentType: 5126, count: colArr.length/3, type: 'VEC3' },
+      { bufferView: 4, componentType: 5125, count: idxArr.length,   type: 'SCALAR' }
     ],
     buffers: [{ byteLength: totalBin }]
   };
 
-  var enc = new TextEncoder();
-  var jBytes = enc.encode(JSON.stringify(gltf));
-  var jPad = (4 - (jBytes.length % 4)) % 4;
-  var jLen = jBytes.length + jPad;
+  var jBytes = new TextEncoder().encode(JSON.stringify(gltf));
+  var jPad = (4 - (jBytes.length % 4)) % 4, jLen = jBytes.length + jPad;
   var fullLen = 12 + 8 + jLen + 8 + totalBin;
-  var out = new ArrayBuffer(fullLen);
-  var dv = new DataView(out);
-  var u8 = new Uint8Array(out);
-  dv.setUint32(0, 0x46546C67, true);
-  dv.setUint32(4, 2, true);
-  dv.setUint32(8, fullLen, true);
-  dv.setUint32(12, jLen, true);
-  dv.setUint32(16, 0x4E4F534A, true);
+  var out = new ArrayBuffer(fullLen), dv = new DataView(out), u8 = new Uint8Array(out);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, fullLen, true);
+  dv.setUint32(12, jLen, true); dv.setUint32(16, 0x4E4F534A, true);
   u8.set(jBytes, 20);
   for(var p = 0; p < jPad; p++) u8[20 + jBytes.length + p] = 0x20;
   var bOff = 20 + jLen;
-  dv.setUint32(bOff, totalBin, true);
-  dv.setUint32(bOff + 4, 0x004E4942, true);
+  dv.setUint32(bOff, totalBin, true); dv.setUint32(bOff + 4, 0x004E4942, true);
   u8.set(binBuf, bOff + 8);
 
   var blob = new Blob([out], { type: 'model/gltf-binary' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'trash-can-' + currentStyle + '.glb';
+  a.download = 'cartoon-trash-can-' + currentStyle + '.glb';
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
 }
 
-/* ==================== CONTROLS & RENDER LOOP ==================== */
+/* ==================== CONTROLS & LOOP ==================== */
 cv.addEventListener('pointerdown', function(e){
   drag = true; autoSpin = false; lastX = e.clientX; lastY = e.clientY;
   try{ cv.setPointerCapture(e.pointerId); }catch(ex){}
@@ -1128,31 +778,23 @@ document.querySelectorAll('.lid-btn').forEach(function(b){
 document.querySelectorAll('.mat-btn').forEach(function(b){
   b.addEventListener('click', function(){
     currentStyle = b.dataset.mat;
-    generatePBRTextures(currentStyle);
-    uploadPBRTextures();
+    buildCartoonTexture(currentStyle);
+    parts = buildCartoonTrashCan(currentStyle);
+    uploadSceneAssets();
     refreshAlbPixels();
     syncButtons();
   });
 });
-document.getElementById('btnMaps').addEventListener('click', function(){
-  document.getElementById('mapsPanel').classList.toggle('hidden');
-});
 document.getElementById('btnGlb').addEventListener('click', exportGLB);
 syncButtons();
 
-function isLightMode(){
-  return document.documentElement.classList.contains('light');
-}
-
+function isLightMode(){ return document.documentElement.classList.contains('light'); }
 function resize(){
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var cw = cv.clientWidth || 640;
-  var ch = cv.clientHeight || 365;
-  var w = Math.max(1, Math.floor(cw * dpr));
-  var h = Math.max(1, Math.floor(ch * dpr));
+  var w = Math.max(1, Math.floor((cv.clientWidth || 640) * dpr));
+  var h = Math.max(1, Math.floor((cv.clientHeight || 365) * dpr));
   if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
 }
-
 function drawMesh(m, modelMat, isFloor){
   gl.uniformMatrix4fv(loc.uModel, false, modelMat);
   gl.uniform1i(loc.uIsFloor, isFloor ? 1 : 0);
@@ -1160,6 +802,7 @@ function drawMesh(m, modelMat, isFloor){
   gl.bindBuffer(gl.ARRAY_BUFFER, m.bNrm); gl.enableVertexAttribArray(loc.aNrm); gl.vertexAttribPointer(loc.aNrm, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, m.bUV);  gl.enableVertexAttribArray(loc.aUV);  gl.vertexAttribPointer(loc.aUV,  2, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, m.bCol); gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bTex); gl.enableVertexAttribArray(loc.aUseTex); gl.vertexAttribPointer(loc.aUseTex, 1, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bIdx);
   gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
 }
@@ -1169,14 +812,10 @@ function render(now){
   resize();
   var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
   lastT = now;
-
   if(autoSpin) yaw += dt * 0.36;
-  var lt = getLidTarget();
-  var k = Math.min(1, dt * 8.5);
-  lidAnim.x  += (lt.x  - lidAnim.x)  * k;
-  lidAnim.y  += (lt.y  - lidAnim.y)  * k;
-  lidAnim.z  += (lt.z  - lidAnim.z)  * k;
-  lidAnim.rz += (lt.rz - lidAnim.rz) * k;
+  var lt = getLidTarget(), k = Math.min(1, dt * 8.5);
+  lidAnim.x += (lt.x - lidAnim.x) * k; lidAnim.y += (lt.y - lidAnim.y) * k;
+  lidAnim.z += (lt.z - lidAnim.z) * k; lidAnim.rz += (lt.rz - lidAnim.rz) * k;
 
   var lightMode = isLightMode();
   var tgt = [0, 0.56, 0];
@@ -1187,8 +826,8 @@ function render(now){
 
   if(glReady){
     gl.viewport(0, 0, cv.width, cv.height);
-    if(lightMode) gl.clearColor(0.88, 0.90, 0.93, 1);
-    else          gl.clearColor(0.045, 0.058, 0.095, 1);
+    if(lightMode) gl.clearColor(0.89, 0.92, 0.96, 1);
+    else          gl.clearColor(0.055, 0.085, 0.155, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
@@ -1198,8 +837,6 @@ function render(now){
     gl.uniform3f(loc.uCamPos, ex, ey, ez);
     gl.uniform1f(loc.uLightTheme, lightMode ? 1.0 : 0.0);
     gl.uniform1i(loc.uAlb, 0);
-    gl.uniform1i(loc.uNrm, 1);
-    gl.uniform1i(loc.uOrm, 2);
 
     drawMesh(gpuFloor, m4Ident(), true);
     drawMesh(gpuBody,  m4Ident(), false);
@@ -1207,7 +844,6 @@ function render(now){
   } else {
     renderSoftware3D(vp, [ex, ey, ez], lightMode);
   }
-
   requestAnimationFrame(render);
 }
 window.addEventListener('themechange', function(){});
