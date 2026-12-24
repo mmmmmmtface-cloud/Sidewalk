@@ -271,12 +271,24 @@
   .win-btn-sec:active{transform:scale(.95)}
   #win h1.lose{color:#ff6b8a}
 
+  .ver-select{
+    pointer-events:auto;cursor:pointer;
+    height:38px;padding:0 10px;border-radius:12px;
+    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:#cfe4ff;background:rgba(11,18,34,.66);border:1px solid rgba(190,220,255,.20);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    outline:none;transition:border-color .15s ease,background .15s ease;
+  }
+  .ver-select:hover{border-color:rgba(160,210,255,.42);background:rgba(24,38,68,.82)}
+  .ver-select option{background:#0f182e;color:#eef5ff}
+
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   @media (max-width:640px){
     .top{padding:calc(env(safe-area-inset-top) + 12px) 12px 0 12px;gap:6px}
     .top-left,.top-right{gap:6px;flex-wrap:wrap}
     .pill,.mode-btn,#btnDiff{font-size:12.5px;padding:6px 9px}
+    .ver-select{height:34px;font-size:11.5px;padding:0 7px}
     #hint{font-size:12px;padding:8px 14px}
     #raceTrack{right:10px}
     .rt-bar{height:160px}
@@ -286,8 +298,8 @@
 <body>
 <div id="ldr">
   <div class="ring"></div>
-  <div id="ldrMsg">Loading Cube Hopper…</div>
-  <div class="sub">Preparing 60m parkour trash tower &amp; AI rival</div>
+  <div id="ldrMsg">Loading Cube Hopper v2.0…</div>
+  <div class="sub">Building 200m mega parkour tower &amp; AI rival</div>
 </div>
 
 <canvas id="c"></canvas>
@@ -299,13 +311,19 @@
       <button id="btnDiff" type="button" title="Cycle AI difficulty">PRO</button>
       <div class="pill" id="gems" aria-label="Gems collected">
         <i class="gem-icon" aria-hidden="true"></i>
-        <span id="gcol">0</span><span class="dim">/<span id="gtot">16</span></span>
+        <span id="gcol">0</span><span class="dim">/<span id="gtot">28</span></span>
       </div>
       <div class="pill" id="altPill" aria-label="Altitude">ALT <span id="altVal">0m</span></div>
       <div class="pill" id="bestWrap">BEST <span id="bestVal">—</span></div>
     </div>
     <div class="top-right">
       <div class="pill" id="time">0.0s</div>
+      <select class="ver-select" id="verSelect" aria-label="Switch game version" title="Switch saved game version">
+        <option value="v2.0" selected>v2.0 · 200m</option>
+        <option value="v1.2">v1.2 · 60m Race</option>
+        <option value="v1.1">v1.1 · 60m Parkour</option>
+        <option value="v1.0">v1.0 · Crisp WebGL</option>
+      </select>
       <button class="icon-btn" id="btnCp" title="Warp to checkpoint (C)" aria-label="Warp to checkpoint">
         <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
       </button>
@@ -322,12 +340,12 @@
 
   <div id="countdown">
     <div id="cdNum">3</div>
-    <div id="cdSub">RACE TO THE 60M SUMMIT</div>
+    <div id="cdSub">RACE TO THE 200M SUMMIT</div>
   </div>
 
   <div id="raceTrack" aria-label="Race altitude tracker">
     <div id="racePos">1ST</div>
-    <div class="rt-lbl">60m</div>
+    <div class="rt-lbl">200m</div>
     <div class="rt-bar">
       <div class="rt-dot" id="rtAi" style="bottom:0%"></div>
       <div class="rt-dot" id="rtYou" style="bottom:0%"></div>
@@ -359,10 +377,27 @@
 (function(){
 'use strict';
 
+/* ==================== VERSION SWITCHER ==================== */
+(function initVersionSwitcher(){
+  var sel = document.getElementById('verSelect');
+  if(!sel) return;
+  sel.addEventListener('change', function(){
+    var inSub = window.location.pathname.indexOf('/versions/') !== -1;
+    var map = {
+      'v2.0': inSub ? '../index.html' : 'index.html',
+      'v1.2': inSub ? 'v1.2-race-ai-60m.html' : 'versions/v1.2-race-ai-60m.html',
+      'v1.1': inSub ? 'v1.1-parkour-60m.html' : 'versions/v1.1-parkour-60m.html',
+      'v1.0': inSub ? 'v1.0-crisp-webgl.html' : 'versions/v1.0-crisp-webgl.html'
+    };
+    var target = map[sel.value];
+    if(target) window.location.href = target;
+  });
+})();
+
 /* ==================== CONSTANTS & WORLD DATA ==================== */
-var GRAV = 23, SPEED = 6.6, JUMP1 = 10.4, JUMP2 = 9.3, HALF = 0.5, NEAR = 0.18, FAR = 240;
-var RX0 = -15.5, RX1 = 15.5, RZ0 = -7.0, RZ1 = 43.0, RY1 = 74.0;
-var TOWER_X = 7.0, TOWER_Z = 34.0;
+var GRAV = 23, SPEED = 6.6, JUMP1 = 10.4, JUMP2 = 9.3, HALF = 0.5, NEAR = 0.18, FAR = 380;
+var RX0 = -15.5, RX1 = 15.5, RZ0 = -7.0, RZ1 = 43.0, RY1 = 228.0;
+var TOWER_X = 7.0, TOWER_Z = 34.0, SUMMIT_Y = 200.0;
 
 // World-space directional sun light (from upper-front-right-ish for crisp sculpted lighting)
 var LIGHT_DIR = (function(){
@@ -394,17 +429,16 @@ var GEM_POS = [
   [5, 3.45, 13.5], [1.5, 4.75, 17.5], [-1.5, 5.85, 21], [0, 2.35, 24]
 ];
 var TOWER_GEM_POS = [
-  [2.2, 8.64, 30.25], [3.58, 17.25, 29.15], [7.98, 21.57, 39.88], [9.35, 30.5, 38.5],
-  [4.4, 37.94, 39.88], [2.75, 43.96, 29.7], [7.43, 50.85, 28.05], [5.78, 60.95, 32.73]
+  [7.15, 12.15, 32.73], [6.88, 21.84, 35.48], [7.15, 31.95, 34.1], [9.35, 41.23, 32.18],
+  [6.6, 51.13, 33.0], [5.78, 60.93, 32.73], [7.0, 201.15, 34.0]
 ];
 
-var RACE_ROUTE = [
-  [1.0,0,1.5],[0.5,1.2,7.0],[5.0,2.6,13.5],[4.5,0,21.0],[6.5,0,25.5],[5.78,1.4,30.53],
-  [4.68,4.54,28.6],[3.58,7.53,31.63],[7.15,11.23,32.73],[8.25,13.72,33.28],[6.88,15.49,31.35],
-  [3.58,17.97,34.1],[6.88,20.92,35.48],[6.88,24.45,33.55],[7.98,28.02,34.1],[7.15,31.03,34.1],
-  [7.15,33.42,33.55],[6.88,37.05,34.93],[9.35,40.31,32.18],[9.08,44.06,34.1],[9.62,47.28,34.1],
-  [6.6,50.21,33.0],[5.78,53.09,34.65],[6.6,56.01,33.28],[5.23,57.34,32.73],[6.05,59.91,32.18]
+var TOWER_TIERS = [
+  { yOff: 0.0,   deg: 0 },
+  { yOff: 56.0,  deg: 90 },
+  { yOff: 112.0, deg: 180 }
 ];
+var RACE_ROUTE = [[1.0,0,1.5],[7.0,200.0,34.0]];
 
 var towerColliders = [];
 var colliders = boxes.slice();
@@ -431,9 +465,9 @@ var G = {
   cp: null, summitReached: false
 };
 var DIFF_CFG = [
-  { name: 'CHILL', speed: 4.8, hopDur: 1.05, pause: 0.55, jitter: 0.30, key: 'race_best_chill' },
-  { name: 'PRO',   speed: 6.2, hopDur: 0.80, pause: 0.28, jitter: 0.16, key: 'race_best_pro' },
-  { name: 'TURBO', speed: 7.4, hopDur: 0.62, pause: 0.10, jitter: 0.06, key: 'race_best_turbo' }
+  { name: 'CHILL', speed: 5.0, hopDur: 1.02, pause: 0.52, jitter: 0.28, key: 'race200_best_chill' },
+  { name: 'PRO',   speed: 6.3, hopDur: 0.78, pause: 0.25, jitter: 0.14, key: 'race200_best_pro' },
+  { name: 'TURBO', speed: 7.5, hopDur: 0.60, pause: 0.09, jitter: 0.05, key: 'race200_best_turbo' }
 ];
 var RACE = { active: false, diff: 1, state: 'idle', cd: 0, lastBeep: 4, winner: null };
 var AI = {
@@ -550,7 +584,7 @@ function sfxLose(){
 }
 
 /* ==================== HUD & PERSISTENCE ==================== */
-var BEST_KEY = 'cube_hopper_parkour_best_v1';
+var BEST_KEY = 'cube_hopper_200m_best_v2';
 var bestTime = parseFloat(localStorage.getItem(BEST_KEY) || '0') || 0;
 var elGcol = document.getElementById('gcol'),
     elGtot = document.getElementById('gtot'),
@@ -605,12 +639,12 @@ function setTouchMode(on){
   document.body.classList.toggle('touch-mode', isTouch);
   if(RACE.active){
     elHint.innerHTML = isTouch
-      ? 'Beat the AI Rival to the 60m Summit! · Tap flag for checkpoint'
-      : 'Beat the AI Rival to the 60m Summit! · <kbd>WASD</kbd> + <kbd>Space</kbd> double jump · <kbd>C</kbd> checkpoint';
+      ? 'Beat the AI Rival to the 200m Summit! · Tap flag for checkpoint'
+      : 'Beat the AI Rival to the 200m Summit! · <kbd>WASD</kbd> + <kbd>Space</kbd> double jump · <kbd>C</kbd> checkpoint';
   } else if(isTouch){
-    elHint.innerHTML = 'Drag bottom-left to move · drag right to look<br>Climb the 60m trash tower · Tap RACE AI to race a bot!';
+    elHint.innerHTML = 'Drag bottom-left to move · drag right to look<br>Climb the 200m mega tower · Tap RACE AI to race a bot!';
   } else {
-    elHint.innerHTML = '<kbd>WASD</kbd> move · <kbd>Space</kbd> double jump · Climb the 60m tower or click <b>RACE AI</b> · <kbd>C</kbd> checkpoint';
+    elHint.innerHTML = '<kbd>WASD</kbd> move · <kbd>Space</kbd> double jump · Climb the 200m tower or click <b>RACE AI</b> · <kbd>C</kbd> checkpoint';
   }
 }
 setTouchMode(isTouch);
@@ -632,8 +666,8 @@ function syncHud(){
   if(t !== lastTime){ elTime.textContent = t; lastTime = t; }
 
   if(RACE.active){
-    var pPct = Math.max(0, Math.min(100, ((G.p.y - HALF) / 60.0) * 100));
-    var aPct = Math.max(0, Math.min(100, ((AI.y - HALF) / 60.0) * 100));
+    var pPct = Math.max(0, Math.min(100, ((G.p.y - HALF) / SUMMIT_Y) * 100));
+    var aPct = Math.max(0, Math.min(100, ((AI.y - HALF) / SUMMIT_Y) * 100));
     elRtYou.style.bottom = pPct.toFixed(1) + '%';
     elRtAi.style.bottom = aPct.toFixed(1) + '%';
     var ahead = G.p.y >= AI.y - 0.15;
@@ -925,7 +959,7 @@ function resetGame(){
     initAIForRace();
     elCdNum.textContent = '3';
     elCdNum.classList.remove('go');
-    elCdSub.textContent = 'RACE TO THE 60M SUMMIT · ' + DIFF_CFG[RACE.diff].name;
+    elCdSub.textContent = 'RACE TO THE 200M SUMMIT · ' + DIFF_CFG[RACE.diff].name;
     elCountdown.classList.add('on');
   }
   syncModeUI();
@@ -1209,17 +1243,17 @@ function step(dt){
     }
     p.grounded = true; p.jumps = 0; input.coyote = 0;
 
-    // Auto parkour checkpoints as the player climbs higher up the 60m tower
+    // Auto parkour checkpoints as the player climbs higher up the 200m tower
     var cpH = G.cp ? G.cp.y : 5.0;
-    if(surf >= 6.0 && p.y >= cpH + 7.5){
+    if(surf >= 8.0 && p.y >= cpH + 10.0){
       setCheckpoint(p.x, p.y, p.z);
     }
-    if(!G.summitReached && surf >= 55.2){
+    if(!G.summitReached && surf >= 199.0){
       G.summitReached = true;
-      setCheckpoint(p.x, p.y, p.z, 'SUMMIT REACHED · ' + Math.round(surf) + 'm!');
-      puff(p.x, p.y + 0.6, p.z, 26, [1.0, 0.90, 0.40], 2.0, 1.6);
+      setCheckpoint(p.x, p.y, p.z, '200m SUMMIT REACHED!!');
+      puff(p.x, p.y + 0.6, p.z, 34, [1.0, 0.90, 0.40], 2.2, 1.8);
     }
-    if(RACE.active && RACE.state === 'racing' && surf >= 58.2){
+    if(RACE.active && RACE.state === 'racing' && surf >= 199.0){
       finishRace(true);
     }
   } else {
@@ -1316,7 +1350,7 @@ function step(dt){
       puff(gm.x, gm.y, gm.z, gm.kind === 2 ? 32 : 18, pCol, gm.kind === 2 ? 2.1 : 1.5, 1.4);
       if(gm.kind >= 1){
         setCheckpoint(p.x, Math.max(p.y, gm.y - 0.35), p.z,
-          gm.kind === 2 ? 'CROWN GEM! · 60m SUMMIT' : ('TOWER GEM · ' + Math.round(gm.y) + 'm'));
+          gm.kind === 2 ? 'CROWN GEM! · 200m SUMMIT' : ('TOWER GEM · ' + Math.round(gm.y) + 'm'));
       }
       if(RACE.active && RACE.state === 'racing' && gm.kind === 2){
         finishRace(true);
@@ -1725,11 +1759,12 @@ var MAIN_FS = GLSL_FS_HEAD + [
   '    ao *= 0.62 + 0.38 * smoothstep(0.0, 2.2, min(edgeX, edgeZ));',
   '    specPow = 36.0; specStr = 0.12; rimStr = 0.0;',
   '  } else if(uMatType == 5){',
-  '    // Crisp sunlit architectural atrium walls (smooth height gradient, derivative-AA panel seams)',
-  '    float hNorm = clamp(vWorld.y / 74.0, 0.0, 1.0);',
+  '    // Crisp sunlit architectural atrium walls rising 228m toward the sky',
+  '    float hNorm = clamp(vWorld.y / 228.0, 0.0, 1.0);',
   '    vec3 lowWall = vec3(0.075, 0.105, 0.175);',
-  '    vec3 hiWall  = vec3(0.155, 0.215, 0.335);',
-  '    albedo = mix(lowWall, hiWall, pow(hNorm, 0.72));',
+  '    vec3 midWall = vec3(0.145, 0.215, 0.345);',
+  '    vec3 hiWall  = vec3(0.240, 0.340, 0.500);',
+  '    albedo = hNorm < 0.5 ? mix(lowWall, midWall, hNorm * 2.0) : mix(midWall, hiWall, (hNorm - 0.5) * 2.0);',
   '    // Architectural baseboard plinth',
   '    float plinth = 1.0 - smoothstep(0.42, 0.48, vWorld.y);',
   '    albedo = mix(albedo, vec3(0.045, 0.062, 0.105), plinth);',
@@ -1827,8 +1862,8 @@ var MAIN_FS = GLSL_FS_HEAD + [
   '    lit += vec3(0.45, 0.30, 0.05) * (0.85 + 0.15 * sin(uTime * 4.2));',
   '  }',
 
-  '  // Gentle distant atmospheric depth mist (keeps foreground & mid-tower 100% razor-sharp)',
-  '  float fog = smoothstep(32.0, 125.0, dist) * 0.42;',
+  '  // Gentle distant atmospheric depth mist (keeps 200m climb sharp with epic vertigo)',
+  '  float fog = smoothstep(48.0, 265.0, dist) * 0.44;',
   '  vec3 fogCol = vec3(0.085, 0.125, 0.215);',
   '  lit = mix(lit, fogCol, fog);',
 
@@ -2274,13 +2309,16 @@ gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sha
 gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, shadowDepthRB);
 gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-// Fit tight ortho shadow frustum around the entire arena (platforms + 60u trash tower)
+// Zone-sliding tight ortho shadow frustum — razor-sharp 2048x2048 PCF shadows at EVERY altitude from 0m to 200m!
 var lightVP = new Float32Array(16);
-(function computeLightVP(){
-  var center = [0, 22, 18];
-  var eye = [center[0] + LIGHT_DIR[0]*90, center[1] + LIGHT_DIR[1]*90, center[2] + LIGHT_DIR[2]*90];
+var currentShadowZone = -1;
+
+function computeLightVP(yMin, yMax){
+  var yc = (yMin + yMax) * 0.5;
+  var center = [2, yc, 22];
+  var eye = [center[0] + LIGHT_DIR[0]*110, center[1] + LIGHT_DIR[1]*110, center[2] + LIGHT_DIR[2]*110];
   var lv = mat4LookAt(new Float32Array(16), eye, center, [0, 1, 0]);
-  var xs = [RX0, RX1], ys = [0, 61], zs = [RZ0, RZ1];
+  var xs = [RX0, RX1], ys = [yMin, yMax], zs = [RZ0, RZ1];
   var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
   for(var i = 0; i < 2; i++) for(var j = 0; j < 2; j++) for(var k = 0; k < 2; k++){
     var x = xs[i], y = ys[j], z = zs[k];
@@ -2293,13 +2331,36 @@ var lightVP = new Float32Array(16);
   }
   var lp = mat4Ortho(new Float32Array(16), minX - 1, maxX + 1, minY - 1, maxY + 1, -maxZ - 4, -minZ + 4);
   mat4Mul(lightVP, lp, lv);
-})();
+}
+computeLightVP(0, 68);
+
+function makeTierMat(yOff, deg){
+  var rad = deg * Math.PI / 180;
+  var c = Math.cos(rad), s = Math.sin(rad);
+  // M = T(TX, yOff, TZ) * Ry(rad) * T(-TX, 0, -TZ)
+  var m = mat4Identity();
+  m[0] = c;  m[2] = -s;
+  m[8] = s;  m[10] = c;
+  m[12] = TOWER_X - c * TOWER_X - s * TOWER_Z;
+  m[13] = yOff;
+  m[14] = TOWER_Z + s * TOWER_X - c * TOWER_Z;
+  return m;
+}
+var towerTierMats = TOWER_TIERS.map(function(t){
+  return { yOff: t.yOff, deg: t.deg, mat: makeTierMat(t.yOff, t.deg) };
+});
 
 var towerMesh = null;
 var shadowReady = 0.0;
 var tmpMat = new Float32Array(16);
 
-function bakeStaticShadowMap(){
+function bakeStaticShadowMap(zoneIdx){
+  if(zoneIdx == null) zoneIdx = 0;
+  currentShadowZone = zoneIdx;
+  var yMin = Math.max(0, zoneIdx * 50 - 8);
+  var yMax = yMin + 78;
+  computeLightVP(yMin, yMax);
+
   gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
   gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
   gl.clearColor(1, 1, 1, 1);
@@ -2324,10 +2385,18 @@ function bakeStaticShadowMap(){
   }
 
   for(var i = 0; i < platformMeshes.length; i++){
-    drawShadowMesh(platformMeshes[i].mesh, platformMeshes[i].model, false);
+    var pm = platformMeshes[i];
+    if(pm.y1 >= yMin - 4 && pm.y0 <= yMax + 4){
+      drawShadowMesh(pm.mesh, pm.model, false);
+    }
   }
   if(towerMesh){
-    drawShadowMesh(towerMesh, ID_MAT, true);
+    for(var ti = 0; ti < towerTierMats.length; ti++){
+      var tm = towerTierMats[ti];
+      if(tm.yOff + 60 >= yMin - 4 && tm.yOff <= yMax + 4){
+        drawShadowMesh(towerMesh, tm.mat, true);
+      }
+    }
   }
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -2335,36 +2404,75 @@ function bakeStaticShadowMap(){
   shadowReady = 1.0;
 }
 
-/* ==================== LOAD OPTIMIZED BINARY TOWER MESH ==================== */
+// Tag initial arena platformMeshes with vertical bounds for zone shadow culling
+for(var pmi = 0; pmi < platformMeshes.length; pmi++){
+  platformMeshes[pmi].y0 = boxes[pmi].y0;
+  platformMeshes[pmi].y1 = boxes[pmi].y1;
+}
+
+/* ==================== LOAD OPTIMIZED BINARY TOWER MESH & 200M LAYOUT ==================== */
 var ID_MAT = mat4Identity();
+
+function rotateCollider90(c, yOff, deg){
+  var x = c[0], z = c[1], hw = c[2], hd = c[3], y0 = c[4], y1 = c[5];
+  var dx = x - TOWER_X, dz = z - TOWER_Z;
+  var nx = x, nz = z, nhw = hw, nhd = hd;
+  if(deg === 90){ nx = TOWER_X + dz; nz = TOWER_Z - dx; nhw = hd; nhd = hw; }
+  else if(deg === 180){ nx = TOWER_X - dx; nz = TOWER_Z - dz; }
+  else if(deg === 270){ nx = TOWER_X - dz; nz = TOWER_Z + dx; nhw = hd; nhd = hw; }
+  var ny0 = y0 + yOff, ny1 = y1 + yOff;
+  return { x: nx, z: nz, hw: nhw, hd: nhd, y0: ny0, y1: ny1, oneWay: (ny1 - ny0) < 0.72 };
+}
 
 async function loadTowerAssets(){
   try{
     var resArr = await Promise.all([
       fetch('assets/tower.twz'),
-      fetch('assets/tower-colliders.json')
+      fetch('assets/tower-200m.json')
     ]);
     var meshResp = resArr[0], colResp = resArr[1];
     if(colResp.ok){
       var colData = await colResp.json();
-      var rawCols = Array.isArray(colData) ? colData : (colData.colliders || []);
-      towerColliders = rawCols.map(function(c){
-        if(c.length >= 6){
-          var y0 = c[4], y1 = c[5];
-          return { x: c[0], z: c[1], hw: c[2], hd: c[3], y0: y0, y1: y1, oneWay: (y1 - y0) < 0.72 };
+      if(colData.summitY) SUMMIT_Y = colData.summitY;
+      if(Array.isArray(colData.towerTiers) && colData.towerTiers.length){
+        TOWER_TIERS = colData.towerTiers;
+        towerTierMats = TOWER_TIERS.map(function(t){
+          return { yOff: t.yOff, deg: t.deg, mat: makeTierMat(t.yOff, t.deg) };
+        });
+      }
+      var baseCols = colData.baseColliders || colData.colliders || [];
+      towerColliders = [];
+      for(var ti = 0; ti < TOWER_TIERS.length; ti++){
+        var tr = TOWER_TIERS[ti];
+        for(var ci = 0; ci < baseCols.length; ci++){
+          towerColliders.push(rotateCollider90(baseCols[ci], tr.yOff, tr.deg));
         }
-        return { x: c[0], z: c[1], hw: c[2], hd: c[2], y0: c[3], y1: c[4], oneWay: false };
-      });
-      colliders = boxes.concat(towerColliders);
+      }
+      // Build beveled 3D sky-blocks spiraling up to the 200.0m Golden Summit Platform!
+      var skyCols = [];
+      if(Array.isArray(colData.skyBlocks)){
+        for(var si = 0; si < colData.skyBlocks.length; si++){
+          var sb = colData.skyBlocks[si];
+          var colRGB = rgb(sb.col || '#478ef0');
+          var obj = { x: sb.x, z: sb.z, hw: sb.hw, hd: sb.hd, y0: sb.y0, y1: sb.y1, col: colRGB, oneWay: false };
+          skyCols.push(obj);
+          var cy = (sb.y0 + sb.y1) * 0.5, hy = (sb.y1 - sb.y0) * 0.5;
+          var bm = createBeveledBox(sb.hw, hy, sb.hd, 0.085, colRGB);
+          var mdl = mat4Identity();
+          mdl[12] = sb.x; mdl[13] = cy; mdl[14] = sb.z;
+          platformMeshes.push({ mesh: bm, model: mdl, y0: sb.y0, y1: sb.y1 });
+        }
+      }
+      colliders = boxes.concat(skyCols, towerColliders);
       rebuildColliderBuckets();
-      if(colData && Array.isArray(colData.towerGems) && colData.towerGems.length){
+      if(Array.isArray(colData.towerGems) && colData.towerGems.length){
         TOWER_GEM_POS = colData.towerGems;
         if(!G.started && G.collected === 0){
           G.gems = buildGems();
           elGtot.textContent = G.gems.length;
         }
       }
-      if(colData && Array.isArray(colData.raceRoute) && colData.raceRoute.length >= 2){
+      if(Array.isArray(colData.raceRoute) && colData.raceRoute.length >= 2){
         RACE_ROUTE = colData.raceRoute;
       }
     }
@@ -2406,7 +2514,7 @@ async function loadTowerAssets(){
   } catch(err){
     console.error('Tower asset load error:', err);
   }
-  bakeStaticShadowMap();
+  bakeStaticShadowMap(0);
   var ldr = document.getElementById('ldr');
   if(ldr){
     ldr.style.opacity = '0';
@@ -2445,6 +2553,12 @@ function bindAndDrawMain(m, modelMat, matType, tint, doubleSided){
 }
 
 function render(t){
+  // Re-bake razor-sharp 2048x2048 shadow map once when crossing a 50m altitude zone
+  var wantZone = Math.max(0, Math.min(3, Math.floor(Math.max(0, G.p.y - 6) / 50)));
+  if(towerMesh && wantZone !== currentShadowZone){
+    bakeStaticShadowMap(wantZone);
+  }
+
   // Build View & Projection matrices matching camera basis
   viewMat[0]=RR[0]; viewMat[4]=RR[1]; viewMat[8]=RR[2];   viewMat[12]=-(RR[0]*EX+RR[1]*EY+RR[2]*EZ);
   viewMat[1]=UU[0]; viewMat[5]=UU[1]; viewMat[9]=UU[2];   viewMat[13]=-(UU[0]*EX+UU[1]*EY+UU[2]*EZ);
@@ -2509,19 +2623,24 @@ function render(t){
   gl.uniform3fv(mnLoc.uGemGlows, gemGlowArr);
   gl.uniform1fv(mnLoc.uGemAlive, gemAliveArr);
 
-  // 1. Architectural Atrium (Floor, Walls, Open Skylight)
+  // 1. Architectural Atrium (Floor, Walls, Open 228m Skylight)
   bindAndDrawMain(floorMesh, ID_MAT, 4, WHITE, false);
   bindAndDrawMain(wallMesh, ID_MAT, 5, WHITE, false);
   bindAndDrawMain(skylightMesh, ID_MAT, 6, WHITE, true);
 
-  // 2. Beveled Parkour Platforms
+  // 2. Beveled Parkour Platforms (Arena + 35 Sky-Blocks up to 200m Golden Summit!)
   for(var bi = 0; bi < platformMeshes.length; bi++){
     bindAndDrawMain(platformMeshes[bi].mesh, platformMeshes[bi].model, 1, WHITE, false);
   }
 
-  // 3. Cleaned 3D Trash Tower (single unified depth-tested draw call!)
+  // 3. Stacked & Rotated 3D Trash Tower Tiers (0m -> 172m, frustum/range culled!)
   if(towerMesh){
-    bindAndDrawMain(towerMesh, ID_MAT, 0, WHITE, true);
+    for(var ti = 0; ti < towerTierMats.length; ti++){
+      var tm = towerTierMats[ti];
+      // Keep tiers within 145m vertical range (shows massive skyline above & below without wasting GPU)
+      if(tm.yOff + 62 < EY - 145 || tm.yOff > EY + 145) continue;
+      bindAndDrawMain(towerMesh, tm.mat, 0, WHITE, true);
+    }
   }
 
   // 4. Beveled Player Cube & AI Rival Cube
