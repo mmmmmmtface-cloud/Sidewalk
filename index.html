@@ -298,8 +298,8 @@
 <body>
 <div id="ldr">
   <div class="ring"></div>
-  <div id="ldrMsg">Loading Cube Hopper v2.1…</div>
-  <div class="sub">Building giant 1.8× colossal 208m parkour tower</div>
+  <div id="ldrMsg">Loading Cube Hopper v2.2…</div>
+  <div class="sub">Spawning tower enemies across the giant 208m climb</div>
 </div>
 
 <canvas id="c"></canvas>
@@ -314,12 +314,14 @@
         <span id="gcol">0</span><span class="dim">/<span id="gtot">28</span></span>
       </div>
       <div class="pill" id="altPill" aria-label="Altitude">ALT <span id="altVal">0m</span></div>
+      <div class="pill" id="koPill" style="display:none" aria-label="Enemies stomped">KO <span id="koVal" style="color:#ff84a8;font-weight:750">0</span></div>
       <div class="pill" id="bestWrap">BEST <span id="bestVal">—</span></div>
     </div>
     <div class="top-right">
       <div class="pill" id="time">0.0s</div>
       <select class="ver-select" id="verSelect" aria-label="Switch game version" title="Switch saved game version">
-        <option value="v2.1" selected>v2.1 · Giant 208m</option>
+        <option value="v2.2" selected>v2.2 · Enemies</option>
+        <option value="v2.1">v2.1 · Giant 208m</option>
         <option value="v2.0">v2.0 · 200m</option>
         <option value="v1.2">v1.2 · 60m Race</option>
         <option value="v1.1">v1.1 · 60m Parkour</option>
@@ -385,7 +387,8 @@
   sel.addEventListener('change', function(){
     var inSub = window.location.pathname.indexOf('/versions/') !== -1;
     var map = {
-      'v2.1': inSub ? '../index.html' : 'index.html',
+      'v2.2': inSub ? '../index.html' : 'index.html',
+      'v2.1': inSub ? 'v2.1-giant-tower.html' : 'versions/v2.1-giant-tower.html',
       'v2.0': inSub ? 'v2.0-mega-200m.html' : 'versions/v2.0-mega-200m.html',
       'v1.2': inSub ? 'v1.2-race-ai-60m.html' : 'versions/v1.2-race-ai-60m.html',
       'v1.1': inSub ? 'v1.1-parkour-60m.html' : 'versions/v1.1-parkour-60m.html',
@@ -461,10 +464,11 @@ rebuildColliderBuckets();
 
 /* ==================== GAME STATE ==================== */
 var G = {
-  p: { x:0, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0 },
-  gems: [], parts: [], collected: 0, elapsed: 0, won: false, started: false,
+  p: { x:0, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0, invuln:0 },
+  gems: [], parts: [], enemies: [], collected: 0, ko: 0, elapsed: 0, won: false, started: false,
   cp: null, summitReached: false
 };
+var enemySpawns = [];
 var DIFF_CFG = [
   { name: 'CHILL', speed: 5.0, hopDur: 1.02, pause: 0.52, jitter: 0.28, key: 'race200_best_chill' },
   { name: 'PRO',   speed: 6.3, hopDur: 0.78, pause: 0.25, jitter: 0.14, key: 'race200_best_pro' },
@@ -583,6 +587,163 @@ function sfxLose(){
     playTone(notes[i], notes[i] * 0.98, 0.24, 'triangle', 0.09, i * 0.11);
   }
 }
+function sfxStomp(){
+  unlockAudio();
+  playTone(280, 620, 0.13, 'triangle', 0.14, 0);
+  playTone(740, 1180, 0.14, 'sine', 0.10, 0.04);
+}
+function sfxBonk(){
+  unlockAudio();
+  playTone(190, 72, 0.18, 'sawtooth', 0.11, 0);
+  playTone(130, 55, 0.16, 'triangle', 0.10, 0.04);
+}
+
+/* ==================== TOWER ENEMIES (PATROLLERS · HOPPERS · ORBIT DRONES) ==================== */
+function buildEnemySpawns(skyBlocks, route){
+  var out = [];
+  // 1. Patrollers & Hoppers guarding alternating wide sky-blocks along the 208m climb
+  if(Array.isArray(skyBlocks)){
+    for(var i = 0; i < skyBlocks.length - 1; i++){ // skip the final 208m Golden Summit finish pad
+      var sb = skyBlocks[i];
+      if(sb.y1 < 5.0 || sb.y1 > 205.5) continue;
+      if(i % 2 === 0){
+        // Type 0 = Patroller (paces back-and-forth across the block)
+        out.push({
+          type: 0, cx: sb.x, cy: sb.y1 + 0.46, cz: sb.z,
+          range: Math.max(0.85, sb.hw - 0.55), axis: (i % 4 === 0) ? 'x' : 'z',
+          speed: 1.6 + (sb.y1 / 208) * 1.1, phase: i * 1.3
+        });
+      } else if(i % 3 === 0){
+        // Type 2 = Orbit Drone (hovers & circles around upper sky-blocks)
+        if(sb.y1 >= 45.0){
+          out.push({
+            type: 2, cx: sb.x, cy: sb.y1 + 1.45, cz: sb.z,
+            range: 2.3, axis: 'o', speed: 1.45 + (sb.y1 / 240) * 0.8, phase: i * 1.9
+          });
+        }
+      }
+    }
+  }
+  // 2. Hoppers & Patrollers perched right on the giant 1.8x trash tower props along the climbing route!
+  if(Array.isArray(route)){
+    var lastY = 4.0;
+    for(var r = 5; r < route.length - 2; r++){
+      var wp = route[r];
+      if(wp[1] >= lastY + 13.5 && wp[1] < 200.0){
+        lastY = wp[1];
+        var isDrone = (wp[1] >= 80.0 && (r % 3 === 0));
+        out.push({
+          type: isDrone ? 2 : 1, // Type 1 = Hopper Bouncer on trash props!
+          cx: wp[0], cy: wp[1] + (isDrone ? 1.55 : 0.46), cz: wp[2],
+          range: isDrone ? 2.4 : 1.0, axis: 'x',
+          speed: isDrone ? 1.55 : 2.6, phase: r * 1.7
+        });
+      }
+    }
+  }
+  enemySpawns = out;
+  resetEnemies();
+}
+
+function resetEnemies(){
+  G.enemies = enemySpawns.map(function(s){
+    return {
+      type: s.type, cx: s.cx, cy: s.cy, cz: s.cz,
+      x: s.cx, y: s.cy, z: s.cz, yaw: 0, sy: 1, sxz: 1,
+      range: s.range, axis: s.axis, speed: s.speed, t: s.phase,
+      alive: true, respawn: 0
+    };
+  });
+}
+
+function stepEnemies(dt){
+  var p = G.p;
+  if(p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+  var canHit = !(RACE.active && RACE.state === 'countdown') && !G.won;
+
+  for(var i = 0; i < G.enemies.length; i++){
+    var e = G.enemies[i];
+    if(!e.alive){
+      e.respawn -= dt;
+      if(e.respawn <= 0){
+        e.alive = true; e.sy = 1.3; e.sxz = 0.78;
+        puff(e.cx, e.cy, e.cz, 8, [0.85, 0.55, 1.0], 1.1, 0.9);
+      }
+      continue;
+    }
+    // Skip distant enemies far outside vertical view for silky 60fps
+    if(Math.abs(e.cy - p.y) > 85) continue;
+
+    e.t += dt * e.speed;
+    e.sy += (1 - e.sy) * Math.min(1, dt * 10);
+    e.sxz += (1 - e.sxz) * Math.min(1, dt * 10);
+
+    var ox = e.x, oz = e.z;
+    if(e.type === 0){
+      // Patroller pacing smoothly back-and-forth across a ledge
+      var s = Math.sin(e.t) * e.range;
+      if(e.axis === 'x'){ e.x = e.cx + s; e.z = e.cz; }
+      else { e.x = e.cx; e.z = e.cz + s; }
+      e.y = e.cy + Math.abs(Math.sin(e.t * 3.0)) * 0.10;
+      var dxm = e.x - ox, dzm = e.z - oz;
+      if(dxm*dxm + dzm*dzm > 1e-6) e.yaw = Math.atan2(dxm, dzm);
+    } else if(e.type === 1){
+      // Hopper Bouncer: telegraphed rhythmic vertical jumps on trash props
+      var hopPhase = e.t % 2.4;
+      if(hopPhase < 1.35){
+        var u = hopPhase / 1.35;
+        e.y = e.cy + 4 * u * (1 - u) * 2.15;
+        if(u < 0.12){ e.sy = 1.24; e.sxz = 0.84; }
+      } else {
+        e.y = e.cy;
+        if(hopPhase < 1.50){ e.sy = 0.76; e.sxz = 1.18; }
+      }
+      // Face toward player menacingly!
+      e.yaw = Math.atan2(p.x - e.x, p.z - e.z) + Math.PI;
+    } else {
+      // Type 2: Orbit Hover Drone circling upper tower tiers
+      e.x = e.cx + Math.cos(e.t) * e.range;
+      e.z = e.cz + Math.sin(e.t) * e.range;
+      e.y = e.cy + Math.sin(e.t * 2.2) * 0.55;
+      e.yaw = -e.t;
+    }
+
+    if(!canHit) continue;
+    var dx = p.x - e.x, dy = p.y - e.y, dz = p.z - e.z;
+    var h2 = dx*dx + dz*dz;
+    if(h2 < 0.88 && Math.abs(dy) < 0.92){
+      // Mario-style STOMP from above: bounce high & reset double jump!
+      if(p.vy < -0.4 && dy > 0.22){
+        e.alive = false;
+        e.respawn = 10.0;
+        G.ko++;
+        p.vy = JUMP1 * 1.14;
+        p.grounded = false;
+        p.jumps = 0; // Fresh double jump after stomping an enemy!
+        p.sy = 1.28; p.sxz = 0.82;
+        face.expr = 1; face.exprT = 0.85;
+        cam.shake = 0.16;
+        sfxStomp();
+        var col = e.type === 0 ? [0.68, 0.36, 1.0] : (e.type === 1 ? [1.0, 0.55, 0.18] : [0.95, 0.22, 0.40]);
+        puff(e.x, e.y, e.z, 20, col, 1.7, 1.4);
+        showToast('STOMP BOUNCE! · ' + G.ko + ' KO');
+      } else if(p.invuln <= 0){
+        // Side / underside bonk: knock player back cleanly with brief invulnerability
+        var dl = Math.sqrt(h2) || 1;
+        p.vx = (dx / dl) * 9.5;
+        p.vz = (dz / dl) * 9.5;
+        p.vy = 6.2;
+        p.grounded = false;
+        p.invuln = 1.25;
+        p.sy = 0.72; p.sxz = 1.22;
+        face.expr = 2; face.exprT = 0.65;
+        cam.shake = 0.32;
+        sfxBonk();
+        puff(p.x, p.y, p.z, 14, [1.0, 0.38, 0.48], 1.4, 1.1);
+      }
+    }
+  }
+}
 
 /* ==================== HUD & PERSISTENCE ==================== */
 var BEST_KEY = 'cube_hopper_200m_best_v2';
@@ -591,6 +752,8 @@ var elGcol = document.getElementById('gcol'),
     elGtot = document.getElementById('gtot'),
     elGems = document.getElementById('gems'),
     elAlt = document.getElementById('altVal'),
+    elKoPill = document.getElementById('koPill'),
+    elKoVal = document.getElementById('koVal'),
     elTime = document.getElementById('time'),
     elHint = document.getElementById('hint'),
     elBestWrap = document.getElementById('bestWrap'),
@@ -613,7 +776,7 @@ var elGcol = document.getElementById('gcol'),
     elWinBest = document.getElementById('winbest'),
     elAgain = document.getElementById('again'),
     elWinSwitch = document.getElementById('winSwitch');
-var lastGcol = -1, lastTime = '', lastAlt = -1, toastTimer = null;
+var lastGcol = -1, lastTime = '', lastAlt = -1, lastKo = -1, toastTimer = null;
 
 function showToast(msg){
   elToast.textContent = msg;
@@ -640,12 +803,12 @@ function setTouchMode(on){
   document.body.classList.toggle('touch-mode', isTouch);
   if(RACE.active){
     elHint.innerHTML = isTouch
-      ? 'Beat the AI Rival to the 200m Summit! · Tap flag for checkpoint'
-      : 'Beat the AI Rival to the 200m Summit! · <kbd>WASD</kbd> + <kbd>Space</kbd> double jump · <kbd>C</kbd> checkpoint';
+      ? 'Beat the AI Rival to 208m! · Stomp enemies to bounce higher'
+      : 'Beat the AI Rival to 208m! · Stomp enemies to bounce · <kbd>C</kbd> checkpoint';
   } else if(isTouch){
-    elHint.innerHTML = 'Drag bottom-left to move · drag right to look<br>Climb the 200m mega tower · Tap RACE AI to race a bot!';
+    elHint.innerHTML = 'Climb the 208m tower · Dodge or STOMP enemies to bounce higher!';
   } else {
-    elHint.innerHTML = '<kbd>WASD</kbd> move · <kbd>Space</kbd> double jump · Climb the 200m tower or click <b>RACE AI</b> · <kbd>C</kbd> checkpoint';
+    elHint.innerHTML = '<kbd>WASD</kbd> + <kbd>Space</kbd> double jump · Dodge or <b>STOMP</b> tower enemies to bounce · <kbd>C</kbd> checkpoint';
   }
 }
 setTouchMode(isTouch);
@@ -660,6 +823,11 @@ function syncHud(){
       setTimeout(function(){ elGems.classList.remove('pop'); }, 220);
     }
     lastGcol = G.collected;
+  }
+  if(G.ko !== lastKo){
+    elKoVal.textContent = G.ko;
+    elKoPill.style.display = G.ko > 0 ? '' : 'none';
+    lastKo = G.ko;
   }
   var alt = Math.max(0, Math.round(G.p.y - HALF));
   if(alt !== lastAlt){ elAlt.textContent = alt + 'm'; lastAlt = alt; }
@@ -932,11 +1100,12 @@ function cycleDifficulty(){
 
 function resetGame(){
   var startX = RACE.active ? -1.0 : 0;
-  G.p = { x:startX, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0 };
+  G.p = { x:startX, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0, invuln:0 };
   G.gems = buildGems();
   elGtot.textContent = G.gems.length;
-  G.parts = []; G.collected = 0; G.elapsed = 0; G.won = false; G.started = false;
+  G.parts = []; G.collected = 0; G.ko = 0; G.elapsed = 0; G.won = false; G.started = false;
   G.cp = null; G.summitReached = false;
+  resetEnemies();
   elBtnCp.classList.remove('on');
   cam.x = 0; cam.y = 6.2; cam.z = -7.7; cam.tx = 0; cam.ty = 1.35; cam.tz = 3.2; cam.shake = 0;
   input.sx = 0; input.sy = 0; input.jumpBuf = 0; input.coyote = 0;
@@ -950,7 +1119,7 @@ function resetGame(){
   elWinSwitch.style.display = 'none';
   hinted = false;
   elHint.classList.remove('hide');
-  lastGcol = -1; lastAlt = -1;
+  lastGcol = -1; lastAlt = -1; lastKo = -1;
 
   if(RACE.active){
     RACE.state = 'countdown';
@@ -1361,8 +1530,9 @@ function step(dt){
     }
   }
 
-  /* AI Rival update */
+  /* AI Rival & Tower Enemies update */
   stepAI(dt);
+  stepEnemies(dt);
 
   /* Particles */
   for(var pi = G.parts.length - 1; pi >= 0; pi--){
@@ -2086,9 +2256,14 @@ var platformMeshes = boxes.map(function(b){
   return { mesh: m, model: mdl };
 });
 
-// Player & AI Rival beveled cube meshes
+// Player, AI Rival & Tower Enemy beveled cube meshes
 var playerMesh = createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#2ee6c8'));
 var rivalMesh  = createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#ff476c'));
+var enemyMeshes = [
+  createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#9b4dff')), // 0: Patroller
+  createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#ff7b1c')), // 1: Hopper
+  createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#d9264e'))  // 2: Orbit Drone
+];
 
 // Gem faceted octahedron mesh (sharp crisp diamond facets)
 var gemMesh = (function(){
@@ -2290,6 +2465,63 @@ function makeRivalFaceTex(expr){
 }
 var rivalFaceTextures = [0, 1, 2].map(makeRivalFaceTex);
 
+// 512x512 Procedural Angry Tower Enemy Face Texture (glowing yellow eyes + zigzag fangs)
+var enemyFaceTex = (function makeEnemyFaceTex(){
+  var S = 512;
+  var c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var g = c.getContext('2d');
+  g.clearRect(0, 0, S, S);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  // Slanted menacing eyes with glowing golden-yellow sclera
+  function angryEye(cx, cy, dir){
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(dir * 0.24);
+    g.fillStyle = '#12081a';
+    g.beginPath(); g.ellipse(0, 0, 56, 42, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffe55c';
+    g.beginPath(); g.ellipse(0, 2, 46, 32, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#160820';
+    g.beginPath(); g.arc(0, 4, 18, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.arc(-7, -4, 7, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  angryEye(172, 224, 1);
+  angryEye(340, 224, -1);
+
+  // Heavy angry eyebrows
+  g.strokeStyle = '#12081a'; g.lineWidth = 26;
+  g.beginPath(); g.moveTo(106, 152); g.lineTo(228, 198); g.stroke();
+  g.beginPath(); g.moveTo(406, 152); g.lineTo(284, 198); g.stroke();
+
+  // Jagged chomper mouth with sharp white fangs
+  g.fillStyle = '#12081a';
+  g.beginPath();
+  if(g.roundRect) g.roundRect(148, 306, 216, 74, 24); else g.rect(148, 306, 216, 74);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  for(var f = 0; f < 4; f++){
+    var fx = 166 + f * 46;
+    g.beginPath();
+    g.moveTo(fx, 308); g.lineTo(fx + 20, 344); g.lineTo(fx + 40, 308);
+    g.closePath(); g.fill();
+  }
+
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if(extAniso) gl.texParameterf(gl.TEXTURE_2D, extAniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+  return tex;
+})();
+
 /* ==================== STATIC 2048x2048 SHADOW MAP ==================== */
 var SHADOW_SIZE = 2048;
 var shadowFBO = gl.createFramebuffer();
@@ -2483,6 +2715,7 @@ async function loadTowerAssets(){
       if(Array.isArray(colData.raceRoute) && colData.raceRoute.length >= 2){
         RACE_ROUTE = colData.raceRoute;
       }
+      buildEnemySpawns(colData.skyBlocks, RACE_ROUTE);
     }
     if(meshResp.ok && extUint){
       var rawBuf = await meshResp.arrayBuffer();
@@ -2649,14 +2882,25 @@ function render(t){
     }
   }
 
-  // 4. Beveled Player Cube & AI Rival Cube
+  // 4. Beveled Player Cube, AI Rival Cube & Tower Enemies
   var playerMat = mat4TRS(new Float32Array(16), p.x, p.y, p.z, p.yaw, p.tiltX, p.tiltZ, p.sxz, p.sy, p.sxz);
-  bindAndDrawMain(playerMesh, playerMat, 2, WHITE, false);
+  var pTint = (p.invuln > 0 && Math.floor(t * 16) % 2 === 0) ? [1.35, 0.65, 0.72] : WHITE;
+  bindAndDrawMain(playerMesh, playerMat, 2, pTint, false);
 
   var rivalMat = null;
   if(RACE.active){
     rivalMat = mat4TRS(new Float32Array(16), AI.x, AI.y, AI.z, AI.yaw, AI.tiltX, AI.tiltZ, AI.sxz, AI.sy, AI.sxz);
     bindAndDrawMain(rivalMesh, rivalMat, 2, WHITE, false);
+  }
+
+  var enemyDrawMats = [];
+  for(var ei = 0; ei < G.enemies.length; ei++){
+    var en = G.enemies[ei];
+    if(!en.alive || Math.abs(en.y - EY) > 95) continue;
+    var es = en.type === 2 ? 0.88 : 0.92;
+    var em = mat4TRS(new Float32Array(16), en.x, en.y, en.z, en.yaw, 0, 0, en.sxz * es, en.sy * es, en.sxz * es);
+    bindAndDrawMain(enemyMeshes[en.type] || enemyMeshes[0], em, 2, WHITE, false);
+    enemyDrawMats.push(em);
   }
 
   // 5. Spinning Faceted Gems (Gold Arena · Radiant Rose Tower · Crown Summit)
@@ -2680,7 +2924,7 @@ function render(t){
     bindAndDrawMain(partMesh, objMat, 7, pt.col, false);
   }
 
-  // 7. Perspective-Correct Crisp Face Overlays (Player + AI Rival)
+  // 7. Perspective-Correct Crisp Face Overlays (Player + AI Rival + Tower Enemies)
   if(mnLoc.aPos >= 0) gl.disableVertexAttribArray(mnLoc.aPos);
   if(mnLoc.aNrm >= 0) gl.disableVertexAttribArray(mnLoc.aNrm);
   if(mnLoc.aCol >= 0) gl.disableVertexAttribArray(mnLoc.aCol);
@@ -2713,6 +2957,15 @@ function render(t){
     gl.uniformMatrix4fv(fcLoc.uModel, false, rivalMat);
     gl.bindTexture(gl.TEXTURE_2D, rivalFaceTextures[AI.expr] || rivalFaceTextures[0]);
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+  }
+
+  // Tower Enemy faces
+  if(enemyDrawMats.length > 0){
+    gl.bindTexture(gl.TEXTURE_2D, enemyFaceTex);
+    for(var ef = 0; ef < enemyDrawMats.length; ef++){
+      gl.uniformMatrix4fv(fcLoc.uModel, false, enemyDrawMats[ef]);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
   }
 
   gl.disableVertexAttribArray(fcLoc.aPos);
