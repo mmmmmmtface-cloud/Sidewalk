@@ -1,20 +1,14 @@
-# Sidewalk — Cube Hopper v3.2 (300m Trash Parkour · Only Up)
+# Sidewalk — Cube Hopper v2.4 (Single 108m Tower · Pure Climb + Enemies)
 
-A crisp, zero-dependency 3D **Only-Up Trash Parkour** built in pure vanilla WebGL2 (no Three.js) matching the exact architectural slate-blue atrium style from the original GDScript game, with real **2048×2048 9-tap PCF cast shadows** and **10 smooth Sculta 3D trash models**:
+A crisp, zero-dependency 3D parkour platformer & AI racer built with pure vanilla WebGL2 (with WebGL1 fallback — no Three.js). Based directly on **v2.2**, scaled to **one single 108m (`1.8×`) giant trash tower** with **zero floating platforms** going up — climb purely on the 3D tower objects while dodging or stomping 3D enemies!
 
-- **Pure 300m Only-Up Trash Climb (No Editor):** Climb **112 strictly upward trash platforms** from `0m` straight up to `300.0m` inside the towering sunlit skylight atrium—ridged bottle caps, red-and-white striped soda cups, takeout coffee cups, glossy metallic soda cans, cardboard pizza boxes, 7-stripe drinking straw bridges, fluted trash cans, bouncy teal trash can lids, and crumpled paper balls!
-- **27 Golden Gems, Optional 25m Checkpoints & 300m Crown Trophy:** Real Only-Up gravity falls, optional `C` checkpoint warp every 25m, and the Golden Crown Trash Can Trophy at `300m`.
-
-**Play latest (v3.2 · 300m Trash Only Up):** https://mmmmmmtface-cloud.github.io/Sidewalk/
+**Play latest (v2.4 · Single 108m):** https://mmmmmmtface-cloud.github.io/Sidewalk/
 
 ## Saved Versions (All Playable)
 
 | Version | Highlights | Direct Link |
 | :--- | :--- | :--- |
-| **v3.2 (Latest)** | **300m Trash Parkour (Only Up)** in the exact original GDScript atrium style (no editor, 2048×2048 PCF shadows, 10 sculpted Sculta trash models, 112 strictly upward steps, 27 golden gems, 300m Golden Crown Trash Can) | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v3.2-trash-only-up.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.2-trash-only-up.html) |
-| **v3.1** | Cartoon City + Editor + towering 300m Sky Parkour (112 platforms, moving pads, bouncy Sculta sofas, 25m checkpoints, enterable Sky Houses at 100m, 200m, and 300m) | [`v3.1-city-parkour.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.1-city-parkour.html) |
-| **v3.0** | Walkable **Cartoon City** (enter every house with swinging doors, sofas & cherry pies!) + live **City Editor** to build & customize your own town | [`v3.0-city-editor.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.0-city-editor.html) |
-| **v2.4** | Based on v2.2 with **one single `1.8×` (`108m`) tower**, **zero floating platforms up**, and enemies patrolling the climb | [`v2.4-single-tower.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.4-single-tower.html) |
+| **v2.4 (Latest)** | Based on v2.2 with **one single `1.8×` (`108m`) tower**, **zero floating platforms up**, and enemies patrolling the climb | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v2.4-single-tower.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.4-single-tower.html) |
 | **v2.3** | Single colossal `3.35×` (`201m`) tower dead-center in a `112m × 112m` room with 48 tower-only enemies + 50–70% harder enemy-free 4-wall parkour gauntlet | [`v2.3-center-and-walls.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.3-center-and-walls.html) |
 | **v2.2** | 3D Tower Enemies (Patrollers, Hoppers, Orbit Drones) with Mario-style stomp-bounce & knockback on the 208m giant tower | [`v2.2-tower-enemies.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.2-tower-enemies.html) |
 | **v2.1** | Giant `1.8×` 2-tier 208m colossal tower inside a wide `72m × 90m × 240m` hall | [`v2.1-giant-tower.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.1-giant-tower.html) |
@@ -27,10 +21,9 @@ A crisp, zero-dependency 3D **Only-Up Trash Parkour** built in pure vanilla WebG
 
 - **Move:** `WASD` or Arrow keys (mobile: bottom-left virtual joystick)
 - **Jump / Double Jump:** `Space` (mobile: `JUMP` button)
-- **Interact (Doors & Cherry Pies):** `E` or tap the action chip (doors also auto-open as you walk up!)
-- **Warp to Checkpoint / Parkour Start:** `C` or click the **`🚩`** pill in the HUD
-- **Return to Town Square:** `H` or click the **`🏠`** button
-- **Toggle City Editor:** `B` or click **`✏️ EDIT CITY`** (`Q`/`E` rotate, click to place/delete)
-- **Camera Orbit / Zoom:** Drag to orbit, scroll wheel to zoom
-- **Version Switcher:** Use the **`v3.1 · 300m Sky Parkour`** selector in the top-right HUD
-- **Mute:** `M`
+- **Stomp Enemies:** Land on top of Center Tower enemies to bounce higher & refresh your double jump
+- **Race AI Mode:** Click **`RACE AI`** (`CHILL` / `PRO` / `TURBO`) to race the AI rival up the **201m center tower**
+- **Warp to Checkpoint:** `C` (or tap the flag icon in the HUD)
+- **Camera Orbit / Zoom:** Drag to orbit (`Q`/`E`), scroll wheel to zoom
+- **Version Switcher:** Use the **`v2.3 · Center + Walls`** selector in the top-right HUD
+- **Restart / Mute:** `R` / `M`

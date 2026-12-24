@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1628">
-<title>Cube Hopper v3.2 — 300m Trash Parkour (Only Up)</title>
-<meta name="description" content="Cube Hopper v3.2 — Pure 300m Only-Up Trash Parkour in crisp native WebGL2 inside the architectural atrium.">
+<meta name="description" content="Cube Hopper — a crisp 3D platformer featuring an expressive cube, floating gems, and a towering 3D trash sculpture.">
+<title>Cube Hopper</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%232ee6c8' stroke='%230d2438' stroke-width='4'/%3E%3Ccircle cx='24' cy='28' r='6' fill='%23fff'/%3E%3Ccircle cx='40' cy='28' r='6' fill='%23fff'/%3E%3Ccircle cx='25' cy='28' r='3' fill='%23101a2a'/%3E%3Ccircle cx='41' cy='28' r='3' fill='%23101a2a'/%3E%3Cpath d='M24 41q8 6 16 0' fill='none' stroke='%23101a2a' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,177 +22,284 @@
 
   .top{
     position:absolute;top:0;left:0;right:0;
-    display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
-    padding:calc(env(safe-area-inset-top) + 14px) 18px 0 18px;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    padding:calc(env(safe-area-inset-top) + 16px) 20px 0 20px;
+    font-variant-numeric:tabular-nums;
   }
-  .top-left,.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .top-left,.top-right{display:flex;align-items:center;gap:10px}
 
   .pill{
     display:inline-flex;align-items:center;gap:7px;
-    padding:7px 13px;border-radius:999px;
-    background:rgba(11,18,34,.66);
-    border:1px solid rgba(190,220,255,.18);
+    color:#f0f6ff;font-size:15px;font-weight:650;letter-spacing:.03em;
+    background:rgba(11,18,34,.58);
+    border:1px solid rgba(190,220,255,.16);
+    padding:8px 14px;border-radius:14px;
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;
     box-shadow:0 6px 20px rgba(4,8,18,.28);
+    transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .16s ease,background .16s ease;
   }
-  .pill .dim{opacity:.52;font-weight:600}
-  .gem-ico{
-    width:13px;height:13px;transform:rotate(45deg);border-radius:2px;
+  .pill.pop{transform:scale(1.12);border-color:rgba(255,214,96,.6)}
+  .gem-icon{
+    display:inline-block;width:11px;height:11px;
     background:linear-gradient(135deg,#fff3b0 0%,#ffd24c 52%,#e59b1a 100%);
+    transform:rotate(45deg);border-radius:2px;
     box-shadow:0 0 10px rgba(255,210,76,.65);
   }
-  .pill-btn{
-    pointer-events:auto;cursor:pointer;color:#9effef;
-    border-color:rgba(80,235,210,.42);
-    transition:transform .12s ease,background .15s ease;
-  }
-  .pill-btn:hover{background:rgba(24,42,74,.82)}
-  .pill-btn:active{transform:scale(.94)}
-
-  .ver-select{
-    pointer-events:auto;cursor:pointer;height:36px;padding:0 10px;border-radius:12px;
-    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.03em;
-    color:#dff0ff;background:rgba(11,18,34,.66);border:1px solid rgba(190,220,255,.18);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);outline:none;
-  }
-  .ver-select option{background:#0f182e;color:#eef5ff}
+  #gcol{color:#66f7de;font-weight:750}
+  .dim{color:rgba(230,242,255,.46);font-weight:500}
+  #bestWrap{display:none;font-size:12.5px;color:rgba(230,242,255,.62);font-weight:600;padding:8px 12px}
+  #bestWrap.on{display:inline-flex}
+  #bestVal{color:#ffd86b}
 
   .icon-btn{
-    pointer-events:auto;width:36px;height:36px;border-radius:12px;
-    border:1px solid rgba(190,220,255,.18);background:rgba(11,18,34,.66);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    color:#dceaff;display:grid;place-items:center;cursor:pointer;
-    transition:transform .12s ease,background .15s ease;
+    pointer-events:auto;cursor:pointer;
+    width:38px;height:38px;border-radius:12px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(11,18,34,.58);border:1px solid rgba(190,220,255,.16);
+    color:#dceaff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 6px 20px rgba(4,8,18,.25);
+    transition:transform .12s ease,background .15s ease,border-color .15s ease,color .15s ease;
   }
-  .icon-btn:hover{background:rgba(24,38,68,.82);color:#fff}
+  .icon-btn:hover{background:rgba(24,38,68,.78);border-color:rgba(160,210,255,.35);color:#fff}
   .icon-btn:active{transform:scale(.92)}
   .icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-  /* Sleek 300m Altitude Rail */
-  #altRail{
-    position:absolute;right:16px;top:50%;transform:translateY(-50%);
-    width:44px;height:260px;border-radius:16px;
-    background:rgba(11,18,34,.62);border:1px solid rgba(190,220,255,.18);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    box-shadow:0 8px 24px rgba(4,8,18,.30);
-    display:flex;flex-direction:column;align-items:center;padding:12px 0;
+  /* Touch controls — hidden on desktop until touch input is detected */
+  #stickBase{
+    position:absolute;width:128px;height:128px;border-radius:50%;
+    border:1.5px solid rgba(160,220,255,.34);background:rgba(120,190,255,.08);
+    transform:translate(-50%,-50%);opacity:0;transition:opacity .15s ease;
   }
-  .alt-track{position:relative;width:5px;flex:1;border-radius:99px;background:rgba(255,255,255,.14)}
-  .alt-fill{
-    position:absolute;left:0;right:0;bottom:0;height:0%;border-radius:99px;
-    background:linear-gradient(0deg,#2ee6c8,#4fb4ff,#ffd24c);
+  #stickBase.on{opacity:1}
+  #knob{
+    position:absolute;width:58px;height:58px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,rgba(200,248,255,.95),rgba(60,185,220,.78));
+    box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 18px rgba(85,235,215,.32);
+    transform:translate(-50%,-50%);opacity:0;transition:opacity .15s ease;
   }
-  .alt-dot{
-    position:absolute;left:50%;bottom:0%;transform:translate(-50%,50%);
-    width:12px;height:12px;border-radius:50%;
-    background:#fff;border:2.5px solid #2ee6c8;
-    box-shadow:0 0 12px rgba(46,230,200,.85);
+  #knob.on{opacity:1}
+  #jump{
+    position:absolute;right:calc(env(safe-area-inset-right) + 26px);
+    bottom:calc(env(safe-area-inset-bottom) + 32px);
+    width:92px;height:92px;border-radius:50%;
+    border:1.5px solid rgba(145,245,225,.42);
+    background:radial-gradient(circle at 38% 32%,rgba(110,255,230,.32),rgba(20,86,108,.36));
+    color:#e0fff8;font-size:13px;font-weight:750;letter-spacing:.14em;
+    display:none;align-items:center;justify-content:center;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 24px rgba(0,0,0,.34),inset 0 0 20px rgba(90,240,215,.16);
+    pointer-events:auto;cursor:pointer;
+    transition:transform .09s ease,background .09s ease;
   }
-  .alt-mark{position:absolute;left:11px;transform:translateY(50%);font-size:9px;font-weight:750;color:rgba(215,232,255,.72);white-space:nowrap}
-  .alt-lbl{font-size:9.5px;font-weight:800;color:#ffd86b;margin-bottom:6px}
-  .alt-bot{font-size:9.5px;font-weight:700;color:rgba(200,222,255,.65);margin-top:6px}
-
-  #toast{
-    position:absolute;top:calc(env(safe-area-inset-top) + 64px);left:50%;
-    transform:translate(-50%,-10px);opacity:0;
-    padding:8px 18px;border-radius:999px;
-    background:rgba(11,18,34,.88);border:1px solid rgba(110,247,223,.52);
-    color:#a8fff0;font-size:13.5px;font-weight:800;letter-spacing:.05em;
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    box-shadow:0 8px 26px rgba(0,0,0,.38);
-    transition:opacity .22s ease,transform .22s ease;white-space:nowrap;
-  }
-  #toast.on{opacity:1;transform:translate(-50%,0)}
+  body.touch-mode #jump{display:flex}
+  #jump.press{transform:scale(.92);background:radial-gradient(circle at 38% 32%,rgba(150,255,235,.6),rgba(30,120,145,.5))}
 
   #hint{
-    position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);
+    position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);
     transform:translateX(-50%);
-    padding:8px 16px;border-radius:999px;
-    background:rgba(11,18,34,.60);border:1px solid rgba(190,220,255,.16);
+    padding:9px 18px;border-radius:999px;
+    background:rgba(11,18,34,.55);border:1px solid rgba(190,220,255,.14);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    font-size:12.5px;font-weight:550;color:rgba(232,242,255,.90);
-    white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;
+    text-align:center;color:rgba(232,243,255,.82);font-size:13px;line-height:1.5;
+    letter-spacing:.015em;white-space:nowrap;max-width:calc(100vw - 32px);
+    transition:opacity .55s ease,transform .55s ease;
   }
+  body.touch-mode #hint{bottom:calc(env(safe-area-inset-bottom) + 142px);white-space:normal;border-radius:16px}
+  #hint.hide{opacity:0;transform:translateX(-50%) translateY(8px)}
   #hint kbd{
-    display:inline-block;padding:1px 6px;margin:0 2px;border-radius:5px;
+    display:inline-block;padding:1px 6px;margin:0 1px;border-radius:5px;
     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
-    font-family:inherit;font-size:11.5px;font-weight:700;
+    font-family:inherit;font-size:11.5px;font-weight:650;color:#fff;
   }
 
-  /* Victory Modal */
+  /* Victory overlay */
   #win{
-    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
-    background:rgba(8,14,28,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    z-index:25;pointer-events:auto;
+    position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;background:rgba(8,14,28,.66);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto;
+    animation:fadeIn .28s ease;
   }
   #win.on{display:flex}
   .win-card{
-    background:rgba(14,23,44,.92);border:1px solid rgba(160,215,255,.24);
-    border-radius:22px;padding:28px 34px;text-align:center;
-    box-shadow:0 24px 60px rgba(0,0,0,.5);max-width:90vw;
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    padding:32px 42px;border-radius:24px;
+    background:rgba(14,23,44,.88);border:1px solid rgba(160,215,255,.2);
+    box-shadow:0 24px 60px rgba(0,0,0,.5);text-align:center;
   }
-  .win-badge{
-    display:inline-block;padding:4px 12px;border-radius:999px;margin-bottom:10px;
-    font-size:11.5px;font-weight:800;letter-spacing:.08em;
+  #win h1{font-size:28px;color:#6ef7df;letter-spacing:.08em;font-weight:800}
+  #wintime{color:#f0f6ff;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+  #winbest{
+    display:none;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
     color:#ffd86b;background:rgba(255,216,107,.14);border:1px solid rgba(255,216,107,.35);
+    padding:4px 12px;border-radius:999px;
   }
-  .win-card h1{font-size:28px;font-weight:850;margin-bottom:8px}
-  .win-card p{font-size:14px;opacity:.82;margin-bottom:18px}
+  #winbest.on{display:inline-block}
   #again{
-    cursor:pointer;padding:10px 24px;border-radius:12px;
-    background:rgba(110,247,223,.16);border:1.5px solid rgba(110,247,223,.55);
-    color:#d6fff7;font-family:inherit;font-size:14px;font-weight:800;
+    margin-top:6px;padding:13px 32px;border-radius:999px;cursor:pointer;
+    border:1.5px solid rgba(110,247,223,.55);
+    background:rgba(110,247,223,.14);color:#d6fff7;
+    font-size:14.5px;font-weight:750;letter-spacing:.1em;
+    transition:transform .12s ease,background .15s ease,box-shadow .15s ease;
+  }
+  #again:hover{background:rgba(110,247,223,.24);box-shadow:0 0 24px rgba(110,247,223,.28)}
+  #again:active{transform:scale(.95)}
+  .win-sub{font-size:12px;color:rgba(220,235,255,.52)}
+
+  /* Loader */
+  #ldr{
+    position:fixed;inset:0;z-index:99;background:#0e1628;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    color:#d4e6f5;font:550 14.5px/1.4 inherit;transition:opacity .38s ease;
+  }
+  #ldr .ring{
+    width:42px;height:42px;border-radius:50%;
+    border:3.5px solid rgba(110,247,223,.2);border-top-color:#66f7de;
+    animation:spin .8s linear infinite;
+  }
+  #ldr .sub{font-size:12px;color:rgba(212,230,245,.55)}
+  #toast{
+    position:fixed;top:calc(env(safe-area-inset-top) + 68px);left:50%;
+    transform:translateX(-50%) translateY(-10px);
+    padding:8px 18px;border-radius:999px;
+    background:rgba(14,26,48,.82);border:1px solid rgba(110,247,223,.45);
+    color:#d8fff8;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:20;
+  }
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #altVal{color:#7cd4ff;font-weight:750}
+  #btnCp{display:none}
+  #btnCp.on{display:inline-flex;border-color:rgba(110,247,223,.38);color:#7cf7e4}
+
+  /* Race AI mode controls & overlays */
+  .mode-btn{
+    pointer-events:auto;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:14px;
+    font-family:inherit;font-size:13.5px;font-weight:750;letter-spacing:.05em;
+    color:#fff;background:linear-gradient(135deg,rgba(255,71,108,.85),rgba(255,126,64,.82));
+    border:1px solid rgba(255,180,195,.42);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 6px 20px rgba(255,71,108,.28);
+    transition:transform .12s ease,filter .15s ease,background .15s ease;
+  }
+  .mode-btn:hover{filter:brightness(1.1)}
+  .mode-btn:active{transform:scale(.94)}
+  .mode-btn.in-race{
+    background:rgba(14,26,48,.76);border-color:rgba(110,247,223,.42);color:#7cf7e4;
+    box-shadow:0 6px 20px rgba(4,8,18,.28);
+  }
+  #btnDiff{
+    display:none;pointer-events:auto;cursor:pointer;
+    padding:8px 12px;border-radius:14px;
+    font-family:inherit;font-size:12.5px;font-weight:750;letter-spacing:.08em;
+    color:#ffd6df;background:rgba(255,71,108,.22);border:1px solid rgba(255,110,140,.45);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     transition:transform .12s ease,background .15s ease;
   }
-  #again:hover{background:rgba(110,247,223,.26)}
-  #again:active{transform:scale(.95)}
+  #btnDiff.on{display:inline-flex;align-items:center;gap:5px}
+  #btnDiff:hover{background:rgba(255,71,108,.34)}
+  #btnDiff:active{transform:scale(.94)}
 
-  /* Touch Controls */
-  #stickBase{
-    position:fixed;width:116px;height:116px;border-radius:50%;
-    background:rgba(120,190,255,.08);border:1.5px solid rgba(160,220,255,.34);
-    transform:translate(-50%,-50%);display:none;pointer-events:none;
+  #countdown{
+    position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    pointer-events:none;z-index:25;
   }
-  #stickBase.on{display:block}
-  #knob{
-    position:fixed;width:48px;height:48px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,rgba(200,248,255,.95),rgba(60,185,220,.78));
-    transform:translate(-50%,-50%);display:none;pointer-events:none;
+  #countdown.on{display:flex}
+  #cdNum{
+    font-size:88px;font-weight:900;letter-spacing:.04em;color:#fff;
+    text-shadow:0 8px 34px rgba(0,0,0,.55),0 0 36px rgba(110,247,223,.55);
+    animation:cdPop .36s cubic-bezier(.22,1.28,.36,1);
   }
-  #knob.on{display:block}
-  #jump{
-    position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 22px);
-    width:78px;height:78px;border-radius:50%;pointer-events:auto;display:none;
-    border:1.5px solid rgba(110,250,225,.55);
-    background:radial-gradient(circle at 38% 32%,rgba(110,255,230,.38),rgba(20,86,108,.48));
-    color:#e6fffb;font-weight:800;font-size:13px;letter-spacing:.08em;cursor:pointer;
-    backdrop-filter:blur(8px);
+  #cdNum.go{color:#6ef7df}
+  #cdSub{
+    margin-top:4px;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(235,245,255,.88);background:rgba(10,18,34,.68);
+    padding:6px 16px;border-radius:999px;border:1px solid rgba(190,220,255,.22);
   }
-  body.touch-mode #jump{display:block}
+  @keyframes cdPop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
 
-  #ldr{
-    position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    background:#0e1628;z-index:99;transition:opacity .35s ease;
+  /* Vertical live altitude race bar on right edge */
+  #raceTrack{
+    position:fixed;right:18px;top:50%;transform:translateY(-50%);
+    display:none;flex-direction:column;align-items:center;gap:8px;z-index:15;
+    pointer-events:none;
   }
-  #ldr.off{opacity:0;pointer-events:none}
-  .ring{width:44px;height:44px;border-radius:50%;border:3px solid rgba(140,200,255,.2);border-top-color:#2ee6c8;animation:spin .8s linear infinite}
-  #ldr .sub{font-size:12.5px;opacity:.68}
+  #raceTrack.on{display:flex}
+  #racePos{
+    padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.08em;
+    background:rgba(11,18,34,.75);border:1px solid rgba(255,216,107,.5);color:#ffd86b;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  #racePos.second{border-color:rgba(255,95,126,.55);color:#ff7a96}
+  .rt-bar{
+    position:relative;width:10px;height:210px;border-radius:999px;
+    background:rgba(11,18,34,.66);border:1px solid rgba(190,220,255,.22);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 20px rgba(0,0,0,.32);
+  }
+  .rt-dot{
+    position:absolute;left:50%;width:16px;height:16px;border-radius:50%;
+    transform:translate(-50%,50%);transition:bottom .08s linear;
+    border:2px solid #0b1222;
+  }
+  #rtAi{background:#ff476c;box-shadow:0 0 12px rgba(255,71,108,.85);z-index:1}
+  #rtYou{background:#2ee6c8;box-shadow:0 0 12px rgba(46,230,200,.85);z-index:2}
+  .rt-lbl{font-size:10.5px;font-weight:750;letter-spacing:.06em;color:rgba(230,242,255,.72)}
+
+  /* Floating 3D-projected AI rival badge */
+  #aiTag{
+    position:fixed;left:0;top:0;display:none;align-items:center;gap:5px;
+    padding:4px 10px;border-radius:999px;
+    background:rgba(255,56,96,.88);border:1px solid rgba(255,215,225,.65);
+    color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.05em;
+    box-shadow:0 4px 14px rgba(0,0,0,.38);
+    transform:translate(-50%,-100%);pointer-events:none;z-index:14;
+    white-space:nowrap;
+  }
+  #aiTag.on{display:inline-flex}
+
+  .win-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+  .win-btn-sec{
+    padding:12px 22px;border-radius:999px;cursor:pointer;
+    border:1.5px solid rgba(190,220,255,.32);background:rgba(255,255,255,.07);
+    color:#dceaff;font-size:13.5px;font-weight:700;letter-spacing:.08em;
+    transition:transform .12s ease,background .15s ease;
+  }
+  .win-btn-sec:hover{background:rgba(255,255,255,.16)}
+  .win-btn-sec:active{transform:scale(.95)}
+  #win h1.lose{color:#ff6b8a}
+
+  .ver-select{
+    pointer-events:auto;cursor:pointer;
+    height:38px;padding:0 10px;border-radius:12px;
+    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:#cfe4ff;background:rgba(11,18,34,.66);border:1px solid rgba(190,220,255,.20);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    outline:none;transition:border-color .15s ease,background .15s ease;
+  }
+  .ver-select:hover{border-color:rgba(160,210,255,.42);background:rgba(24,38,68,.82)}
+  .ver-select option{background:#0f182e;color:#eef5ff}
+
   @keyframes spin{to{transform:rotate(360deg)}}
-
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   @media (max-width:640px){
-    .top{padding:calc(env(safe-area-inset-top) + 10px) 10px 0 10px}
-    .pill{font-size:12px;padding:6px 10px}
-    .ver-select{height:32px;font-size:11px}
-    #altRail{right:8px;height:190px;width:38px}
+    .top{padding:calc(env(safe-area-inset-top) + 12px) 12px 0 12px;gap:6px}
+    .top-left,.top-right{gap:6px;flex-wrap:wrap}
+    .pill,.mode-btn,#btnDiff{font-size:12.5px;padding:6px 9px}
+    .ver-select{height:34px;font-size:11.5px;padding:0 7px}
+    #hint{font-size:12px;padding:8px 14px}
+    #raceTrack{right:10px}
+    .rt-bar{height:160px}
   }
 </style>
 </head>
 <body>
 <div id="ldr">
   <div class="ring"></div>
-  <div style="font-size:15px;font-weight:750;letter-spacing:.04em">Cube Hopper v3.2 — Only Up Trash Parkour</div>
-  <div class="sub">Preparing 300m 3D trash climb &amp; 2048×2048 shadows</div>
+  <div id="ldrMsg">Loading Cube Hopper v2.4…</div>
+  <div class="sub">Single 108m tower · zero platforms · enemies on the climb</div>
 </div>
 
 <canvas id="c"></canvas>
@@ -200,17 +307,20 @@
 <div id="hud">
   <div class="top">
     <div class="top-left">
-      <div class="pill"><span class="gem-ico"></span><span id="gCur">0</span><span class="dim">/<span id="gTot">30</span></span></div>
-      <div class="pill">ALT <span id="altCur">0.0</span>m <span class="dim">/ 300m</span></div>
-      <button class="pill pill-btn" id="btnCP" type="button" title="Optional Checkpoint Warp (C)">🚩 <span id="cpLbl">0m</span></button>
+      <button class="mode-btn" id="btnMode" type="button" title="Toggle Race AI mode">RACE AI</button>
+      <button id="btnDiff" type="button" title="Cycle AI difficulty">PRO</button>
+      <div class="pill" id="gems" aria-label="Gems collected">
+        <i class="gem-icon" aria-hidden="true"></i>
+        <span id="gcol">0</span><span class="dim">/<span id="gtot">18</span></span>
+      </div>
+      <div class="pill" id="altPill" aria-label="Altitude">ALT <span id="altVal">0m</span></div>
+      <div class="pill" id="koPill" style="display:none" aria-label="Enemies stomped">KO <span id="koVal" style="color:#ff84a8;font-weight:750">0</span></div>
+      <div class="pill" id="bestWrap">BEST <span id="bestVal">—</span></div>
     </div>
     <div class="top-right">
-      <div class="pill" id="timePill">0.0s</div>
-      <select class="ver-select" id="verSelect" aria-label="Switch version">
-        <option value="v3.2" selected>v3.2 · 300m Trash Only Up</option>
-        <option value="v3.1">v3.1 · 300m Sky Parkour</option>
-        <option value="v3.0">v3.0 · City + Editor</option>
-        <option value="v2.4">v2.4 · Single 108m</option>
+      <div class="pill" id="time">0.0s</div>
+      <select class="ver-select" id="verSelect" aria-label="Switch game version" title="Switch saved game version">
+        <option value="v2.4" selected>v2.4 · Single 108m</option>
         <option value="v2.3">v2.3 · Center + Walls</option>
         <option value="v2.2">v2.2 · Enemies</option>
         <option value="v2.1">v2.1 · Giant 208m</option>
@@ -219,41 +329,52 @@
         <option value="v1.1">v1.1 · 60m Parkour</option>
         <option value="v1.0">v1.0 · Crisp WebGL</option>
       </select>
-      <button class="icon-btn" id="btnReset" title="Restart from 0m (R)" aria-label="Restart">
+      <button class="icon-btn" id="btnCp" title="Warp to checkpoint (C)" aria-label="Warp to checkpoint">
+        <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      </button>
+      <button class="icon-btn" id="btnReset" title="Restart run (R)" aria-label="Restart run">
         <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
-      <button class="icon-btn" id="btnMute" title="Mute sound (M)" aria-label="Toggle sound">
+      <button class="icon-btn" id="btnMute" title="Toggle sound (M)" aria-label="Toggle sound">
         <svg id="icoSoundOn" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <svg id="icoSoundOff" style="display:none" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
       </button>
     </div>
   </div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <div id="altRail" aria-hidden="true">
-    <div class="alt-lbl">300m</div>
-    <div class="alt-track">
-      <div class="alt-fill" id="altFill"></div>
-      <div class="alt-mark" style="bottom:66.7%">200</div>
-      <div class="alt-mark" style="bottom:33.3%">100</div>
-      <div class="alt-dot" id="altDot"></div>
-    </div>
-    <div class="alt-bot">0m</div>
+  <div id="countdown">
+    <div id="cdNum">3</div>
+    <div id="cdSub">RACE TO THE 108M SUMMIT</div>
   </div>
 
-  <div id="toast" role="status" aria-live="polite"></div>
-  <div id="hint"><kbd>WASD</kbd> move · <kbd>Space</kbd> double-jump · Climb the <strong>300m Trash Parkour</strong> straight up! · <kbd>C</kbd> Checkpoint · <kbd>R</kbd> Restart</div>
+  <div id="raceTrack" aria-label="Race altitude tracker">
+    <div id="racePos">1ST</div>
+    <div class="rt-lbl">108m</div>
+    <div class="rt-bar">
+      <div class="rt-dot" id="rtAi" style="bottom:0%"></div>
+      <div class="rt-dot" id="rtYou" style="bottom:0%"></div>
+    </div>
+    <div class="rt-lbl">0m</div>
+  </div>
+  <div id="aiTag">AI · 0m</div>
 
   <div id="stickBase"></div>
   <div id="knob"></div>
-  <button id="jump" type="button">JUMP</button>
-</div>
+  <button id="jump" type="button" aria-label="Jump">JUMP</button>
+  <div id="hint"></div>
 
-<div id="win">
-  <div class="win-card">
-    <div class="win-badge">300m SUMMIT REACHED</div>
-    <h1>Trash King! 👑</h1>
-    <p id="winStats">Reached 300.0m in 0.0s</p>
-    <button id="again" type="button">Climb Again</button>
+  <div id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-card">
+      <h1 id="winTitle">ALL GEMS COLLECTED</h1>
+      <div id="winbest">NEW PERSONAL BEST</div>
+      <p id="wintime">0.0s</p>
+      <div class="win-actions">
+        <button id="again" type="button">RUN AGAIN</button>
+        <button id="winSwitch" class="win-btn-sec" type="button" style="display:none">FREE PLAY</button>
+      </div>
+      <div class="win-sub">Press Space or R to restart</div>
+    </div>
   </div>
 </div>
 
@@ -262,27 +383,37 @@
 'use strict';
 
 /* ==================== VERSION SWITCHER ==================== */
-var IN_SUB = window.location.pathname.indexOf('/versions/') !== -1;
 (function initVersionSwitcher(){
   var sel = document.getElementById('verSelect');
   if(!sel) return;
   sel.addEventListener('change', function(){
+    var inSub = window.location.pathname.indexOf('/versions/') !== -1;
     var map = {
-      'v3.2': IN_SUB ? '../index.html' : 'index.html',
-      'v3.1': IN_SUB ? 'v3.1-city-parkour.html' : 'versions/v3.1-city-parkour.html',
-      'v3.0': IN_SUB ? 'v3.0-city-editor.html' : 'versions/v3.0-city-editor.html',
-      'v2.4': IN_SUB ? 'v2.4-single-tower.html' : 'versions/v2.4-single-tower.html',
-      'v2.3': IN_SUB ? 'v2.3-center-and-walls.html' : 'versions/v2.3-center-and-walls.html',
-      'v2.2': IN_SUB ? 'v2.2-tower-enemies.html' : 'versions/v2.2-tower-enemies.html',
-      'v2.1': IN_SUB ? 'v2.1-giant-tower.html' : 'versions/v2.1-giant-tower.html',
-      'v2.0': IN_SUB ? 'v2.0-mega-200m.html' : 'versions/v2.0-mega-200m.html',
-      'v1.2': IN_SUB ? 'v1.2-race-ai-60m.html' : 'versions/v1.2-race-ai-60m.html',
-      'v1.1': IN_SUB ? 'v1.1-parkour-60m.html' : 'versions/v1.1-parkour-60m.html',
-      'v1.0': IN_SUB ? 'v1.0-crisp-webgl.html' : 'versions/v1.0-crisp-webgl.html'
+      'v2.4': inSub ? '../index.html' : 'index.html',
+      'v2.3': inSub ? 'v2.3-center-and-walls.html' : 'versions/v2.3-center-and-walls.html',
+      'v2.2': inSub ? 'v2.2-tower-enemies.html' : 'versions/v2.2-tower-enemies.html',
+      'v2.1': inSub ? 'v2.1-giant-tower.html' : 'versions/v2.1-giant-tower.html',
+      'v2.0': inSub ? 'v2.0-mega-200m.html' : 'versions/v2.0-mega-200m.html',
+      'v1.2': inSub ? 'v1.2-race-ai-60m.html' : 'versions/v1.2-race-ai-60m.html',
+      'v1.1': inSub ? 'v1.1-parkour-60m.html' : 'versions/v1.1-parkour-60m.html',
+      'v1.0': inSub ? 'v1.0-crisp-webgl.html' : 'versions/v1.0-crisp-webgl.html'
     };
     var target = map[sel.value];
     if(target) window.location.href = target;
   });
+})();
+
+/* ==================== CONSTANTS & WORLD DATA ==================== */
+var GRAV = 23, SPEED = 7.4, JUMP1 = 11.4, JUMP2 = 10.2, HALF = 0.5, NEAR = 0.18, FAR = 460;
+var RX0 = -36.0, RX1 = 36.0, RZ0 = -14.0, RZ1 = 76.0, RY1 = 240.0;
+var ORIG_TX = 7.0, ORIG_TZ = 34.0;
+var TOWER_X = 0.0, TOWER_Z = 44.0, SUMMIT_Y = 108.02;
+
+// World-space directional sun light (from upper-front-right-ish for crisp sculpted lighting)
+var LIGHT_DIR = (function(){
+  var x = -0.44, y = 0.80, z = -0.41;
+  var l = Math.hypot(x, y, z);
+  return [x / l, y / l, z / l];
 })();
 
 function rgb(h){
@@ -290,516 +421,1431 @@ function rgb(h){
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
-/* ==================== EXACT GDSCRIPT ATRIUM DIMENSIONS & PHYSICS ==================== */
-var ROOM_HALF = 28.0; // 56m x 56m crisp architectural atrium room!
-var ROOM_H    = 328.0; // 328m tall atrium rising to sunlit glass skylight!
-var GRAV = 23, SPEED = 7.9, JUMP1 = 10.7, JUMP2 = 9.5, HALF = 0.5;
-// Exact sunlit upper-front-right directional light from v1.0!
-var LIGHT_DIR = (function(){
-  var x = 0.52, y = 0.78, z = 0.35;
-  var l = Math.hypot(x, y, z);
-  return [x/l, y/l, z/l];
-})();
+var boxes = [
+  { x:0.5,  z:7,    hw:2.6,  hd:2.6,  y0:0,   y1:1.2, col:rgb('#ef653c') },
+  { x:-7,   z:5,    hw:1.6,  hd:1.6,  y0:0,   y1:2.3, col:rgb('#ebb43b') },
+  { x:8,    z:6,    hw:1.5,  hd:1.5,  y0:0,   y1:3.1, col:rgb('#478ef0') },
+  { x:-4.5, z:13,   hw:2.0,  hd:2.0,  y0:0,   y1:1.7, col:rgb('#9d68e8') },
+  { x:5,    z:13.5, hw:1.7,  hd:1.7,  y0:0,   y1:2.6, col:rgb('#30c2a5') },
+  { x:-9,   z:19,   hw:1.5,  hd:1.5,  y0:0,   y1:2.0, col:rgb('#ebb43b') },
+  { x:9,    z:19,   hw:1.5,  hd:1.5,  y0:0,   y1:2.0, col:rgb('#ef653c') },
+  { x:0,    z:24,   hw:2.8,  hd:2.8,  y0:0,   y1:1.5, col:rgb('#478ef0') },
+  { x:1.5,  z:17.5, hw:1.4,  hd:1.4,  y0:3.0, y1:3.9, col:rgb('#30c2a5') },
+  { x:-1.5, z:21,   hw:1.2,  hd:1.2,  y0:4.3, y1:5.0, col:rgb('#ef653c') }
+];
 
-/* ==================== AUDIO (WEB AUDIO API) ==================== */
-var actx = null, muted = false;
-function unlockAudio(){
-  if(!actx){
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if(AC) actx = new AC();
-  }
-  if(actx && actx.state === 'suspended') actx.resume();
-}
-function tone(f0, f1, dur, type, vol, delay){
-  if(muted || !actx) return;
-  var t0 = actx.currentTime + (delay || 0);
-  var o = actx.createOscillator(), g = actx.createGain();
-  o.type = type || 'sine';
-  o.frequency.setValueAtTime(f0, t0);
-  o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); g.connect(actx.destination);
-  o.start(t0); o.stop(t0 + dur + 0.02);
-}
-function sfxJump(dbl){ unlockAudio(); tone(dbl?390:260, dbl?760:520, 0.14, dbl?'triangle':'sine', 0.08); }
-function sfxBounce(){ unlockAudio(); tone(280, 920, 0.24, 'sine', 0.11); }
-function sfxGem(){ unlockAudio(); [659, 880, 1175].forEach(function(f,i){ tone(f, f*1.02, 0.14, 'triangle', 0.08, i*0.045); }); }
-function sfxCheckpoint(){ unlockAudio(); [523, 659, 784, 1046].forEach(function(f,i){ tone(f, f*1.02, 0.18, 'triangle', 0.09, i*0.06); }); }
-function sfxWin(){ unlockAudio(); [523,659,784,1046,1318,1568].forEach(function(f,i){ tone(f, f*1.01, 0.28, 'triangle', 0.10, i*0.075); }); }
+var GEM_POS = [
+  [0.5, 2.05, 7], [-7, 3.15, 5], [8, 3.95, 6], [-4.5, 2.55, 13],
+  [5, 3.45, 13.5], [1.5, 4.75, 17.5], [-1.5, 5.85, 21], [0, 2.35, 24]
+];
+var TOWER_GEM_POS = [
+  [-3.19, 109.17, 41.71]
+];
 
-/* ==================== 300M ONLY-UP TRASH PARKOUR COURSE ==================== */
-// Vibrant glossy GDScript-style trash palette (matching final_step_31.png!)
-var TRASH_COLORS = {
-  red:     rgb('#dd2b28'),
-  blue:    rgb('#1b5ee0'),
-  teal:    rgb('#20cbb0'),
-  gold:    rgb('#f2b629'),
-  orange:  rgb('#eb5e28'),
-  silver:  rgb('#9aa6ba'),
-  purple:  rgb('#7e4be6'),
-  lime:    rgb('#28b862'),
-  paperW:  rgb('#f0f2f6'),
-  paperK:  rgb('#cfa97a')
-};
+var TOWER_TIERS = [
+  { yOff: 0.0,   deg: 0,  scale: 1.8 }
+];
+var RACE_ROUTE = [[1.0,0,1.5],[-3.19,108.02,41.71]];
 
-var plats = [];      // every walkable trash object (strictly going UP!)
-var floorDeco = [];  // giant crumpled paper balls & fallen caps on the atrium floor (homage to v1.0!)
-var gems = [];       // 30 floating golden diamond gems!
-var checkpoints = [];
-
-function buildTrashOnlyUpCourse(){
-  plats = [];
-  floorDeco = [];
-  gems = [];
-  checkpoints = [];
-
-  function addTrash(o){
-    var p = {
-      bx: o.x, by: o.y, bz: o.z, // by = exact TOP landing surface!
-      x: o.x,  y: o.y,  z: o.z,
-      hw: o.hw || 1.75, hd: o.hd || 1.75,
-      thick: o.thick || 1.0,
-      kind: o.kind || 'bottle_cap',
-      col: o.col || TRASH_COLORS.blue,
-      rot: o.rot || 0,
-      sy: o.sy || 1.0,
-      isBounce: !!o.isBounce,
-      cpIdx: o.cpIdx != null ? o.cpIdx : -1,
-      moveAxis: o.moveAxis || null,
-      moveAmp: o.moveAmp || 0,
-      moveSpd: o.moveSpd || 1.15,
-      movePh: o.movePh || 0,
-      moveDirX: o.moveDirX || 0,
-      moveDirZ: o.moveDirZ || 0,
-      dx: 0, dz: 0
-    };
-    plats.push(p);
-    return p;
-  }
-
-  // Starting Checkpoint at 0m on the tiled concrete atrium floor
-  checkpoints.push({ alt: 0, x: 0, y: 0.6, z: 9.5, claimed: true });
-
-  // Atmospheric Floor Trash Clutter (crumpled paper wads & giant fallen caps just like final_step_31.png!)
-  floorDeco.push({ kind: 'paper_wad', x: -5.6, y: 0, z:  4.2, sc: 1.45, rot: 20,  col: TRASH_COLORS.paperW });
-  floorDeco.push({ kind: 'paper_wad', x: -3.2, y: 0, z:  2.6, sc: 1.65, rot: 110, col: TRASH_COLORS.paperK });
-  floorDeco.push({ kind: 'paper_wad', x:  5.4, y: 0, z:  3.8, sc: 1.55, rot: 215, col: TRASH_COLORS.paperW });
-  floorDeco.push({ kind: 'paper_wad', x:  7.2, y: 0, z: -2.2, sc: 1.35, rot: 65,  col: TRASH_COLORS.paperK });
-  floorDeco.push({ kind: 'paper_wad', x: -7.8, y: 0, z: -4.4, sc: 1.70, rot: 310, col: TRASH_COLORS.paperW });
-  floorDeco.push({ kind: 'paper_wad', x:  1.8, y: 0, z: -8.6, sc: 1.50, rot: 145, col: TRASH_COLORS.paperK });
-
-  // Iconic Starter Ascent right in front of spawn (0m -> 10m):
-  // Blue Bottle Cap -> Giant Carton -> Red Bottle Cap -> Giant Coffee Cup -> Fluted Trash Can!
-  addTrash({ x:  0.0, y: 0.9, z:  3.8, hw: 2.05, hd: 2.05, thick: 0.9,  kind: 'bottle_cap', col: TRASH_COLORS.blue,   sy: 2.6 });
-  addTrash({ x: -3.8, y: 2.6, z:  0.6, hw: 1.95, hd: 1.95, thick: 1.8,  kind: 'carton_box', col: TRASH_COLORS.orange, sy: 1.9, rot: 15 });
-  addTrash({ x: -1.6, y: 4.6, z: -3.6, hw: 1.95, hd: 1.95, thick: 2.6,  kind: 'coffee_cup', col: TRASH_COLORS.red,    sy: 2.25 });
-  addTrash({ x:  3.2, y: 6.8, z: -4.4, hw: 1.90, hd: 1.90, thick: 2.8,  kind: 'trash_can',  col: TRASH_COLORS.silver, sy: 2.2 });
-  var curX = 7.4, curY = 9.0, curZ = -2.2;
-  addTrash({ x: curX, y: curY, z: curZ, hw: 1.85, hd: 1.85, thick: 2.8, kind: 'soda_cup',   col: TRASH_COLORS.red,    sy: 2.1 });
-  gems.push({ x: -3.8, y: 3.9, z: 0.6, alive: true });
-  gems.push({ x:  3.2, y: 8.1, z: -4.4, alive: true });
-
-  var curTheta = Math.atan2(curZ, curX);
-  var prevTop = { x: curX, y: curY, z: curZ, hw: 1.85, hd: 1.85 };
-
-  // Trash object rotation schedule for rich Only-Up variety!
-  var trashCycle = [
-    { kind: 'bottle_cap',   col: TRASH_COLORS.blue,   sy: 2.4, thick: 0.85 },
-    { kind: 'soda_can',     col: TRASH_COLORS.blue,   sy: 1.6, thick: 2.6  },
-    { kind: 'pizza_box',    col: TRASH_COLORS.red,    sy: 2.0, thick: 0.85 },
-    { kind: 'coffee_cup',   col: TRASH_COLORS.orange, sy: 1.7, thick: 2.8  },
-    { kind: 'straw_bridge', col: TRASH_COLORS.red,    sy: 1.4, thick: 1.0  },
-    { kind: 'soda_cup',     col: TRASH_COLORS.red,    sy: 1.7, thick: 2.8  },
-    { kind: 'carton_box',   col: TRASH_COLORS.gold,   sy: 1.5, thick: 1.45 },
-    { kind: 'bottle_cap',   col: TRASH_COLORS.red,    sy: 2.4, thick: 0.85 },
-    { kind: 'soda_can',     col: TRASH_COLORS.orange, sy: 1.6, thick: 2.6  },
-    { kind: 'straw_bridge', col: TRASH_COLORS.blue,   sy: 1.4, thick: 1.0  },
-    { kind: 'trash_can',    col: TRASH_COLORS.silver, sy: 1.7, thick: 2.9  },
-    { kind: 'soda_cup',     col: TRASH_COLORS.purple, sy: 1.7, thick: 2.8  }
-  ];
-
-  // 12 Sections climbing STRICTLY UP from 9m -> 300.0m (checkpoints every 25m!)
-  var cycleIdx = 0;
-  for(var sec = 0; sec < 12; sec++){
-    var targetY = (sec + 1) * 25.0;
-    var isSummit = (targetY === 300);
-    var totalRise = targetY - prevTop.y;
-    var steps = (sec === 0) ? 6 : 8;
-    var bounceIdx = (sec === 0) ? 3 : 4;
-    var bounceBoost = 4.4;
-    var baseStepY = (totalRise - bounceBoost) / steps;
-
-    var startTheta = curTheta;
-    var startR = Math.hypot(prevTop.x, prevTop.z);
-
-    for(var s = 0; s < steps; s++){
-      var prevWasBounce = (s === bounceIdx + 1);
-      var dy = prevWasBounce ? bounceBoost : baseStepY;
-      var nextY = prevTop.y + dy;
-
-      var nx, nz;
-      if(isSummit){
-        var frac = (s + 1) / (steps + 1);
-        var tgtAng = Math.PI * 0.5;
-        while(tgtAng < startTheta + 2.1) tgtAng += 6.2831853;
-        curTheta = startTheta + (tgtAng - startTheta) * frac;
-        var rNow = startR + (9.6 - startR) * frac;
-        nx = Math.cos(curTheta) * rNow;
-        nz = Math.sin(curTheta) * rNow;
-      } else {
-        // Spiraling + gentle wave radius well inside the 56m x 56m atrium (R in 10..17.5m)!
-        var rWant = 13.8 + 3.2 * Math.sin(curTheta * 0.78 + sec * 0.65);
-        var arcStep = prevWasBounce ? 5.15 : 4.85;
-        curTheta += arcStep / rWant;
-        nx = Math.cos(curTheta) * rWant;
-        nz = Math.sin(curTheta) * rWant;
-      }
-
-      // Guarantee safe crisp horizontal jump reach!
-      var hdx = nx - prevTop.x, hdz = nz - prevTop.z, hdist = Math.hypot(hdx, hdz);
-      var maxDist = prevWasBounce ? 5.4 : 5.1;
-      if(hdist > maxDist){
-        nx = prevTop.x + hdx * (maxDist / hdist);
-        nz = prevTop.z + hdz * (maxDist / hdist);
-        curTheta = Math.atan2(nz, nx);
-      }
-
-      var isBounce = (s === bounceIdx);
-      var isMoving = (!isBounce && !prevWasBounce && sec >= 2 && (s === 2 || (sec >= 6 && s === 6)));
-      var tx = -Math.sin(curTheta), tz = Math.cos(curTheta);
-      var tangentDeg = Math.atan2(tx, tz) * 180 / Math.PI;
-
-      var spec, hw, hd, kind, col, sy, thick, rot;
-      if(isBounce){
-        // Glowing Teal Bouncy Fluted Trash Can Lid!
-        kind = 'trash_can';
-        col  = TRASH_COLORS.teal;
-        hw = hd = 2.0;
-        sy = 1.7;
-        thick = 2.8;
-        rot = Math.round(tangentDeg / 15) * 15;
-      } else {
-        spec = trashCycle[cycleIdx++ % trashCycle.length];
-        kind = spec.kind;
-        col  = spec.col;
-        sy   = spec.sy;
-        thick = spec.thick;
-        if(kind === 'straw_bridge'){
-          // Long striped straw bridge oriented along the spiral direction!
-          hw = 2.45; hd = 1.25;
-          // Align axis cleanly (snap to 0 or 90 for exact AABB collider match!)
-          rot = (Math.abs(tx) >= Math.abs(tz)) ? 0 : 90;
-          if(rot === 90){ var tmp = hw; hw = hd; hd = tmp; }
-        } else {
-          hw = hd = (sec >= 8) ? 1.68 : (sec >= 4 ? 1.78 : 1.88);
-          rot = Math.round(tangentDeg / 15) * 15;
-        }
-      }
-
-      addTrash({
-        x: nx, y: nextY, z: nz,
-        hw: hw, hd: hd, thick: thick,
-        kind: kind, col: col, sy: sy, rot: rot,
-        isBounce: isBounce,
-        moveAxis: isMoving ? 't' : null,
-        moveAmp: isMoving ? (sec >= 8 ? 2.1 : 1.6) : 0,
-        moveSpd: isMoving ? (1.05 + sec * 0.05) : 0,
-        movePh: sec * 1.4 + s * 0.9,
-        moveDirX: tx, moveDirZ: tz
-      });
-
-      // Place floating golden diamond gems cleanly along the climb (~28-30 total!)
-      if(s === 1 || s === 5){
-        gems.push({ x: nx, y: nextY + 1.35, z: nz, alive: true });
-      }
-      prevTop = { x: nx, y: nextY, z: nz, hw: hw, hd: hd };
-    }
-
-    // 25m Milestone Checkpoint Platform (Giant Golden-Labeled Cardboard Pizza Box!)
-    var cpIdx = checkpoints.length;
-    if(isSummit){
-      // Bridge step onto central (0, 300, 0) Grand Summit Pizza Platform if needed
-      var dToEdge = Math.hypot(prevTop.x - 0, prevTop.z - 5.2);
-      if(dToEdge > 4.6){
-        addTrash({
-          x: prevTop.x * 0.45, y: Math.min(298.4, prevTop.y + 1.8), z: prevTop.z + (5.2 - prevTop.z) * 0.55,
-          hw: 2.0, hd: 2.0, thick: 0.9, kind: 'bottle_cap', col: TRASH_COLORS.gold, sy: 2.4
-        });
-      }
-      addTrash({
-        x: 0, y: 300.0, z: 0, hw: 5.8, hd: 5.8, thick: 1.4,
-        kind: 'pizza_box', col: TRASH_COLORS.gold, sy: 3.4, rot: 0, cpIdx: cpIdx
-      });
-      checkpoints.push({ alt: 300, x: 0, y: 300.6, z: 3.8, claimed: false, isSummit: true });
-      gems.push({ x: 0, y: 301.6, z: 2.4, alive: true });
-      prevTop = { x: 0, y: 300.0, z: 0, hw: 5.8, hd: 5.8 };
-    } else {
-      var rCp = 14.0;
-      curTheta += 4.9 / rCp;
-      var cpx = Math.cos(curTheta) * rCp, cpz = Math.sin(curTheta) * rCp;
-      var cdx = cpx - prevTop.x, cdz = cpz - prevTop.z, cdist = Math.hypot(cdx, cdz);
-      if(cdist > 5.2){
-        cpx = prevTop.x + cdx * (5.2 / cdist);
-        cpz = prevTop.z + cdz * (5.2 / cdist);
-        curTheta = Math.atan2(cpz, cpx);
-      }
-      addTrash({
-        x: cpx, y: targetY, z: cpz, hw: 2.75, hd: 2.75, thick: 1.0,
-        kind: 'pizza_box', col: TRASH_COLORS.gold, sy: 2.5, rot: 0, cpIdx: cpIdx
-      });
-      checkpoints.push({ alt: targetY, x: cpx, y: targetY + 0.6, z: cpz, claimed: false });
-      prevTop = { x: cpx, y: targetY, z: cpz, hw: 2.75, hd: 2.75 };
+var towerColliders = [];
+var colliders = boxes.slice();
+var colliderBuckets = [];
+var BUCKET_H = 3.0;
+function rebuildColliderBuckets(){
+  colliderBuckets = [];
+  for(var i = 0; i < colliders.length; i++){
+    var b = colliders[i];
+    var b0 = Math.max(0, Math.floor((b.y0 - 0.5) / BUCKET_H));
+    var b1 = Math.max(b0, Math.floor((b.y1 + 0.8) / BUCKET_H));
+    for(var k = b0; k <= b1; k++){
+      if(!colliderBuckets[k]) colliderBuckets[k] = [];
+      colliderBuckets[k].push(b);
     }
   }
 }
+rebuildColliderBuckets();
 
 /* ==================== GAME STATE ==================== */
 var G = {
-  p: { x: 0, y: 0.5, z: 9.5, vx: 0, vy: 0, vz: 0, grounded: true, jumps: 0, yaw: Math.PI, sy: 1, sxz: 1, tiltX: 0, tiltZ: 0 },
-  parts: [],
-  curCP: 0,
-  gemsGot: 0,
-  time: 0,
-  started: false,
-  won: false,
-  standPlat: null
+  p: { x:0, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0, invuln:0 },
+  gems: [], parts: [], enemies: [], collected: 0, ko: 0, elapsed: 0, won: false, started: false,
+  cp: null, summitReached: false
 };
+var enemySpawns = [];
+var DIFF_CFG = [
+  { name: 'CHILL', speed: 5.0, hopDur: 1.02, pause: 0.52, jitter: 0.28, key: 'race200_best_chill' },
+  { name: 'PRO',   speed: 6.3, hopDur: 0.78, pause: 0.25, jitter: 0.14, key: 'race200_best_pro' },
+  { name: 'TURBO', speed: 7.5, hopDur: 0.60, pause: 0.09, jitter: 0.05, key: 'race200_best_turbo' }
+];
+var RACE = { active: false, diff: 1, state: 'idle', cd: 0, lastBeep: 4, winner: null };
+var AI = {
+  x: 1.1, y: 0.5, z: 1.5, vx: 0, vy: 0, vz: 0, yaw: 0, sy: 1, sxz: 1, tiltX: 0, tiltZ: 0,
+  wp: 0, phase: 'idle', segT: 0, segDur: 1, pauseT: 0,
+  from: [1.1, 0, 1.5], to: [1.1, 0, 1.5], isRun: false, isDouble: false, dblDone: false,
+  expr: 0, exprT: 0, celT: 0
+};
+var input = { sx:0, sy:0, jumpBuf:0, coyote:0 };
+var cam = { x:0, y:6.2, z:-7.7, tx:0, ty:1.35, tz:3.2, shake:0 };
+var camYaw = 0, camPitch = 0.52, camDist = 9.4, camDistTarget = 9.4;
+var EX = 0, EY = 6.2, EZ = -7.7, RR = [-1,0,0], UU = [0,1,0], FF = [0,0,1];
 
-var input = { kx: 0, kz: 0, sx: 0, sy: 0, jumpBuf: 0, coyote: 0 };
-var camYaw = 0, camPitch = 0.24, camDist = 9.0, camDistTarget = 9.0;
-var cam = { tx: 0, ty: 1.3, tz: 9.5 };
-var EX = 0, EY = 3.5, EZ = 18.0;
+var face = { blinkT: 1.6, blink: -1, expr: 0, exprT: 0, force: -1 };
+function resetFace(){ face.blinkT = 1.6; face.blink = -1; face.expr = 0; face.exprT = 0; face.force = -1; }
+function facePose(dt){
+  if(face.exprT > 0){
+    face.exprT -= dt;
+    if(face.exprT <= 0) face.expr = 0;
+  }
+  if(face.expr){ face.blink = -1; return; }
+  if(face.blink >= 0){
+    face.blink += dt;
+    if(face.blink > 0.24){ face.blink = -1; face.blinkT = 2.2 + Math.random() * 3.2; }
+  } else {
+    face.blinkT -= dt;
+    if(face.blinkT <= 0) face.blink = 0;
+  }
+}
+function faceFrameIdx(){
+  if(face.force >= 0) return face.force;
+  if(face.expr === 1) return 3;
+  if(face.expr === 2) return 4;
+  if(face.blink < 0) return 0;
+  var p = face.blink / 0.24;
+  if(p < 0.30) return 1;
+  if(p < 0.72) return 2;
+  return 1;
+}
 
-/* ==================== HUD & CONTROLS ==================== */
-var elGCur = document.getElementById('gCur'),
-    elGTot = document.getElementById('gTot'),
-    elAltCur = document.getElementById('altCur'),
-    elAltFill = document.getElementById('altFill'),
-    elAltDot = document.getElementById('altDot'),
-    elCPLbl = document.getElementById('cpLbl'),
-    elTime = document.getElementById('timePill'),
+/* ==================== PROCEDURAL WEB AUDIO SFX ==================== */
+var audioCtx = null, muted = false;
+function unlockAudio(){
+  if(muted) return;
+  if(!audioCtx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function(){});
+}
+function playTone(freq0, freq1, dur, type, gainVal, delay){
+  if(muted || !audioCtx) return;
+  var t0 = audioCtx.currentTime + (delay || 0);
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq0, t0);
+  if(freq1 !== freq0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq1), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + dur + 0.02);
+}
+function sfxJump(isDouble){
+  unlockAudio();
+  if(isDouble){
+    playTone(390, 740, 0.14, 'triangle', 0.11, 0);
+    playTone(585, 980, 0.13, 'sine', 0.07, 0.03);
+  } else {
+    playTone(230, 490, 0.12, 'triangle', 0.10, 0);
+  }
+}
+function sfxLand(impact){
+  if(impact < 4.5) return;
+  unlockAudio();
+  var vol = Math.min(0.12, (impact - 4) * 0.012);
+  playTone(135, 58, 0.09, 'sine', vol, 0);
+}
+function sfxGem(count){
+  unlockAudio();
+  var scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+  var f = scale[(count - 1) % scale.length] * (count > 8 ? 1.122 : 1.0);
+  playTone(f, f * 1.005, 0.22, 'sine', 0.12, 0);
+  playTone(f * 1.5, f * 1.505, 0.20, 'triangle', 0.06, 0.055);
+}
+function sfxCheckpoint(){
+  unlockAudio();
+  playTone(587.33, 587.33, 0.14, 'triangle', 0.08, 0);
+  playTone(880.00, 880.00, 0.22, 'sine', 0.09, 0.06);
+}
+function sfxBeep(isGo){
+  unlockAudio();
+  if(isGo){
+    playTone(880, 1174.66, 0.28, 'triangle', 0.14, 0);
+    playTone(1318.5, 1318.5, 0.26, 'sine', 0.08, 0.04);
+  } else {
+    playTone(440, 440, 0.14, 'triangle', 0.10, 0);
+  }
+}
+function sfxWin(){
+  unlockAudio();
+  var notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+  for(var i = 0; i < notes.length; i++){
+    playTone(notes[i], notes[i], 0.42, 'triangle', 0.10, i * 0.075);
+  }
+}
+function sfxLose(){
+  unlockAudio();
+  var notes = [440, 392, 349.23, 293.66];
+  for(var i = 0; i < notes.length; i++){
+    playTone(notes[i], notes[i] * 0.98, 0.24, 'triangle', 0.09, i * 0.11);
+  }
+}
+function sfxStomp(){
+  unlockAudio();
+  playTone(280, 620, 0.13, 'triangle', 0.14, 0);
+  playTone(740, 1180, 0.14, 'sine', 0.10, 0.04);
+}
+function sfxBonk(){
+  unlockAudio();
+  playTone(190, 72, 0.18, 'sawtooth', 0.11, 0);
+  playTone(130, 55, 0.16, 'triangle', 0.10, 0.04);
+}
+
+/* ==================== TOWER ENEMIES (PATROLLERS · HOPPERS · ORBIT DRONES) ==================== */
+function buildEnemySpawns(skyBlocks, route){
+  var out = [];
+  // Spawn Patrollers, Hoppers, and Orbit Drones directly on the single 1.8x tower props!
+  if(Array.isArray(route)){
+    var lastY = 4.0;
+    var idx = 0;
+    for(var r = 4; r < route.length - 1; r++){
+      var wp = route[r];
+      if(wp[1] >= lastY + 6.5 && wp[1] < SUMMIT_Y - 2.5){
+        lastY = wp[1];
+        idx++;
+        var type = (wp[1] >= 42.0 && idx % 3 === 0) ? 2 : (idx % 2 === 0 ? 0 : 1);
+        out.push({
+          type: type,
+          cx: wp[0], cy: wp[1] + (type === 2 ? 1.45 : 0.46), cz: wp[2],
+          range: type === 2 ? 2.2 : (type === 0 ? 1.15 : 1.0),
+          axis: (idx % 4 === 0) ? 'z' : 'x',
+          speed: type === 2 ? 1.55 : (type === 0 ? 1.75 + (wp[1] / 120) * 0.8 : 2.55),
+          phase: r * 1.7
+        });
+      }
+    }
+  }
+  enemySpawns = out;
+  resetEnemies();
+}
+
+function resetEnemies(){
+  G.enemies = enemySpawns.map(function(s){
+    return {
+      type: s.type, cx: s.cx, cy: s.cy, cz: s.cz,
+      x: s.cx, y: s.cy, z: s.cz, yaw: 0, sy: 1, sxz: 1,
+      range: s.range, axis: s.axis, speed: s.speed, t: s.phase,
+      alive: true, respawn: 0
+    };
+  });
+}
+
+function stepEnemies(dt){
+  var p = G.p;
+  if(p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+  var canHit = !(RACE.active && RACE.state === 'countdown') && !G.won;
+
+  for(var i = 0; i < G.enemies.length; i++){
+    var e = G.enemies[i];
+    if(!e.alive){
+      e.respawn -= dt;
+      if(e.respawn <= 0){
+        e.alive = true; e.sy = 1.3; e.sxz = 0.78;
+        puff(e.cx, e.cy, e.cz, 8, [0.85, 0.55, 1.0], 1.1, 0.9);
+      }
+      continue;
+    }
+    // Skip distant enemies far outside vertical view for silky 60fps
+    if(Math.abs(e.cy - p.y) > 85) continue;
+
+    e.t += dt * e.speed;
+    e.sy += (1 - e.sy) * Math.min(1, dt * 10);
+    e.sxz += (1 - e.sxz) * Math.min(1, dt * 10);
+
+    var ox = e.x, oz = e.z;
+    if(e.type === 0){
+      // Patroller pacing smoothly back-and-forth across a ledge
+      var s = Math.sin(e.t) * e.range;
+      if(e.axis === 'x'){ e.x = e.cx + s; e.z = e.cz; }
+      else { e.x = e.cx; e.z = e.cz + s; }
+      e.y = e.cy + Math.abs(Math.sin(e.t * 3.0)) * 0.10;
+      var dxm = e.x - ox, dzm = e.z - oz;
+      if(dxm*dxm + dzm*dzm > 1e-6) e.yaw = Math.atan2(dxm, dzm);
+    } else if(e.type === 1){
+      // Hopper Bouncer: telegraphed rhythmic vertical jumps on trash props
+      var hopPhase = e.t % 2.4;
+      if(hopPhase < 1.35){
+        var u = hopPhase / 1.35;
+        e.y = e.cy + 4 * u * (1 - u) * 2.15;
+        if(u < 0.12){ e.sy = 1.24; e.sxz = 0.84; }
+      } else {
+        e.y = e.cy;
+        if(hopPhase < 1.50){ e.sy = 0.76; e.sxz = 1.18; }
+      }
+      // Face toward player menacingly!
+      e.yaw = Math.atan2(p.x - e.x, p.z - e.z) + Math.PI;
+    } else {
+      // Type 2: Orbit Hover Drone circling upper tower tiers
+      e.x = e.cx + Math.cos(e.t) * e.range;
+      e.z = e.cz + Math.sin(e.t) * e.range;
+      e.y = e.cy + Math.sin(e.t * 2.2) * 0.55;
+      e.yaw = -e.t;
+    }
+
+    if(!canHit) continue;
+    var dx = p.x - e.x, dy = p.y - e.y, dz = p.z - e.z;
+    var h2 = dx*dx + dz*dz;
+    if(h2 < 0.88 && Math.abs(dy) < 0.92){
+      // Mario-style STOMP from above: bounce high & reset double jump!
+      if(p.vy < -0.4 && dy > 0.22){
+        e.alive = false;
+        e.respawn = 10.0;
+        G.ko++;
+        p.vy = JUMP1 * 1.14;
+        p.grounded = false;
+        p.jumps = 0; // Fresh double jump after stomping an enemy!
+        p.sy = 1.28; p.sxz = 0.82;
+        face.expr = 1; face.exprT = 0.85;
+        cam.shake = 0.16;
+        sfxStomp();
+        var col = e.type === 0 ? [0.68, 0.36, 1.0] : (e.type === 1 ? [1.0, 0.55, 0.18] : [0.95, 0.22, 0.40]);
+        puff(e.x, e.y, e.z, 20, col, 1.7, 1.4);
+        showToast('STOMP BOUNCE! · ' + G.ko + ' KO');
+      } else if(p.invuln <= 0){
+        // Side / underside bonk: knock player back cleanly with brief invulnerability
+        var dl = Math.sqrt(h2) || 1;
+        p.vx = (dx / dl) * 9.5;
+        p.vz = (dz / dl) * 9.5;
+        p.vy = 6.2;
+        p.grounded = false;
+        p.invuln = 1.25;
+        p.sy = 0.72; p.sxz = 1.22;
+        face.expr = 2; face.exprT = 0.65;
+        cam.shake = 0.32;
+        sfxBonk();
+        puff(p.x, p.y, p.z, 14, [1.0, 0.38, 0.48], 1.4, 1.1);
+      }
+    }
+  }
+}
+
+/* ==================== HUD & PERSISTENCE ==================== */
+var BEST_KEY = 'cube_hopper_v24_best';
+var bestTime = parseFloat(localStorage.getItem(BEST_KEY) || '0') || 0;
+var elGcol = document.getElementById('gcol'),
+    elGtot = document.getElementById('gtot'),
+    elGems = document.getElementById('gems'),
+    elAlt = document.getElementById('altVal'),
+    elKoPill = document.getElementById('koPill'),
+    elKoVal = document.getElementById('koVal'),
+    elTime = document.getElementById('time'),
+    elHint = document.getElementById('hint'),
+    elBestWrap = document.getElementById('bestWrap'),
+    elBestVal = document.getElementById('bestVal'),
+    elBtnCp = document.getElementById('btnCp'),
+    elBtnMode = document.getElementById('btnMode'),
+    elBtnDiff = document.getElementById('btnDiff'),
+    elCountdown = document.getElementById('countdown'),
+    elCdNum = document.getElementById('cdNum'),
+    elCdSub = document.getElementById('cdSub'),
+    elRaceTrack = document.getElementById('raceTrack'),
+    elRacePos = document.getElementById('racePos'),
+    elRtYou = document.getElementById('rtYou'),
+    elRtAi = document.getElementById('rtAi'),
+    elAiTag = document.getElementById('aiTag'),
     elToast = document.getElementById('toast'),
     elWin = document.getElementById('win'),
-    elWinStats = document.getElementById('winStats');
+    elWinTitle = document.getElementById('winTitle'),
+    elWinTime = document.getElementById('wintime'),
+    elWinBest = document.getElementById('winbest'),
+    elAgain = document.getElementById('again'),
+    elWinSwitch = document.getElementById('winSwitch');
+var lastGcol = -1, lastTime = '', lastAlt = -1, lastKo = -1, toastTimer = null;
 
-var toastTimer = null;
 function showToast(msg){
   elToast.textContent = msg;
   elToast.classList.add('on');
   if(toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ elToast.classList.remove('on'); }, 2200);
+  toastTimer = setTimeout(function(){ elToast.classList.remove('on'); }, 2000);
 }
 
-function snapCamera(){
-  cam.tx = G.p.x;
-  cam.ty = G.p.y + 0.85;
-  cam.tz = G.p.z;
+function updateBestUI(){
+  var k = RACE.active ? DIFF_CFG[RACE.diff].key : BEST_KEY;
+  var bt = parseFloat(localStorage.getItem(k) || '0') || 0;
+  if(bt > 0){
+    elBestVal.textContent = bt.toFixed(1) + 's';
+    elBestWrap.classList.add('on');
+  } else {
+    elBestWrap.classList.remove('on');
+  }
+}
+updateBestUI();
+
+var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+function setTouchMode(on){
+  isTouch = !!on;
+  document.body.classList.toggle('touch-mode', isTouch);
+  if(RACE.active){
+    elHint.innerHTML = isTouch
+      ? 'Beat the AI Rival to 108m! · Stomp enemies to bounce higher'
+      : 'Beat the AI Rival to 108m! · Stomp enemies to bounce · <kbd>C</kbd> checkpoint';
+  } else if(isTouch){
+    elHint.innerHTML = 'Climb the 108m tower · Dodge or STOMP enemies to bounce higher!';
+  } else {
+    elHint.innerHTML = '<kbd>WASD</kbd> + <kbd>Space</kbd> double jump · Dodge or <b>STOMP</b> tower enemies to bounce · <kbd>C</kbd> checkpoint';
+  }
+}
+setTouchMode(isTouch);
+
+function syncHud(){
+  if(G.collected !== lastGcol){
+    elGcol.textContent = G.collected;
+    if(lastGcol >= 0 && G.collected > lastGcol){
+      elGems.classList.remove('pop');
+      void elGems.offsetWidth;
+      elGems.classList.add('pop');
+      setTimeout(function(){ elGems.classList.remove('pop'); }, 220);
+    }
+    lastGcol = G.collected;
+  }
+  if(G.ko !== lastKo){
+    elKoVal.textContent = G.ko;
+    elKoPill.style.display = G.ko > 0 ? '' : 'none';
+    lastKo = G.ko;
+  }
+  var alt = Math.max(0, Math.round(G.p.y - HALF));
+  if(alt !== lastAlt){ elAlt.textContent = alt + 'm'; lastAlt = alt; }
+  var t = G.elapsed.toFixed(1) + 's';
+  if(t !== lastTime){ elTime.textContent = t; lastTime = t; }
+
+  if(RACE.active){
+    var pPct = Math.max(0, Math.min(100, ((G.p.y - HALF) / SUMMIT_Y) * 100));
+    var aPct = Math.max(0, Math.min(100, ((AI.y - HALF) / SUMMIT_Y) * 100));
+    elRtYou.style.bottom = pPct.toFixed(1) + '%';
+    elRtAi.style.bottom = aPct.toFixed(1) + '%';
+    var ahead = G.p.y >= AI.y - 0.15;
+    elRacePos.textContent = ahead ? '1ST' : '2ND';
+    elRacePos.classList.toggle('second', !ahead);
+  }
 }
 
-function warpToCheckpoint(idx){
-  var cp = checkpoints[idx != null ? idx : G.curCP] || checkpoints[0];
-  if(!cp) return;
-  G.p.x = cp.x; G.p.y = cp.y; G.p.z = cp.z;
-  G.p.vx = G.p.vy = G.p.vz = 0;
-  G.p.grounded = false; G.p.jumps = 0; G.standPlat = null;
-  snapCamera();
-  puff(cp.x, cp.y, cp.z, 18, [0.30, 0.96, 0.86], 1.6, 1.3);
+function buildGems(){
+  var list = [];
+  for(var i = 0; i < GEM_POS.length; i++){
+    var g = GEM_POS[i];
+    list.push({ x:g[0], y:g[1], z:g[2], alive:true, ph: Math.random()*6.283, kind: 0 });
+  }
+  for(var j = 0; j < TOWER_GEM_POS.length; j++){
+    var tg = TOWER_GEM_POS[j];
+    list.push({
+      x:tg[0], y:tg[1], z:tg[2], alive:true, ph: Math.random()*6.283,
+      kind: (j === TOWER_GEM_POS.length - 1) ? 2 : 1
+    });
+  }
+  return list;
 }
 
-function restartGame(){
-  G.p = { x: 0, y: 0.5, z: 9.5, vx: 0, vy: 0, vz: 0, grounded: true, jumps: 0, yaw: Math.PI, sy: 1, sxz: 1, tiltX: 0, tiltZ: 0 };
-  G.parts = []; G.curCP = 0; G.gemsGot = 0; G.time = 0; G.started = false; G.won = false; G.standPlat = null;
-  for(var i = 0; i < gems.length; i++) gems[i].alive = true;
-  for(var c = 1; c < checkpoints.length; c++) checkpoints[c].claimed = false;
-  elGCur.textContent = '0';
-  elCPLbl.textContent = '0m';
-  elTime.textContent = '0.0s';
+function setCheckpoint(x, y, z, label){
+  var h = Math.max(0, Math.round(y - HALF));
+  G.cp = { x: x, y: y, z: z, h: h };
+  elBtnCp.classList.add('on');
+  sfxCheckpoint();
+  showToast(label || ('CHECKPOINT · ' + h + 'm'));
+}
+
+function warpToCheckpoint(){
+  if(!G.cp || (RACE.active && RACE.state === 'countdown')) return;
+  var p = G.p;
+  p.x = G.cp.x; p.y = G.cp.y + 0.12; p.z = G.cp.z;
+  p.vx = p.vy = p.vz = 0; p.grounded = false; p.jumps = 0;
+  sfxCheckpoint();
+  puff(p.x, p.y, p.z, 16, [0.42, 0.98, 0.88], 1.4, 1.1);
+}
+
+function initAIForRace(){
+  var s = RACE_ROUTE[0] || [1.0, 0, 1.5];
+  AI.x = s[0]; AI.y = s[1] + HALF; AI.z = s[2];
+  AI.vx = AI.vy = AI.vz = 0; AI.yaw = 0; AI.sy = 1; AI.sxz = 1; AI.tiltX = 0; AI.tiltZ = 0;
+  AI.wp = 0; AI.phase = 'idle'; AI.segT = 0; AI.segDur = 1; AI.pauseT = 0;
+  AI.from = [s[0], s[1], s[2]]; AI.to = [s[0], s[1], s[2]];
+  AI.isRun = false; AI.isDouble = false; AI.dblDone = false;
+  AI.expr = 0; AI.exprT = 0; AI.celT = 0;
+}
+
+function prepareAISegment(){
+  if(AI.wp >= RACE_ROUTE.length - 1){
+    AI.phase = 'done';
+    if(RACE.active && RACE.state === 'racing') finishRace(false);
+    return;
+  }
+  var cfg = DIFF_CFG[RACE.diff];
+  var a = RACE_ROUTE[AI.wp];
+  var b = RACE_ROUTE[AI.wp + 1];
+  AI.from = [a[0], a[1], a[2]];
+  AI.to = [b[0], b[1], b[2]];
+  var dy = b[1] - a[1];
+  var dh = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  AI.isRun = Math.abs(dy) <= 0.15 && dh > 1.8;
+  AI.isDouble = !AI.isRun && (dy > 2.05 || dh > 4.2);
+  AI.dblDone = false;
+  AI.segT = 0;
+  if(AI.isRun){
+    AI.segDur = Math.max(0.28, dh / cfg.speed);
+    AI.phase = 'move';
+  } else {
+    var baseDur = cfg.hopDur * (AI.isDouble ? 1.16 : 0.88) + dh * 0.045;
+    AI.segDur = Math.max(0.42, baseDur);
+    // Launch immediately after pause
+    AI.phase = 'move';
+    AI.sy = 1.24; AI.sxz = 0.85;
+    AI.expr = 2; AI.exprT = 0.35;
+    puff(AI.x, AI.y - HALF + 0.06, AI.z, 6, [1.0, 0.72, 0.78], 0.8, 0.75);
+  }
+}
+
+function stepAI(dt){
+  if(!RACE.active) return;
+  if(AI.exprT > 0){ AI.exprT -= dt; if(AI.exprT <= 0) AI.expr = 0; }
+  AI.sy += (1 - AI.sy) * Math.min(1, dt * 12);
+  AI.sxz += (1 - AI.sxz) * Math.min(1, dt * 12);
+
+  if(RACE.state === 'countdown'){
+    // Eager idle bounce at starting line looking at the tower / player
+    AI.sy = 1 + Math.sin(performance.now() * 0.008) * 0.03;
+    AI.yaw = Math.atan2(G.p.x - AI.x, G.p.z - AI.z) * 0.35;
+    return;
+  }
+  if(AI.phase === 'done'){
+    AI.celT += dt;
+    var hop = Math.abs(Math.sin(AI.celT * 5.2)) * 0.85;
+    var lastWp = RACE_ROUTE[RACE_ROUTE.length - 1];
+    AI.x = lastWp[0]; AI.z = lastWp[2]; AI.y = lastWp[1] + HALF + hop;
+    AI.yaw += dt * 2.4;
+    AI.expr = 1; AI.exprT = 1.0;
+    return;
+  }
+  if(AI.phase === 'pause'){
+    AI.pauseT -= dt;
+    AI.tiltX *= 0.88; AI.tiltZ *= 0.88;
+    // Turn toward next waypoint while gearing up
+    if(AI.wp < RACE_ROUTE.length - 1){
+      var nxt = RACE_ROUTE[AI.wp + 1];
+      var wy = Math.atan2(nxt[0] - AI.x, nxt[2] - AI.z);
+      var dw = wy - AI.yaw;
+      while(dw > Math.PI) dw -= Math.PI * 2;
+      while(dw < -Math.PI) dw += Math.PI * 2;
+      AI.yaw += dw * Math.min(1, dt * 10);
+    }
+    if(AI.pauseT <= 0) prepareAISegment();
+    return;
+  }
+  if(AI.phase === 'move'){
+    var px0 = AI.x, py0 = AI.y, pz0 = AI.z;
+    AI.segT += dt / AI.segDur;
+    var u = Math.min(1, AI.segT);
+    var fx = AI.from[0], fy = AI.from[1], fz = AI.from[2];
+    var tx = AI.to[0],   ty = AI.to[1],   tz = AI.to[2];
+    var easeH = AI.isRun ? u : (u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2) * 0.35 + u * 0.65;
+    AI.x = fx + (tx - fx) * easeH;
+    AI.z = fz + (tz - fz) * easeH;
+
+    if(AI.isRun){
+      AI.y = fy + (ty - fy) * u + HALF + Math.abs(Math.sin(u * Math.PI * 4)) * 0.08;
+    } else {
+      // Smooth physical jump / double-jump arc
+      var peak = Math.max(fy, ty) + (AI.isDouble ? 1.55 : 0.92);
+      var yBase = fy + (ty - fy) * u;
+      var arc = 4 * u * (1 - u) * (peak - (fy + ty) * 0.5);
+      // Add authentic double-jump mid-air kick around u = 0.44
+      if(AI.isDouble && !AI.dblDone && u >= 0.44){
+        AI.dblDone = true;
+        AI.sy = 1.22; AI.sxz = 0.86;
+        AI.expr = 2; AI.exprT = 0.30;
+        puff(AI.x, AI.y - 0.15, AI.z, 10, [1.0, 0.50, 0.32], 1.15, 0.85);
+      }
+      AI.y = yBase + arc + HALF;
+    }
+
+    AI.vx = (AI.x - px0) / Math.max(dt, 0.001);
+    AI.vy = (AI.y - py0) / Math.max(dt, 0.001);
+    AI.vz = (AI.z - pz0) / Math.max(dt, 0.001);
+    if(Math.hypot(AI.vx, AI.vz) > 0.25){
+      var want = Math.atan2(AI.vx, AI.vz);
+      var d = want - AI.yaw;
+      while(d > Math.PI) d -= Math.PI * 2;
+      while(d < -Math.PI) d += Math.PI * 2;
+      AI.yaw += d * Math.min(1, dt * 12);
+    }
+    AI.tiltX += (AI.vz * 0.015 - AI.tiltX) * Math.min(1, dt * 10);
+    AI.tiltZ += (-AI.vx * 0.015 - AI.tiltZ) * Math.min(1, dt * 10);
+
+    if(u >= 1){
+      AI.x = tx; AI.y = ty + HALF; AI.z = tz;
+      AI.wp++;
+      if(!AI.isRun){
+        AI.sy = 0.72; AI.sxz = 1.15;
+        AI.expr = 1; AI.exprT = 0.45;
+        puff(AI.x, ty + 0.06, AI.z, 6, [1.0, 0.86, 0.78], 0.8, 0.65);
+      }
+      if(AI.wp >= RACE_ROUTE.length - 1){
+        AI.phase = 'done';
+        if(RACE.active && RACE.state === 'racing') finishRace(false);
+      } else {
+        var cfg = DIFF_CFG[RACE.diff];
+        // Natural slight rhythm pause on ledges; no pause during flat arena sprints
+        var nextDy = RACE_ROUTE[AI.wp + 1][1] - RACE_ROUTE[AI.wp][1];
+        if(AI.wp <= 4 && nextDy <= 1.5){
+          prepareAISegment();
+        } else {
+          AI.phase = 'pause';
+          AI.pauseT = cfg.pause * (0.75 + Math.random() * 0.65) + (Math.random() < 0.14 ? cfg.jitter : 0);
+        }
+      }
+    }
+  }
+}
+
+function finishRace(playerWon){
+  if(RACE.state === 'finished') return;
+  RACE.state = 'finished';
+  RACE.winner = playerWon ? 'player' : 'ai';
+  G.won = true;
+  elCountdown.classList.remove('on');
+  var cfg = DIFF_CFG[RACE.diff];
+  elWinTitle.classList.toggle('lose', !playerWon);
+  elWinBest.classList.remove('on');
+  elAgain.textContent = 'RACE AGAIN';
+  elWinSwitch.style.display = '';
+  elWinSwitch.textContent = 'FREE PLAY';
+
+  if(playerWon){
+    sfxWin();
+    elWinTitle.textContent = 'YOU BEAT THE AI!';
+    var prevBest = parseFloat(localStorage.getItem(cfg.key) || '0') || 0;
+    if(!prevBest || G.elapsed < prevBest){
+      try{ localStorage.setItem(cfg.key, G.elapsed.toFixed(2)); }catch(e){}
+      elWinBest.textContent = 'NEW ' + cfg.name + ' RECORD!';
+      elWinBest.classList.add('on');
+      updateBestUI();
+    }
+    var aiAlt = Math.max(0, Math.round(AI.y - HALF));
+    elWinTime.textContent = G.elapsed.toFixed(2) + 's  ·  AI reached ' + aiAlt + 'm (' + cfg.name + ')';
+    puff(G.p.x, G.p.y + 0.5, G.p.z, 36, [0.42, 0.98, 0.88], 2.2, 1.8);
+    puff(G.p.x, G.p.y + 0.7, G.p.z, 26, [1.0, 0.85, 0.34], 1.9, 1.6);
+  } else {
+    sfxLose();
+    elWinTitle.textContent = 'AI REACHED THE SUMMIT!';
+    var pAlt = Math.max(0, Math.round(G.p.y - HALF));
+    elWinTime.textContent = 'AI finished in ' + G.elapsed.toFixed(2) + 's  ·  You reached ' + pAlt + 'm (' + cfg.name + ')';
+  }
+  elWin.classList.add('on');
+}
+
+function syncModeUI(){
+  elBtnMode.textContent = RACE.active ? 'FREE PLAY' : 'RACE AI';
+  elBtnMode.classList.toggle('in-race', RACE.active);
+  elBtnDiff.classList.toggle('on', RACE.active);
+  elBtnDiff.textContent = DIFF_CFG[RACE.diff].name;
+  elRaceTrack.classList.toggle('on', RACE.active);
+  elGems.style.display = RACE.active ? 'none' : '';
+  if(!RACE.active){
+    elCountdown.classList.remove('on');
+    elAiTag.classList.remove('on');
+  }
+  updateBestUI();
+  setTouchMode(isTouch);
+}
+
+function startRace(){
+  RACE.active = true;
+  RACE.state = 'countdown';
+  RACE.cd = 3.15;
+  RACE.lastBeep = 4;
+  RACE.winner = null;
+  resetGame();
+}
+
+function toggleMode(){
+  unlockAudio();
+  if(RACE.active){
+    RACE.active = false;
+    RACE.state = 'idle';
+    resetGame();
+  } else {
+    startRace();
+  }
+}
+
+function cycleDifficulty(){
+  unlockAudio();
+  RACE.diff = (RACE.diff + 1) % DIFF_CFG.length;
+  startRace();
+}
+
+function resetGame(){
+  var startX = RACE.active ? -1.0 : 0;
+  G.p = { x:startX, y:0.5, z:1.5, vx:0, vy:0, vz:0, grounded:true, jumps:0, yaw:0, sy:1, sxz:1, tiltX:0, tiltZ:0, invuln:0 };
+  G.gems = buildGems();
+  elGtot.textContent = G.gems.length;
+  G.parts = []; G.collected = 0; G.ko = 0; G.elapsed = 0; G.won = false; G.started = false;
+  G.cp = null; G.summitReached = false;
+  resetEnemies();
+  elBtnCp.classList.remove('on');
+  cam.x = 0; cam.y = 6.2; cam.z = -7.7; cam.tx = 0; cam.ty = 1.35; cam.tz = 3.2; cam.shake = 0;
+  input.sx = 0; input.sy = 0; input.jumpBuf = 0; input.coyote = 0;
+  camYaw = 0; camPitch = 0.44; camDist = 9.4; camDistTarget = 9.4;
+  resetFace();
   elWin.classList.remove('on');
-  camYaw = 0; camPitch = 0.24;
-  snapCamera();
-  showToast('RESTARTED AT 0m — ONLY UP!');
+  elWinBest.classList.remove('on');
+  elWinTitle.classList.remove('lose');
+  elWinTitle.textContent = 'ALL GEMS COLLECTED';
+  elAgain.textContent = RACE.active ? 'RACE AGAIN' : 'RUN AGAIN';
+  elWinSwitch.style.display = 'none';
+  hinted = false;
+  elHint.classList.remove('hide');
+  lastGcol = -1; lastAlt = -1; lastKo = -1;
+
+  if(RACE.active){
+    RACE.state = 'countdown';
+    RACE.cd = 3.15;
+    RACE.lastBeep = 4;
+    RACE.winner = null;
+    initAIForRace();
+    elCdNum.textContent = '3';
+    elCdNum.classList.remove('go');
+    elCdSub.textContent = 'RACE TO THE 108M SUMMIT · ' + DIFF_CFG[RACE.diff].name;
+    elCountdown.classList.add('on');
+  }
+  syncModeUI();
+  syncHud();
 }
 
-/* ==================== PARTICLES ==================== */
-function puff(x, y, z, n, col, spd, up){
+/* ==================== INPUT HANDLING ==================== */
+var stickBase = document.getElementById('stickBase'), knob = document.getElementById('knob');
+var jumpEl = document.getElementById('jump');
+var jId = null, jOx = 0, jOy = 0, JR = 58, hinted = false;
+var STICK_TOP = 0.52;
+function hideHint(){
+  if(hinted) return;
+  hinted = true;
+  elHint.classList.add('hide');
+}
+function jStart(id, x, y){
+  var bx = Math.max(62, Math.min(x, W * 0.54));
+  var by = Math.max(H * STICK_TOP + 46, Math.min(y, H - 52));
+  jId = id; jOx = bx; jOy = by;
+  stickBase.style.left = bx + 'px'; stickBase.style.top = by + 'px';
+  knob.style.left = bx + 'px'; knob.style.top = by + 'px';
+  stickBase.classList.add('on'); knob.classList.add('on');
+  input.sx = 0; input.sy = 0; hideHint();
+}
+function jMove(x, y){
+  var dx = x - jOx, dy = y - jOy, d = Math.hypot(dx, dy);
+  if(d > JR){ dx = dx / d * JR; dy = dy / d * JR; }
+  knob.style.left = (jOx + dx) + 'px';
+  knob.style.top = (jOy + dy) + 'px';
+  var nx = dx / JR, ny = dy / JR, m = Math.hypot(nx, ny);
+  if(m < 0.14){ input.sx = 0; input.sy = 0; return; }
+  var k = Math.min(m, 1) / m;
+  input.sx = nx * k; input.sy = ny * k;
+}
+function jEnd(){ jId = null; stickBase.classList.remove('on'); knob.classList.remove('on'); input.sx = 0; input.sy = 0; }
+
+function pressJump(){
+  unlockAudio();
+  input.jumpBuf = 0.14; hideHint();
+  jumpEl.classList.add('press');
+}
+function releaseJump(){
+  jumpEl.classList.remove('press');
+  if(G.p.vy > 0) G.p.vy *= 0.62;
+}
+
+var oId = null, oX = 0, oY = 0, oT = 0, oMoved = false;
+window.addEventListener('pointerdown', function(e){
+  if(e.target.closest && e.target.closest('button')) return;
+  unlockAudio();
+  if(e.pointerType === 'touch'){
+    if(!isTouch) setTouchMode(true);
+    if(e.clientX > W * 0.52 || e.clientY < H * STICK_TOP){
+      if(oId === null){ oId = e.pointerId; oX = e.clientX; oY = e.clientY; oT = performance.now(); oMoved = false; }
+      return;
+    }
+    if(jId === null) jStart(e.pointerId, e.clientX, e.clientY);
+  } else {
+    // Mouse: drag anywhere on the canvas to orbit camera smoothly
+    if(oId === null){ oId = e.pointerId; oX = e.clientX; oY = e.clientY; oT = performance.now(); oMoved = false; }
+  }
+}, { passive:true });
+
+window.addEventListener('pointermove', function(e){
+  if(e.pointerId === jId){ jMove(e.clientX, e.clientY); return; }
+  if(e.pointerId !== oId) return;
+  var dx = e.clientX - oX, dy = e.clientY - oY;
+  if(Math.abs(dx) + Math.abs(dy) > 3) oMoved = true;
+  if(oMoved){
+    var sens = e.pointerType === 'touch' ? 0.0085 : 0.0068;
+    camYaw += dx * sens;
+    camPitch += dy * (sens * 0.65);
+    if(camPitch < -0.50) camPitch = -0.50;
+    if(camPitch > 1.24) camPitch = 1.24;
+    oX = e.clientX; oY = e.clientY;
+    hideHint();
+  }
+}, { passive:true });
+
+window.addEventListener('pointerup', function(e){
+  if(e.pointerId === jId) jEnd();
+  if(e.pointerId === oId){
+    if(e.pointerType === 'touch' && !oMoved && performance.now() - oT < 300){
+      pressJump();
+      setTimeout(function(){ jumpEl.classList.remove('press'); }, 140);
+    }
+    oId = null;
+  }
+}, { passive:true });
+window.addEventListener('pointercancel', function(e){
+  if(e.pointerId === jId) jEnd();
+  if(e.pointerId === oId) oId = null;
+});
+window.addEventListener('wheel', function(e){
+  camDistTarget = Math.max(5.2, Math.min(18.0, camDistTarget + e.deltaY * 0.008));
+}, { passive:true });
+
+jumpEl.addEventListener('pointerdown', function(e){ e.preventDefault(); pressJump(); }, { passive:false });
+jumpEl.addEventListener('pointerup', function(e){ e.preventDefault(); releaseJump(); }, { passive:false });
+jumpEl.addEventListener('pointercancel', function(){ releaseJump(); });
+
+var keys = {};
+window.addEventListener('keydown', function(e){
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.code) >= 0) e.preventDefault();
+  if(e.repeat) return;
+  keys[e.code] = true;
+  if(e.code === 'Space'){
+    if(G.won){ resetGame(); return; }
+    pressJump();
+  }
+  if(e.code === 'KeyC') warpToCheckpoint();
+  if(e.code === 'KeyR') resetGame();
+  if(e.code === 'KeyM') toggleMute();
+});
+window.addEventListener('keyup', function(e){
+  keys[e.code] = false;
+  if(e.code === 'Space') releaseJump();
+});
+
+function toggleMute(){
+  muted = !muted;
+  document.getElementById('icoSoundOn').style.display = muted ? 'none' : '';
+  document.getElementById('icoSoundOff').style.display = muted ? '' : 'none';
+}
+document.getElementById('btnMode').addEventListener('click', toggleMode);
+document.getElementById('btnDiff').addEventListener('click', cycleDifficulty);
+document.getElementById('winSwitch').addEventListener('click', toggleMode);
+document.getElementById('btnCp').addEventListener('click', warpToCheckpoint);
+document.getElementById('btnMute').addEventListener('click', toggleMute);
+document.getElementById('btnReset').addEventListener('click', resetGame);
+document.getElementById('again').addEventListener('click', resetGame);
+
+function readKeys(dt){
+  if(keys.KeyQ) camYaw -= 2.1 * dt;
+  if(keys.KeyE) camYaw += 2.1 * dt;
+  var kx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  var kz = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  if(kx || kz){
+    var m = Math.hypot(kx, kz);
+    input.sx = kx / m; input.sy = -kz / m; hideHint();
+  } else if(jId === null){
+    input.sx = 0; input.sy = 0;
+  }
+}
+
+/* ==================== PHYSICS ==================== */
+function nearbyColliders(yMin, yMax){
+  var b0 = Math.max(0, Math.floor((yMin - 0.5) / BUCKET_H));
+  var b1 = Math.max(b0, Math.floor((yMax + 0.5) / BUCKET_H));
+  if(b0 === b1) return colliderBuckets[b0] || [];
+  var out = [];
+  for(var k = b0; k <= b1; k++){
+    var arr = colliderBuckets[k];
+    if(arr) for(var i = 0; i < arr.length; i++) out.push(arr[i]);
+  }
+  return out;
+}
+
+function surfaceAt(x, z, footPrev){
+  var best = -1e9;
+  if(x > RX0 - 1 && x < RX1 + 1 && z > RZ0 - 1 && z < RZ1 + 1) best = 0;
+  var list = nearbyColliders(footPrev - 2.5, footPrev + 0.6);
+  for(var i = 0; i < list.length; i++){
+    var b = list[i];
+    if(x + HALF > b.x - b.hw && x - HALF < b.x + b.hw && z + HALF > b.z - b.hd && z - HALF < b.z + b.hd){
+      if(b.y1 <= footPrev + 0.14 && b.y1 > best) best = b.y1;
+    }
+  }
+  return best;
+}
+function overlaps(b, x, y, z){
+  // Thin overhanging props (straws, cardboard slabs, lids) are forgiving jump-up ledges
+  if(b.oneWay) return false;
+  return x + HALF > b.x - b.hw && x - HALF < b.x + b.hw &&
+         z + HALF > b.z - b.hd && z - HALF < b.z + b.hd &&
+         y + HALF > b.y0 + 0.06 && y - HALF < b.y1 - 0.06;
+}
+function puff(x, y, z, n, col, spread, speedUp){
   for(var i = 0; i < n; i++){
-    var a = Math.random() * 6.283, s = (0.3 + Math.random() * 0.7) * spd;
+    var a = Math.random() * 6.2832;
+    var s = (0.7 + Math.random() * 1.7) * (spread || 1);
     G.parts.push({
-      x: x, y: y, z: z,
-      vx: Math.cos(a) * s, vy: (0.4 + Math.random() * 0.8) * up, vz: Math.sin(a) * s,
-      r: 0.08 + Math.random() * 0.12, life: 0.45 + Math.random() * 0.40, max: 0.85,
-      col: col, spin: Math.random() * 6.28
+      x:x, y:y, z:z,
+      vx:Math.cos(a) * s,
+      vy:(Math.random() * 2.4 + 0.6) * (speedUp || 1),
+      vz:Math.sin(a) * s,
+      life:0.42 + Math.random() * 0.32,
+      max:0.74,
+      r:0.06 + Math.random() * 0.08,
+      col:col,
+      spin:Math.random() * 6.28
     });
   }
 }
 
-/* ==================== EXPRESSIVE CUBE FACE TEXTURE (EXACT v1.0 STYLE!) ==================== */
-function makeFaceCanvas(expr){
-  var c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  var g = c.getContext('2d');
-  g.clearRect(0, 0, 256, 256);
-  // Soft rosy cheeks
-  g.fillStyle = 'rgba(255,112,138,0.44)';
-  g.beginPath(); g.ellipse(62, 152, 20, 12, 0, 0, 6.283); g.fill();
-  g.beginPath(); g.ellipse(194, 152, 20, 12, 0, 0, 6.283); g.fill();
-  // Iconic white-rimmed glossy eyes from final_step_31.png!
-  [92, 164].forEach(function(ex){
-    if(expr === 1){
-      g.strokeStyle = '#0f1b2e'; g.lineWidth = 11; g.lineCap = 'round';
-      g.beginPath(); g.arc(ex, 122, 18, Math.PI + 0.3, -0.3); g.stroke();
-    } else {
-      g.fillStyle = '#ffffff';
-      g.beginPath(); g.arc(ex, 114, 22, 0, 6.283); g.fill();
-      g.fillStyle = '#0f1b2e';
-      g.beginPath(); g.arc(ex, 115, 13, 0, 6.283); g.fill();
-      g.fillStyle = '#ffffff';
-      g.beginPath(); g.arc(ex - 5, 108, 5, 0, 6.283); g.fill();
+function step(dt){
+  var p = G.p;
+
+  // Race countdown phase: freeze player at starting line until GO!
+  if(RACE.active && RACE.state === 'countdown'){
+    RACE.cd -= dt;
+    var sec = Math.ceil(RACE.cd);
+    if(sec < RACE.lastBeep && sec >= 1){
+      RACE.lastBeep = sec;
+      elCdNum.textContent = String(sec);
+      elCdNum.classList.remove('go');
+      elCdNum.style.animation = 'none'; void elCdNum.offsetWidth; elCdNum.style.animation = '';
+      sfxBeep(false);
     }
-  });
-  // Cute happy mouth
-  g.strokeStyle = '#0f1b2e'; g.lineWidth = 10; g.lineCap = 'round';
-  g.beginPath();
-  if(expr === 1){
-    g.fillStyle = '#0f1b2e';
-    g.arc(128, 152, 22, 0, Math.PI); g.fill();
-    g.fillStyle = '#ff6b8b';
-    g.beginPath(); g.arc(128, 166, 11, 0, Math.PI, true); g.fill();
-  } else {
-    g.moveTo(108, 154); g.quadraticCurveTo(128, 174, 148, 154); g.stroke();
+    if(RACE.cd <= 0){
+      RACE.state = 'racing';
+      elCdNum.textContent = 'GO!';
+      elCdNum.classList.add('go');
+      elCdNum.style.animation = 'none'; void elCdNum.offsetWidth; elCdNum.style.animation = '';
+      sfxBeep(true);
+      prepareAISegment();
+      setTimeout(function(){
+        if(RACE.state !== 'countdown') elCountdown.classList.remove('on');
+      }, 650);
+    }
+    input.jumpBuf = 0;
+    facePose(dt);
+    stepAI(dt);
+    return;
   }
-  return c;
+
+  var tx = 0, tz = 0;
+  var sx = input.sx, sy = input.sy;
+  var mag = Math.hypot(sx, sy);
+  if(mag > 0.001){
+    if(!G.started) G.started = true;
+    var m2 = Math.min(mag, 1) / mag;
+    sx *= m2; sy *= m2;
+    var fwx = -Math.sin(camYaw), fwz = Math.cos(camYaw);
+    var rgx = -Math.cos(camYaw), rgz = -Math.sin(camYaw);
+    tx = (fwx * (-sy) + rgx * sx) * SPEED;
+    tz = (fwz * (-sy) + rgz * sx) * SPEED;
+  }
+  var rate = p.grounded ? 16 : 8.2;
+  var k = 1 - Math.exp(-rate * dt);
+  p.vx += (tx - p.vx) * k;
+  p.vz += (tz - p.vz) * k;
+
+  if(input.jumpBuf > 0){
+    if(!G.started) G.started = true;
+    if(p.grounded || input.coyote > 0){
+      p.vy = JUMP1; p.grounded = false; p.jumps = 1; input.jumpBuf = 0; input.coyote = 0;
+      p.sy = 1.24; p.sxz = 0.85;
+      face.expr = 2; face.exprT = 0.34;
+      sfxJump(false);
+      puff(p.x, p.y - HALF + 0.06, p.z, 7, [0.92, 0.96, 1.0], 0.8, 0.8);
+    } else if(p.jumps < 2){
+      p.vy = JUMP2; p.jumps = 2; input.jumpBuf = 0;
+      p.sy = 1.20; p.sxz = 0.88;
+      face.expr = 2; face.exprT = 0.34;
+      sfxJump(true);
+      puff(p.x, p.y - 0.15, p.z, 12, [0.42, 0.98, 0.88], 1.25, 0.9);
+    }
+  }
+  if(input.jumpBuf > 0) input.jumpBuf -= dt;
+  if(input.coyote > 0) input.coyote -= dt;
+
+  p.vy -= GRAV * dt;
+  var prevY = p.y;
+  p.y += p.vy * dt;
+
+  var footPrev = prevY - HALF;
+  var surf = surfaceAt(p.x, p.z, footPrev + 0.05);
+  var newFoot = p.y - HALF;
+  if(p.vy <= 0 && newFoot <= surf){
+    var impact = Math.abs(p.vy);
+    p.y = surf + HALF;
+    p.vy = 0;
+    if(!p.grounded){
+      p.sy = 0.72; p.sxz = 1.15;
+      sfxLand(impact);
+      if(impact > 5.0){ face.expr = 1; face.exprT = 0.75; }
+      if(impact > 5.5) puff(p.x, surf + 0.06, p.z, 7, [0.95, 0.93, 0.88], 0.9, 0.7);
+      if(impact > 9.5) cam.shake = Math.min(0.28, impact * 0.014);
+    }
+    p.grounded = true; p.jumps = 0; input.coyote = 0;
+
+    // Auto parkour checkpoints as the player climbs higher up the 200m tower
+    var cpH = G.cp ? G.cp.y : 5.0;
+    if(surf >= 8.0 && p.y >= cpH + 10.0){
+      setCheckpoint(p.x, p.y, p.z);
+    }
+    if(!G.summitReached && surf >= SUMMIT_Y - 1.2){
+      G.summitReached = true;
+      setCheckpoint(p.x, p.y, p.z, Math.round(SUMMIT_Y) + 'm SUMMIT REACHED!!');
+      puff(p.x, p.y + 0.6, p.z, 34, [1.0, 0.90, 0.40], 2.2, 1.8);
+    }
+    if(RACE.active && RACE.state === 'racing' && surf >= SUMMIT_Y - 1.2){
+      finishRace(true);
+    }
+  } else {
+    if(p.vy > 0){
+      var nearUp = nearbyColliders(prevY, p.y + HALF + 0.4);
+      for(var i = 0; i < nearUp.length; i++){
+        var b = nearUp[i];
+        if(b.oneWay) continue;
+        if(p.x + HALF > b.x - b.hw && p.x - HALF < b.x + b.hw && p.z + HALF > b.z - b.hd && p.z - HALF < b.z + b.hd){
+          if(prevY + HALF <= b.y0 + 0.05 && p.y + HALF > b.y0){
+            p.y = b.y0 - HALF; p.vy = 0;
+          }
+        }
+      }
+    }
+    if(p.grounded){ input.coyote = 0.11; p.grounded = false; }
+  }
+
+  /* X axis collision with smooth 0.28u step-up over bumpy caps/paper */
+  var nearSide = nearbyColliders(p.y - HALF - 0.2, p.y + HALF + 0.2);
+  p.x += p.vx * dt;
+  for(var j = 0; j < nearSide.length; j++){
+    var bx = nearSide[j];
+    if(overlaps(bx, p.x, p.y, p.z)){
+      var stepDyX = bx.y1 - (p.y - HALF);
+      if(stepDyX > 0 && stepDyX <= 0.28 && p.vy <= 1.0){
+        p.y = bx.y1 + HALF;
+      } else {
+        p.x = p.vx > 0 ? bx.x - bx.hw - HALF : bx.x + bx.hw + HALF;
+        p.vx = 0;
+      }
+    }
+  }
+  /* Z axis collision with smooth 0.28u step-up */
+  p.z += p.vz * dt;
+  for(var q = 0; q < nearSide.length; q++){
+    var bz = nearSide[q];
+    if(overlaps(bz, p.x, p.y, p.z)){
+      var stepDyZ = bz.y1 - (p.y - HALF);
+      if(stepDyZ > 0 && stepDyZ <= 0.28 && p.vy <= 1.0){
+        p.y = bz.y1 + HALF;
+      } else {
+        p.z = p.vz > 0 ? bz.z - bz.hd - HALF : bz.z + bz.hd + HALF;
+        p.vz = 0;
+      }
+    }
+  }
+
+  /* Squash recovery & subtle run lean */
+  p.sy += (1 - p.sy) * Math.min(1, dt * 12);
+  p.sxz += (1 - p.sxz) * Math.min(1, dt * 12);
+  p.tiltX += (p.vz * 0.016 - p.tiltX) * Math.min(1, dt * 10);
+  p.tiltZ += (-p.vx * 0.016 - p.tiltZ) * Math.min(1, dt * 10);
+
+  /* Facing */
+  if(Math.hypot(p.vx, p.vz) > 0.35){
+    var want = Math.atan2(p.vx, p.vz);
+    var d = want - p.yaw;
+    while(d > Math.PI) d -= Math.PI * 2;
+    while(d < -Math.PI) d += Math.PI * 2;
+    p.yaw += d * Math.min(1, dt * 12);
+  } else {
+    var cdx = EX - p.x, cdz = EZ - p.z;
+    if(cdx * cdx + cdz * cdz > 0.04){
+      var want2 = Math.atan2(-cdx, -cdz);
+      var d2 = want2 - p.yaw;
+      while(d2 > Math.PI) d2 -= Math.PI * 2;
+      while(d2 < -Math.PI) d2 += Math.PI * 2;
+      p.yaw += d2 * Math.min(1, dt * 4.0);
+    }
+  }
+  facePose(dt);
+
+  /* Room bounds */
+  if(p.x < RX0 + HALF){ p.x = RX0 + HALF; if(p.vx < 0) p.vx = 0; }
+  if(p.x > RX1 - HALF){ p.x = RX1 - HALF; if(p.vx > 0) p.vx = 0; }
+  if(p.z < RZ0 + HALF){ p.z = RZ0 + HALF; if(p.vz < 0) p.vz = 0; }
+  if(p.z > RZ1 - HALF){ p.z = RZ1 - HALF; if(p.vz > 0) p.vz = 0; }
+  if(p.y > RY1 - HALF){ p.y = RY1 - HALF; if(p.vy > 0) p.vy = 0; }
+  if(p.y < -15){ p.x = 0; p.y = 0.6; p.z = 1.5; p.vx = 0; p.vy = 0; p.vz = 0; }
+
+  /* Gems */
+  for(var g = 0; g < G.gems.length; g++){
+    var gm = G.gems[g];
+    if(!gm.alive) continue;
+    var dx = p.x - gm.x, dy = p.y - gm.y, dz = p.z - gm.z;
+    var pickupR2 = gm.kind === 2 ? 1.55 : 1.15;
+    if(dx * dx + dy * dy + dz * dz < pickupR2){
+      gm.alive = false;
+      G.collected++;
+      face.expr = 1; face.exprT = 0.95;
+      sfxGem(G.collected);
+      var pCol = gm.kind === 1 ? [1.0, 0.42, 0.78] : (gm.kind === 2 ? [1.0, 0.95, 0.50] : [1.0, 0.85, 0.34]);
+      puff(gm.x, gm.y, gm.z, gm.kind === 2 ? 32 : 18, pCol, gm.kind === 2 ? 2.1 : 1.5, 1.4);
+      if(gm.kind >= 1){
+        setCheckpoint(p.x, Math.max(p.y, gm.y - 0.35), p.z,
+          gm.kind === 2 ? 'CROWN GEM! · 108m SUMMIT' : ('TOWER GEM · ' + Math.round(gm.y) + 'm'));
+      }
+      if(RACE.active && RACE.state === 'racing' && gm.kind === 2){
+        finishRace(true);
+      } else if(!RACE.active && G.collected >= G.gems.length){
+        win();
+      }
+    }
+  }
+
+  /* AI Rival & Tower Enemies update */
+  stepAI(dt);
+  stepEnemies(dt);
+
+  /* Particles */
+  for(var pi = G.parts.length - 1; pi >= 0; pi--){
+    var pt = G.parts[pi];
+    pt.life -= dt;
+    if(pt.life <= 0){ G.parts.splice(pi, 1); continue; }
+    pt.vy -= 10.5 * dt;
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
+    if(pt.y < 0.04){ pt.y = 0.04; pt.vy *= -0.35; }
+    pt.vx *= 0.985; pt.vz *= 0.985;
+    pt.spin += dt * 7.0;
+  }
+
+  if(!G.won && (!RACE.active || RACE.state === 'racing')) G.elapsed += dt;
+  if(cam.shake > 0) cam.shake = Math.max(0, cam.shake - dt * 1.8);
 }
 
-/* ==================== MATRIX MATH ==================== */
-function mat4Identity(){ var m = new Float32Array(16); m[0]=m[5]=m[10]=m[15]=1; return m; }
-function mat4Mul(o, a, b){
-  for(var c=0;c<4;c++) for(var r=0;r<4;r++)
-    o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];
-  return o;
-}
-function mat4Persp(o, fov, asp, n, f){
-  var t = 1 / Math.tan(fov * 0.5), nf = 1 / (n - f);
-  o.fill(0); o[0]=t/asp; o[5]=t; o[10]=(f+n)*nf; o[11]=-1; o[14]=2*f*n*nf;
-  return o;
-}
-function mat4Ortho(o, l, r, b, t, n, f){
-  var lr = 1/(l-r), bt = 1/(b-t), nf = 1/(n-f);
-  o.fill(0); o[0]=-2*lr; o[5]=-2*bt; o[10]=2*nf;
-  o[12]=(l+r)*lr; o[13]=(t+b)*bt; o[14]=(f+n)*nf; o[15]=1;
-  return o;
-}
-function mat4LookAt(o, e, c, u){
-  var zx=e[0]-c[0], zy=e[1]-c[1], zz=e[2]-c[2], zl=Math.hypot(zx,zy,zz)||1;
-  zx/=zl; zy/=zl; zz/=zl;
-  var xx=u[1]*zz-u[2]*zy, xy=u[2]*zx-u[0]*zz, xz=u[0]*zy-u[1]*zx, xl=Math.hypot(xx,xy,xz)||1;
-  xx/=xl; xy/=xl; xz/=xl;
-  var yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
-  o[0]=xx;o[1]=yx;o[2]=zx;o[3]=0;
-  o[4]=xy;o[5]=yy;o[6]=zy;o[7]=0;
-  o[8]=xz;o[9]=yz;o[10]=zz;o[11]=0;
-  o[12]=-(xx*e[0]+xy*e[1]+xz*e[2]);
-  o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);
-  o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);
-  o[15]=1; return o;
-}
-function mat4TRS(o, tx, ty, tz, yaw, rx, rz, sx, sy, sz){
-  var cy=Math.cos(yaw), syr=Math.sin(yaw), cx=Math.cos(rx), sxr=Math.sin(rx), cz=Math.cos(rz), szr=Math.sin(rz);
-  o[0]=(cy*cz+syr*sxr*szr)*sx; o[1]=(cx*szr)*sx; o[2]=(-syr*cz+cy*sxr*szr)*sx; o[3]=0;
-  o[4]=(-cy*szr+syr*sxr*cz)*sy; o[5]=(cx*cz)*sy; o[6]=(syr*szr+cy*sxr*cz)*sy; o[7]=0;
-  o[8]=(syr*cx)*sz; o[9]=(-sxr)*sz; o[10]=(cy*cx)*sz; o[11]=0;
-  o[12]=tx; o[13]=ty; o[14]=tz; o[15]=1;
-  return o;
+function win(){
+  G.won = true;
+  sfxWin();
+  var isNewBest = !bestTime || G.elapsed < bestTime;
+  if(isNewBest){
+    bestTime = G.elapsed;
+    try{ localStorage.setItem(BEST_KEY, bestTime.toFixed(2)); }catch(e){}
+    updateBestUI();
+    elWinBest.classList.add('on');
+  }
+  elWinTime.textContent = G.elapsed.toFixed(2) + 's  ·  ' + G.gems.length + ' / ' + G.gems.length + ' gems';
+  elWin.classList.add('on');
+  puff(G.p.x, G.p.y + 0.5, G.p.z, 36, [0.42, 0.98, 0.88], 2.2, 1.8);
+  puff(G.p.x, G.p.y + 0.7, G.p.z, 24, [1.0, 0.85, 0.34], 1.9, 1.6);
 }
 
-/* ==================== WEBGL2 / WEBGL1 + 2048x2048 PCF SHADOW MAP (EXACT v1.0 PIPELINE!) ==================== */
+/* ==================== CAMERA WITH OCCLUSION AVOIDANCE ==================== */
+function rayBoxHit(ox, oy, oz, dx, dy, dz, b, pad){
+  var tmin = 0, tmax = 1;
+  var mins = [b.x - b.hw - pad, b.y0 - pad, b.z - b.hd - pad];
+  var maxs = [b.x + b.hw + pad, b.y1 + pad, b.z + b.hd + pad];
+  var orig = [ox, oy, oz], dir = [dx, dy, dz];
+  for(var i = 0; i < 3; i++){
+    if(Math.abs(dir[i]) < 1e-6){
+      if(orig[i] < mins[i] || orig[i] > maxs[i]) return 2;
+    } else {
+      var inv = 1 / dir[i];
+      var t1 = (mins[i] - orig[i]) * inv;
+      var t2 = (maxs[i] - orig[i]) * inv;
+      if(t1 > t2){ var tmp = t1; t1 = t2; t2 = tmp; }
+      if(t1 > tmin) tmin = t1;
+      if(t2 < tmax) tmax = t2;
+      if(tmin > tmax) return 2;
+    }
+  }
+  return tmin >= 0 && tmin <= 1 ? tmin : 2;
+}
+
+function updateCamera(dt){
+  var p = G.p;
+  camDist += (camDistTarget - camDist) * Math.min(1, dt * 10);
+
+  var kt = 1 - Math.exp(-14 * dt);
+  cam.tx += (p.x - cam.tx) * kt;
+  cam.ty += (p.y + 0.85 - cam.ty) * kt;
+  cam.tz += (p.z - cam.tz) * kt;
+  var tgt = [cam.tx, cam.ty, cam.tz];
+
+  var posPitch = camPitch > 0.12 ? camPitch : 0.12;
+  var hd = camDist * Math.cos(posPitch);
+  var vy = camDist * Math.sin(posPitch);
+  var des = [tgt[0] + Math.sin(camYaw) * hd, tgt[1] + vy, tgt[2] - Math.cos(camYaw) * hd];
+
+  if(des[1] > RY1 - 0.8) des[1] = RY1 - 0.8;
+  if(des[1] < 0.95) des[1] = 0.95;
+
+  // Pull camera inside room walls
+  var m = 0.65, t = 1;
+  var ax = [[0, RX0 + m, RX1 - m], [2, RZ0 + m, RZ1 - m]];
+  for(var i = 0; i < 2; i++){
+    var k = ax[i][0], d = des[k] - tgt[k];
+    if(d > 1e-6) t = Math.min(t, (ax[i][2] - tgt[k]) / d);
+    else if(d < -1e-6) t = Math.min(t, (ax[i][1] - tgt[k]) / d);
+  }
+
+  var rdx = des[0] - tgt[0], rdy = des[1] - tgt[1], rdz = des[2] - tgt[2];
+  for(var bi = 0; bi < boxes.length; bi++){
+    var bh = rayBoxHit(tgt[0], tgt[1], tgt[2], rdx, rdy, rdz, boxes[bi], 0.20);
+    if(bh < t && bh > 0.20) t = Math.max(0.34, bh - 0.05);
+  }
+
+  t = Math.max(0.26, Math.min(1, t));
+  cam.x = tgt[0] + rdx * t;
+  cam.y = tgt[1] + rdy * t;
+  cam.z = tgt[2] + rdz * t;
+
+  var aim = camPitch < 0.12 ? (0.12 - camPitch) * 28 : 0;
+  var sh = cam.shake;
+  EX = cam.x + (Math.random() - 0.5) * sh;
+  EY = cam.y + (Math.random() - 0.5) * sh;
+  EZ = cam.z;
+
+  var fx = cam.tx - EX, fy = cam.ty + aim - EY, fz = cam.tz - EZ;
+  var fl = Math.hypot(fx, fy, fz) || 1;
+  FF = [fx / fl, fy / fl, fz / fl];
+  var rx = -FF[2], rz = FF[0];
+  var rl = Math.hypot(rx, rz) || 1;
+  RR = [rx / rl, 0, rz / rl];
+  UU = [
+    RR[1] * FF[2] - RR[2] * FF[1],
+    RR[2] * FF[0] - RR[0] * FF[2],
+    RR[0] * FF[1] - RR[1] * FF[0]
+  ];
+}
+
+/* ==================== MATRIX MATH (COLUMN-MAJOR) ==================== */
+function mat4Identity(out){
+  out = out || new Float32Array(16);
+  out.fill(0); out[0] = out[5] = out[10] = out[15] = 1;
+  return out;
+}
+function mat4Mul(out, a, b){
+  for(var c = 0; c < 4; c++){
+    var b0 = b[c*4], b1 = b[c*4+1], b2 = b[c*4+2], b3 = b[c*4+3];
+    out[c*4]   = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
+    out[c*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
+    out[c*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+    out[c*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+  }
+  return out;
+}
+function mat4Perspective(out, fovyRad, aspect, near, far){
+  var f = 1.0 / Math.tan(fovyRad * 0.5);
+  var nf = 1 / (near - far);
+  out.fill(0);
+  out[0] = f / aspect; out[5] = f;
+  out[10] = (far + near) * nf; out[11] = -1;
+  out[14] = 2 * far * near * nf;
+  return out;
+}
+function mat4Ortho(out, l, r, b, t, n, f){
+  out.fill(0);
+  out[0] = 2 / (r - l);
+  out[5] = 2 / (t - b);
+  out[10] = -2 / (f - n);
+  out[12] = -(r + l) / (r - l);
+  out[13] = -(t + b) / (t - b);
+  out[14] = -(f + n) / (f - n);
+  out[15] = 1;
+  return out;
+}
+function mat4LookAt(out, eye, target, up){
+  var fx = target[0]-eye[0], fy = target[1]-eye[1], fz = target[2]-eye[2];
+  var fl = Math.hypot(fx, fy, fz) || 1;
+  fx /= fl; fy /= fl; fz /= fl;
+  var rx = fy*up[2] - fz*up[1], ry = fz*up[0] - fx*up[2], rz = fx*up[1] - fy*up[0];
+  var rl = Math.hypot(rx, ry, rz) || 1;
+  rx /= rl; ry /= rl; rz /= rl;
+  var ux = ry*fz - rz*fy, uy = rz*fx - rx*fz, uz = rx*fy - ry*fx;
+  out[0]=rx; out[4]=ry; out[8]=rz;   out[12]=-(rx*eye[0]+ry*eye[1]+rz*eye[2]);
+  out[1]=ux; out[5]=uy; out[9]=uz;   out[13]=-(ux*eye[0]+uy*eye[1]+uz*eye[2]);
+  out[2]=-fx;out[6]=-fy;out[10]=-fz; out[14]= (fx*eye[0]+fy*eye[1]+fz*eye[2]);
+  out[3]=0;  out[7]=0;  out[11]=0;   out[15]=1;
+  return out;
+}
+function mat4TRS(out, x, y, z, yaw, pitch, roll, sx, sy, sz){
+  var cy = Math.cos(yaw), sya = Math.sin(yaw);
+  var cx = Math.cos(pitch), sxa = Math.sin(pitch);
+  var cz = Math.cos(roll), sza = Math.sin(roll);
+  // R = Ry(yaw) * Rx(pitch) * Rz(roll)
+  var r00 = cy*cz + sya*sxa*sza, r01 = -cy*sza + sya*sxa*cz, r02 = sya*cx;
+  var r10 = cx*sza,              r11 = cx*cz,                r12 = -sxa;
+  var r20 = -sya*cz + cy*sxa*sza,r21 = sya*sza + cy*sxa*cz,  r22 = cy*cx;
+  out[0]=r00*sx; out[1]=r10*sx; out[2]=r20*sx; out[3]=0;
+  out[4]=r01*sy; out[5]=r11*sy; out[6]=r21*sy; out[7]=0;
+  out[8]=r02*sz; out[9]=r12*sz; out[10]=r22*sz;out[11]=0;
+  out[12]=x;     out[13]=y;     out[14]=z;     out[15]=1;
+  return out;
+}
+
+/* ==================== UNIFIED CRISP WEBGL ENGINE ==================== */
 var cv = document.getElementById('c');
-var gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' })
-      || cv.getContext('webgl',  { antialias: true, alpha: false, powerPreference: 'high-performance' });
-var isGL2 = (typeof WebGL2RenderingContext !== 'undefined') && (gl instanceof WebGL2RenderingContext);
-if(!isGL2 && gl) gl.getExtension('OES_standard_derivatives');
+var W = 1, H = 1, DPR = 1, FOVY = 72 * Math.PI / 180;
+var glOpts = { alpha: false, antialias: true, depth: true, powerPreference: 'high-performance' };
+var gl = cv.getContext('webgl2', glOpts);
+var isGL2 = !!gl;
+if(!gl) gl = cv.getContext('webgl', glOpts) || cv.getContext('experimental-webgl', glOpts);
+if(!gl){
+  document.getElementById('ldrMsg').textContent = 'WebGL is required to run Cube Hopper.';
+  return;
+}
+var extUint = isGL2 ? true : !!gl.getExtension('OES_element_index_uint');
+var extDeriv = isGL2 ? true : !!gl.getExtension('OES_standard_derivatives');
+var extAniso = gl.getExtension('EXT_texture_filter_anisotropic') ||
+               gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+var maxAniso = extAniso ? Math.min(8, gl.getParameter(extAniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4) : 1;
 
-var VS_HEAD = isGL2 ? '#version 300 es\n#define ATTR in\n#define VARY out\nprecision highp float;\n' : '#define ATTR attribute\n#define VARY varying\nprecision highp float;\n';
-var FS_HEAD = isGL2
-  ? '#version 300 es\nprecision highp float;\n#define VARY in\n#define TEX2D texture\n#define HAS_D 1\nout vec4 oFrag;\n#define OUT(c) oFrag = (c)\n'
-  : '#extension GL_OES_standard_derivatives : enable\nprecision highp float;\n#define VARY varying\n#define TEX2D texture2D\n#ifdef GL_OES_standard_derivatives\n#define HAS_D 1\n#else\n#define HAS_D 0\n#endif\n#define OUT(c) gl_FragColor = (c)\n';
+function resize(){
+  // Exact native devicePixelRatio (never non-integer 1.4x scaling!) for razor-sharp 1:1 pixels
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.max(1, Math.round(W * DPR));
+  cv.height = Math.max(1, Math.round(H * DPR));
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function(){ setTimeout(resize, 150); });
+resize();
 
-var SHAD_VS = VS_HEAD + [
+function compileShader(type, src){
+  var sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+    console.error('Shader error:', gl.getShaderInfoLog(sh), src);
+  }
+  return sh;
+}
+function createProgram(vsSrc, fsSrc){
+  var p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)){
+    console.error('Program link error:', gl.getProgramInfoLog(p));
+  }
+  return p;
+}
+
+/* ---------- Shader sources (GLSL 300 es on WebGL2, clean GLSL 100 fallback on WebGL1) ---------- */
+var GLSL_VS_HEAD = isGL2 ? '#version 300 es\n#define ATTR in\n#define VARY out\n' : '#define ATTR attribute\n#define VARY varying\n';
+var GLSL_FS_HEAD = isGL2
+  ? '#version 300 es\nprecision highp float;\n#define VARY in\n#define TEX2D texture\n#define FRAG_OUT out vec4 fragColor;\n#define SET_FRAG(c) fragColor = (c)\n#define HAS_DERIV 1\n'
+  : (extDeriv ? '#extension GL_OES_standard_derivatives : enable\n#define HAS_DERIV 1\n' : '#define HAS_DERIV 0\n') +
+    'precision highp float;\n#define VARY varying\n#define TEX2D texture2D\n#define FRAG_OUT\n#define SET_FRAG(c) gl_FragColor = (c)\n';
+
+// 1. Shadow depth baker shader (encodes linear ortho depth into RGBA8)
+var SHADOW_VS = GLSL_VS_HEAD + [
   'ATTR vec3 aPos;',
-  'uniform mat4 uModel;',
-  'uniform mat4 uLightVP;',
+  'uniform mat4 uLightMVP;',
   'uniform vec3 uBoundsMin;',
   'uniform vec3 uBoundsSize;',
   'void main(){',
   '  vec3 p = uBoundsMin + aPos * uBoundsSize;',
-  '  gl_Position = uLightVP * uModel * vec4(p, 1.0);',
+  '  gl_Position = uLightMVP * vec4(p, 1.0);',
   '}'
 ].join('\n');
-var SHAD_FS = FS_HEAD + 'void main(){ OUT(vec4(1.0)); }\n';
 
-var MAIN_VS = VS_HEAD + [
+var SHADOW_FS = GLSL_FS_HEAD + [
+  'FRAG_OUT',
+  'vec4 packDepth(float v){',
+  '  vec4 enc = vec4(1.0, 255.0, 65025.0, 16581375.0) * clamp(v, 0.0, 0.999999);',
+  '  enc = fract(enc);',
+  '  enc -= enc.yzww * vec4(1.0/255.0, 1.0/255.0, 1.0/255.0, 0.0);',
+  '  return enc;',
+  '}',
+  'void main(){',
+  '  SET_FRAG(packDepth(gl_FragCoord.z));',
+  '}'
+].join('\n');
+
+// 2. Unified World & Object PBR-lite + PCF Soft Shadow + Procedural Architectural Surface Shader
+var MAIN_VS = GLSL_VS_HEAD + [
   'ATTR vec3 aPos;',
   'ATTR vec3 aNrm;',
-  'ATTR vec4 aColSlot;',
+  'ATTR vec3 aCol;',
   'uniform mat4 uModel;',
   'uniform mat4 uVP;',
   'uniform mat4 uLightVP;',
   'uniform vec3 uBoundsMin;',
   'uniform vec3 uBoundsSize;',
   'VARY vec3 vWorld;',
-  'VARY vec3 vNrm;',
-  'VARY vec4 vColSlot;',
-  'VARY vec4 vLightClip;',
+  'VARY vec3 vNormal;',
+  'VARY vec3 vColor;',
+  'VARY vec4 vLightPos;',
   'void main(){',
-  '  vec3 p = uBoundsMin + aPos * uBoundsSize;',
-  '  vec4 wp = uModel * vec4(p, 1.0);',
+  '  vec3 lp = uBoundsMin + aPos * uBoundsSize;',
+  '  vec4 wp = uModel * vec4(lp, 1.0);',
   '  vWorld = wp.xyz;',
-  '  vNrm = (uModel * vec4(aNrm, 0.0)).xyz;',
-  '  vColSlot = aColSlot;',
-  '  vLightClip = uLightVP * wp;',
+  '  vNormal = mat3(uModel) * aNrm;',
+  '  vColor = aCol;',
+  '  vLightPos = uLightVP * wp;',
   '  gl_Position = uVP * wp;',
   '}'
 ].join('\n');
 
-var MAIN_FS = FS_HEAD + [
+var MAIN_FS = GLSL_FS_HEAD + [
+  'FRAG_OUT',
   'VARY vec3 vWorld;',
-  'VARY vec3 vNrm;',
-  'VARY vec4 vColSlot;',
-  'VARY vec4 vLightClip;',
+  'VARY vec3 vNormal;',
+  'VARY vec3 vColor;',
+  'VARY vec4 vLightPos;',
   'uniform vec3 uCamPos;',
   'uniform vec3 uLightDir;',
   'uniform mat4 uLightVP;',
   'uniform sampler2D uShadowMap;',
-  'uniform float uHasShadow;',
-  'uniform int uMatType;', // 0=trash, 2=player, 3=gem, 4=floor, 5=wall, 6=skylight, 7=particle
+  'uniform float uShadowReady;',
+  'uniform int uMatType;', // 0=tower, 1=platform, 2=player, 3=gem, 4=floor, 5=wall, 6=skylight, 7=particle
   'uniform vec3 uTint;',
+  'uniform vec4 uPlayerShadow;', // x, z, surfaceY, radius
   'uniform vec3 uPlayerPos;',
+  'uniform vec3 uRivalPos;',
+  'uniform float uRivalActive;',
+  'uniform vec3 uGemGlows[8];',
+  'uniform float uGemAlive[8];',
   'uniform float uTime;',
 
+  'float unpackDepth(vec4 rgba){',
+  '  return dot(rgba, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0));',
+  '}',
+
   'float sampleShadow(vec3 worldPos, vec3 N, float ndotl){',
-  '  if(uHasShadow < 0.5 || ndotl <= 0.002) return 1.0;',
-  '  float nOff = mix(0.20, 0.05, ndotl);',
+  '  if(uShadowReady < 0.5 || ndotl <= 0.002) return 1.0;',
+  '  float nOff = mix(0.24, 0.06, ndotl);',
   '  vec4 lp = uLightVP * vec4(worldPos + N * nOff, 1.0);',
   '  vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;',
-  '  if(proj.x < 0.005 || proj.x > 0.995 || proj.y < 0.005 || proj.y > 0.995 || proj.z > 0.999) return 1.0;',
-  '  float bias = max(0.0024 * (1.0 - ndotl), 0.0008);',
-  '  float texel = 1.15 / 2048.0;',
+  '  if(proj.x < 0.002 || proj.x > 0.998 || proj.y < 0.002 || proj.y > 0.998 || proj.z > 0.999) return 1.0;',
+  '  float bias = max(0.0026 * (1.0 - ndotl), 0.0009);',
+  '  float texel = 1.0 / 2048.0;',
   '  float vis = 0.0;',
-  '  for(int ox = -1; ox <= 1; ox++){',
-  '    for(int oy = -1; oy <= 1; oy++){',
-  '      float d = TEX2D(uShadowMap, proj.xy + vec2(float(ox), float(oy)) * texel).r;',
+  '  for(int x = -1; x <= 1; x++){',
+  '    for(int y = -1; y <= 1; y++){',
+  '      float d = unpackDepth(TEX2D(uShadowMap, proj.xy + vec2(float(x), float(y)) * texel * 1.1));',
   '      vis += (proj.z - bias <= d) ? 1.0 : 0.0;',
   '    }',
   '  }',
-  '  vis /= 9.0;',
-  '  float ef = smoothstep(0.005, 0.08, min(min(proj.x, 1.0 - proj.x), min(proj.y, 1.0 - proj.y)));',
-  '  return mix(1.0, vis, ef);',
+  '  return vis / 9.0;',
   '}',
 
   'float gridLine(vec2 coord, float lineWidth){',
   '  vec2 g = abs(fract(coord - 0.5) - 0.5);',
-  '#if HAS_D',
+  '#if HAS_DERIV',
   '  vec2 fw = max(fwidth(coord), vec2(0.0008));',
   '  vec2 aa = smoothstep(vec2(0.0), fw * 1.35, g - lineWidth * 0.5 * fw);',
   '  return 1.0 - min(aa.x, aa.y);',
@@ -810,52 +1856,48 @@ var MAIN_FS = FS_HEAD + [
   '}',
 
   'vec3 acesTone(vec3 x){',
-  '  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);',
+  '  float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;',
+  '  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);',
   '}',
 
   'void main(){',
-  '  vec3 N = normalize(vNrm);',
+  '  vec3 N = normalize(vNormal);',
   '  if(uMatType == 0 && !gl_FrontFacing) N = -N;',
   '  vec3 V = normalize(uCamPos - vWorld);',
   '  vec3 L = normalize(uLightDir);',
   '  float dist = length(uCamPos - vWorld);',
 
   '  if(uMatType == 6){',
-  '    // Exact sunlit twilight-to-amber skylight ceiling with architectural mullions from v1.0!',
-  '    vec2 uv = vec2((vWorld.x + 28.0) / 56.0, (vWorld.z + 28.0) / 56.0);',
+  '    // Sunlit twilight-to-amber giant skylight ceiling with crisp architectural mullions',
+  '    vec2 uv = vec2((vWorld.x + 36.0) / 72.0, (vWorld.z + 14.0) / 90.0);',
   '    vec3 skyA = vec3(0.08, 0.14, 0.28);',
   '    vec3 skyB = vec3(0.24, 0.36, 0.58);',
   '    vec3 skyWarm = vec3(0.95, 0.68, 0.44);',
   '    vec3 sky = mix(skyA, skyB, smoothstep(0.0, 1.0, 1.0 - uv.y * 0.7));',
   '    float sunAmt = pow(max(0.0, dot(normalize(vWorld - uCamPos), L)), 5.0);',
-  '    sky += skyWarm * (0.30 * sunAmt + 0.15 * smoothstep(0.4, 1.0, 1.0 - uv.x));',
-  '    float beam = gridLine(vWorld.xz / 7.0, 1.6);',
+  '    sky += skyWarm * (0.28 * sunAmt + 0.14 * smoothstep(0.4, 1.0, 1.0 - uv.x));',
+  '    float beam = gridLine(vWorld.xz / 12.0, 1.6);',
   '    vec3 outSky = mix(sky, vec3(0.06, 0.09, 0.15), beam * 0.72);',
-  '    OUT(vec4(pow(max(acesTone(outSky), vec3(0.0001)), vec3(1.0 / 2.2)), 1.0));',
+  '    SET_FRAG(vec4(pow(acesTone(outSky), vec3(1.0 / 2.2)), 1.0));',
   '    return;',
   '  }',
 
   '  if(uMatType == 7){',
-  '    vec3 col = pow(max(uTint, vec3(0.002)), vec3(2.2)) * (0.95 + 0.45 * max(0.0, dot(N, L)));',
-  '    OUT(vec4(pow(max(acesTone(col), vec3(0.0001)), vec3(1.0 / 2.2)), 1.0));',
+  '    // Crisp 3D particle shard',
+  '    vec3 col = pow(uTint, vec3(2.2)) * (0.95 + 0.45 * max(0.0, dot(N, L)));',
+  '    SET_FRAG(vec4(pow(acesTone(col), vec3(1.0 / 2.2)), 1.0));',
   '    return;',
   '  }',
 
-  '  float slot = floor(vColSlot.a * 255.0 + 0.5);',
-  '  vec3 rawCol = vColSlot.rgb;',
-  '  if(uMatType == 0){',
-  '    if(slot > 0.5 && slot < 3.5) rawCol *= uTint;',
-  '  } else {',
-  '    rawCol *= uTint;',
-  '  }',
-  '  vec3 albedo = pow(max(rawCol, vec3(0.001)), vec3(2.2));',
-  '  float specPow = 32.0;',
-  '  float specStr = 0.22;',
-  '  float rimStr  = 0.14;',
+  '  // Linearize base albedo for crisp lighting math',
+  '  vec3 albedo = pow(max(vColor * uTint, vec3(0.001)), vec3(2.2));',
+  '  float specPow = 28.0;',
+  '  float specStr = 0.18;',
+  '  float rimStr = 0.10;',
   '  float ao = 1.0;',
 
   '  if(uMatType == 4){',
-  '    // Exact crisp architectural tiled concrete floor from v1.0!',
+  '    // Crisp architectural tiled concrete floor across wide 72m x 90m atrium',
   '    vec2 tileCoord = vWorld.xz * 0.5;',
   '    vec2 tid = floor(tileCoord);',
   '    float checker = mod(tid.x + tid.y, 2.0);',
@@ -863,57 +1905,85 @@ var MAIN_FS = FS_HEAD + [
   '    albedo = vec3(0.115, 0.145, 0.215) * (0.94 + 0.06 * checker + 0.04 * (h - 0.5));',
   '    float g = gridLine(tileCoord, 1.15);',
   '    float gMajor = gridLine(vWorld.xz * 0.125, 1.35);',
-  '    float gFade = 1.0 - smoothstep(28.0, 75.0, dist);',
+  '    float gFade = 1.0 - smoothstep(42.0, 108.0, dist);',
   '    albedo = mix(albedo, vec3(0.24, 0.31, 0.44), g * 0.42 * gFade);',
   '    albedo = mix(albedo, vec3(0.32, 0.42, 0.58), gMajor * 0.35 * gFade);',
-  '    float edgeX = min(vWorld.x - (-28.0), 28.0 - vWorld.x);',
-  '    float edgeZ = min(vWorld.z - (-28.0), 28.0 - vWorld.z);',
-  '    ao *= 0.62 + 0.38 * smoothstep(0.0, 2.5, min(edgeX, edgeZ));',
+  '    // Crisp wall-floor perimeter AO',
+  '    float edgeX = min(vWorld.x - (-36.0), 36.0 - vWorld.x);',
+  '    float edgeZ = min(vWorld.z - (-14.0), 76.0 - vWorld.z);',
+  '    ao *= 0.62 + 0.38 * smoothstep(0.0, 3.0, min(edgeX, edgeZ));',
   '    specPow = 36.0; specStr = 0.12; rimStr = 0.0;',
   '  } else if(uMatType == 5){',
-  '    // Exact crisp sunlit architectural atrium walls rising 328m!',
-  '    float hNorm = clamp(vWorld.y / 328.0, 0.0, 1.0);',
+  '    // Crisp sunlit architectural atrium walls rising 240m toward the sky',
+  '    float hNorm = clamp(vWorld.y / 240.0, 0.0, 1.0);',
   '    vec3 lowWall = vec3(0.075, 0.105, 0.175);',
-  '    vec3 hiWall  = vec3(0.165, 0.228, 0.355);',
-  '    albedo = mix(lowWall, hiWall, pow(hNorm, 0.72));',
-  '    float plinth = 1.0 - smoothstep(0.42, 0.48, vWorld.y);',
+  '    vec3 midWall = vec3(0.145, 0.215, 0.345);',
+  '    vec3 hiWall  = vec3(0.240, 0.340, 0.500);',
+  '    albedo = hNorm < 0.5 ? mix(lowWall, midWall, hNorm * 2.0) : mix(midWall, hiWall, (hNorm - 0.5) * 2.0);',
+  '    // Architectural baseboard plinth',
+  '    float plinth = 1.0 - smoothstep(0.45, 0.52, vWorld.y);',
   '    albedo = mix(albedo, vec3(0.045, 0.062, 0.105), plinth);',
-  '    vec2 wallUV = abs(N.x) > 0.5 ? vec2(vWorld.z / 6.2, vWorld.y / 3.8) : vec2(vWorld.x / 6.2, vWorld.y / 3.8);',
+  '    // Derivative-antialiased wall panel joints',
+  '    vec2 wallUV = abs(N.x) > 0.5 ? vec2(vWorld.z / 9.0, vWorld.y / 5.0) : vec2(vWorld.x / 9.0, vWorld.y / 5.0);',
   '    float seam = gridLine(wallUV, 1.05);',
   '    albedo = mix(albedo, vec3(0.24, 0.31, 0.45), seam * 0.22 * (1.0 - plinth));',
-  '    // Subtle horizontal altitude accent bands every 50m on the atrium walls!',
-  '    float band50 = 1.0 - smoothstep(0.0, 0.35, abs(fract((vWorld.y + 0.1) / 50.0) * 50.0 - 0.1));',
-  '    if(vWorld.y > 10.0) albedo = mix(albedo, vec3(0.18, 0.42, 0.52), band50 * 0.35);',
-  '    float dC = abs(N.x) > 0.5 ? min(vWorld.z - (-28.0), 28.0 - vWorld.z) : min(vWorld.x - (-28.0), 28.0 - vWorld.x);',
-  '    ao *= 0.66 + 0.34 * smoothstep(0.0, 3.5, dC);',
-  '    ao *= 0.76 + 0.24 * smoothstep(0.0, 2.0, vWorld.y);',
+  '    // Corner AO',
+  '    float dC = abs(N.x) > 0.5 ? min(vWorld.z - (-14.0), 76.0 - vWorld.z) : min(vWorld.x - (-36.0), 36.0 - vWorld.x);',
+  '    ao *= 0.66 + 0.34 * smoothstep(0.0, 4.0, dC);',
+  '    ao *= 0.76 + 0.24 * smoothstep(0.0, 2.2, vWorld.y);',
   '    specPow = 18.0; specStr = 0.05; rimStr = 0.0;',
+  '  } else if(uMatType == 1){',
+  '    // Beveled parkour platform blocks',
+  '    specPow = 42.0; specStr = 0.24; rimStr = 0.12;',
+  '    if(N.y > 0.85){',
+  '      // Subtle crisp micro-grid texture on top deck',
+  '      float topG = gridLine(vWorld.xz * 1.0, 0.85);',
+  '      albedo *= (1.0 - topG * 0.08);',
+  '    }',
+  '    ao *= 0.82 + 0.18 * smoothstep(0.0, 0.65, vWorld.y);',
   '  } else if(uMatType == 2){',
-  '    // Exact glossy vinyl collectible player cube from v1.0!',
-  '    specPow = 64.0; specStr = 0.42; rimStr = 0.28;',
+  '    // Glossy vinyl collectible player cube',
+  '    specPow = 64.0; specStr = 0.38; rimStr = 0.26;',
   '  } else if(uMatType == 3){',
-  '    // Sparkling faceted golden diamond gem!',
+  '    // Sparkling faceted golden gem',
   '    specPow = 96.0; specStr = 0.95; rimStr = 0.45;',
   '  } else if(uMatType == 0){',
-  '    // Crisp GDScript trash sheen: glossy plastic/cans/metal vs matte kraft cardboard!',
-  '    if(slot > 4.5 && slot < 5.5){ specPow = 16.0; specStr = 0.07; }',
-  '    else if(slot > 3.5 && slot < 4.5){ specPow = 68.0; specStr = 0.55; rimStr = 0.26; }',
-  '    else if(slot > 5.5){ specPow = 84.0; specStr = 0.72; rimStr = 0.32; }',
-  '    else { specPow = 52.0; specStr = 0.32; rimStr = 0.16; }',
-  '    ao *= 0.74 + 0.26 * smoothstep(0.0, 1.4, vWorld.y);',
+  '    // 3D Trash Tower: infer material sheen (glossy plastic/cans vs matte cardboard/paper)',
+  '    float maxC = max(vColor.r, max(vColor.g, vColor.b));',
+  '    float minC = min(vColor.r, min(vColor.g, vColor.b));',
+  '    float sat = (maxC - minC) / max(maxC, 0.01);',
+  '    float isGloss = smoothstep(0.28, 0.62, sat) + smoothstep(0.88, 0.98, maxC) * 0.45;',
+  '    specPow = mix(18.0, 56.0, clamp(isGloss, 0.0, 1.0));',
+  '    specStr = mix(0.08, 0.34, clamp(isGloss, 0.0, 1.0));',
+  '    rimStr = 0.14;',
+  '    // Ground contact AO at very base of the tower',
+  '    ao *= 0.72 + 0.28 * smoothstep(0.0, 1.4, vWorld.y);',
   '  }',
 
+  '  // World-space Hemisphere + Key Sunlight + Soft PCF Shadow + Blinn-Phong Specular + Rim',
   '  float ndotl = dot(N, L);',
   '  float diff = max(0.0, ndotl);',
   '  float shadow = (uMatType == 3) ? 1.0 : sampleShadow(vWorld, N, diff);',
 
-  '  // Crisp dynamic player drop shadow on floor & trash tops directly below player!',
-  '  if((uMatType == 4 || uMatType == 0) && N.y > 0.65 && vWorld.y <= uPlayerPos.y - 0.38){',
-  '    float dyP = max(0.0, (uPlayerPos.y - 0.5) - vWorld.y);',
-  '    if(dyP < 8.5){',
-  '      float dHoriz = length(vWorld.xz - uPlayerPos.xz);',
-  '      float rad = mix(0.58, 0.30, clamp(dyP / 7.5, 0.0, 1.0));',
-  '      ao *= 1.0 - (1.0 - smoothstep(rad * 0.35, rad * 1.15, dHoriz)) * mix(0.58, 0.16, clamp(dyP / 7.5, 0.0, 1.0));',
+  '  // Dynamic crisp player & AI rival drop shadows on floor/platforms/tower ledges',
+  '  if((uMatType == 4 || uMatType == 1 || uMatType == 0) && N.y > 0.65){',
+  '    if(vWorld.y <= uPlayerPos.y - 0.38){',
+  '      float dyP = max(0.0, (uPlayerPos.y - 0.5) - vWorld.y);',
+  '      if(dyP < 7.0){',
+  '        float dHoriz = length(vWorld.xz - uPlayerShadow.xy);',
+  '        float rad = mix(0.58, 0.32, clamp(dyP / 5.5, 0.0, 1.0));',
+  '        float pSh = 1.0 - (1.0 - smoothstep(rad * 0.35, rad * 1.15, dHoriz)) * mix(0.58, 0.18, clamp(dyP / 5.5, 0.0, 1.0));',
+  '        ao *= pSh;',
+  '      }',
+  '    }',
+  '    if(uRivalActive > 0.5 && vWorld.y <= uRivalPos.y - 0.38){',
+  '      float dyR = max(0.0, (uRivalPos.y - 0.5) - vWorld.y);',
+  '      if(dyR < 7.0){',
+  '        float dR = length(vWorld.xz - uRivalPos.xz);',
+  '        float radR = mix(0.58, 0.32, clamp(dyR / 5.5, 0.0, 1.0));',
+  '        float rSh = 1.0 - (1.0 - smoothstep(radR * 0.35, radR * 1.15, dR)) * mix(0.58, 0.18, clamp(dyR / 5.5, 0.0, 1.0));',
+  '        ao *= rSh;',
+  '      }',
   '    }',
   '  }',
 
@@ -923,61 +1993,83 @@ var MAIN_FS = FS_HEAD + [
   '  vec3 sunCol = vec3(1.18, 1.10, 0.98);',
 
   '  vec3 H = normalize(L + V);',
-  '  float spec = pow(max(0.0001, dot(N, H)), specPow) * specStr * shadow * smoothstep(0.0, 0.15, diff);',
-  '  float fres = pow(clamp(1.0 - max(0.0, dot(N, V)), 0.0001, 1.0), 3.2) * rimStr;',
+  '  float spec = pow(max(0.0, dot(N, H)), specPow) * specStr * shadow * smoothstep(0.0, 0.15, diff);',
+  '  float fres = pow(1.0 - max(0.0, dot(N, V)), 3.2) * rimStr;',
 
   '  vec3 lit = albedo * (hemi * ao + sunCol * diff * shadow * 1.08) + sunCol * spec + skyFill * fres * 0.65;',
-  '  if(uMatType == 3) lit += vec3(0.48, 0.32, 0.06) * (0.85 + 0.15 * sin(uTime * 4.2));',
 
-  '  float fog = smoothstep(42.0, 185.0, dist) * 0.44;',
+  '  // Subtle warm golden glow cast by nearby uncollected gems onto platforms/tower/player',
+  '  if(uMatType == 0 || uMatType == 1 || uMatType == 2 || uMatType == 4){',
+  '    for(int gi = 0; gi < 8; gi++){',
+  '      if(uGemAlive[gi] > 0.5){',
+  '        vec3 gd = uGemGlows[gi] - vWorld;',
+  '        float d2 = dot(gd, gd);',
+  '        if(d2 < 9.0){',
+  '          float att = 1.0 / (1.0 + d2 * 1.6);',
+  '          lit += albedo * vec3(1.0, 0.78, 0.25) * att * 0.45;',
+  '        }',
+  '      }',
+  '    }',
+  '  }',
+
+  '  if(uMatType == 3){',
+  '    // Gem self-luminous golden core shimmer',
+  '    lit += vec3(0.45, 0.30, 0.05) * (0.85 + 0.15 * sin(uTime * 4.2));',
+  '  }',
+
+  '  // Gentle distant atmospheric depth mist (keeps 200m climb sharp with epic vertigo)',
+  '  float fog = smoothstep(48.0, 265.0, dist) * 0.44;',
   '  vec3 fogCol = vec3(0.085, 0.125, 0.215);',
   '  lit = mix(lit, fogCol, fog);',
 
-  '  OUT(vec4(pow(max(acesTone(lit), vec3(0.0001)), vec3(1.0 / 2.2)), 1.0));',
+  '  vec3 mapped = pow(acesTone(lit), vec3(1.0 / 2.2));',
+  '  SET_FRAG(vec4(mapped, 1.0));',
   '}'
 ].join('\n');
 
-var FACE_VS = VS_HEAD + [
+// 3. Perspective-Correct Crisp Player Face Decal Shader
+var FACE_VS = GLSL_VS_HEAD + [
   'ATTR vec3 aPos;',
   'ATTR vec2 aUV;',
   'uniform mat4 uModel;',
   'uniform mat4 uVP;',
   'VARY vec2 vUV;',
-  'void main(){ vUV = aUV; gl_Position = uVP * uModel * vec4(aPos, 1.0); }'
+  'VARY vec3 vWorld;',
+  'void main(){',
+  '  vec4 wp = uModel * vec4(aPos, 1.0);',
+  '  vWorld = wp.xyz;',
+  '  vUV = aUV;',
+  '  gl_Position = uVP * wp;',
+  '}'
 ].join('\n');
-var FACE_FS = FS_HEAD + [
+
+var FACE_FS = GLSL_FS_HEAD + [
+  'FRAG_OUT',
   'VARY vec2 vUV;',
+  'VARY vec3 vWorld;',
   'uniform sampler2D uTex;',
-  'void main(){ vec4 c = TEX2D(uTex, vUV); if(c.a < 0.04) discard; OUT(c); }'
+  'void main(){',
+  '  vec4 c = TEX2D(uTex, vUV);',
+  '  if(c.a < 0.02) discard;',
+  '  SET_FRAG(c);',
+  '}'
 ].join('\n');
 
-function mkProg(vs, fs){
-  function cp(t, s){
-    var sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
-    if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
-    return sh;
-  }
-  var p = gl.createProgram();
-  gl.attachShader(p, cp(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, cp(gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(p);
-  return p;
-}
-var progShad = mkProg(SHAD_VS, SHAD_FS);
-var progMain = mkProg(MAIN_VS, MAIN_FS);
-var progFace = mkProg(FACE_VS, FACE_FS);
+var progShadow = createProgram(SHADOW_VS, SHADOW_FS);
+var progMain   = createProgram(MAIN_VS, MAIN_FS);
+var progFace   = createProgram(FACE_VS, FACE_FS);
 
-var sLoc = {
-  aPos: gl.getAttribLocation(progShad, 'aPos'),
-  uModel: gl.getUniformLocation(progShad, 'uModel'),
-  uLightVP: gl.getUniformLocation(progShad, 'uLightVP'),
-  uBoundsMin: gl.getUniformLocation(progShad, 'uBoundsMin'),
-  uBoundsSize: gl.getUniformLocation(progShad, 'uBoundsSize')
+// Cache all uniform & attribute locations (zero per-frame getUniformLocation calls!)
+var shLoc = {
+  aPos: gl.getAttribLocation(progShadow, 'aPos'),
+  uLightMVP: gl.getUniformLocation(progShadow, 'uLightMVP'),
+  uBoundsMin: gl.getUniformLocation(progShadow, 'uBoundsMin'),
+  uBoundsSize: gl.getUniformLocation(progShadow, 'uBoundsSize')
 };
-var mLoc = {
+var mnLoc = {
   aPos: gl.getAttribLocation(progMain, 'aPos'),
   aNrm: gl.getAttribLocation(progMain, 'aNrm'),
-  aColSlot: gl.getAttribLocation(progMain, 'aColSlot'),
+  aCol: gl.getAttribLocation(progMain, 'aCol'),
   uModel: gl.getUniformLocation(progMain, 'uModel'),
   uVP: gl.getUniformLocation(progMain, 'uVP'),
   uLightVP: gl.getUniformLocation(progMain, 'uLightVP'),
@@ -986,684 +2078,951 @@ var mLoc = {
   uCamPos: gl.getUniformLocation(progMain, 'uCamPos'),
   uLightDir: gl.getUniformLocation(progMain, 'uLightDir'),
   uShadowMap: gl.getUniformLocation(progMain, 'uShadowMap'),
-  uHasShadow: gl.getUniformLocation(progMain, 'uHasShadow'),
+  uShadowReady: gl.getUniformLocation(progMain, 'uShadowReady'),
   uMatType: gl.getUniformLocation(progMain, 'uMatType'),
   uTint: gl.getUniformLocation(progMain, 'uTint'),
+  uPlayerShadow: gl.getUniformLocation(progMain, 'uPlayerShadow'),
   uPlayerPos: gl.getUniformLocation(progMain, 'uPlayerPos'),
+  uRivalPos: gl.getUniformLocation(progMain, 'uRivalPos'),
+  uRivalActive: gl.getUniformLocation(progMain, 'uRivalActive'),
+  uGemGlows: gl.getUniformLocation(progMain, 'uGemGlows'),
+  uGemAlive: gl.getUniformLocation(progMain, 'uGemAlive'),
   uTime: gl.getUniformLocation(progMain, 'uTime')
 };
-var fLoc = {
+var fcLoc = {
   aPos: gl.getAttribLocation(progFace, 'aPos'),
-  aUV:  gl.getAttribLocation(progFace, 'aUV'),
+  aUV: gl.getAttribLocation(progFace, 'aUV'),
   uModel: gl.getUniformLocation(progFace, 'uModel'),
   uVP: gl.getUniformLocation(progFace, 'uVP'),
   uTex: gl.getUniformLocation(progFace, 'uTex')
 };
 
-// 2048x2048 Native WebGL2 Depth Shadow Map!
-var SHADOW_SZ = 2048, shadowFBO = null, shadowTex = null, hasShadow = false;
-if(isGL2){
-  try{
-    shadowTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_SZ, SHADOW_SZ, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    shadowFBO = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
-    gl.drawBuffers([gl.NONE]);
-    gl.readBuffer(gl.NONE);
-    hasShadow = (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  } catch(e){ hasShadow = false; }
+/* ==================== GEOMETRY BUILDERS ==================== */
+function makeMesh(posArr, nrmArr, colArr, idxArr){
+  var bPos = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArr), gl.STATIC_DRAW);
+  var bNrm = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bNrm);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(nrmArr), gl.STATIC_DRAW);
+  var bCol = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bCol);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colArr), gl.STATIC_DRAW);
+  var bIdx = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+  var use32 = posArr.length / 3 > 65535;
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, use32 ? new Uint32Array(idxArr) : new Uint16Array(idxArr), gl.STATIC_DRAW);
+  return {
+    bPos: bPos, bNrm: bNrm, bCol: bCol, bIdx: bIdx,
+    count: idxArr.length,
+    posType: gl.FLOAT, posNorm: false,
+    nrmType: gl.FLOAT, nrmNorm: false,
+    colType: gl.FLOAT, colNorm: false,
+    idxType: use32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+    bMin: [0,0,0], bSize: [1,1,1]
+  };
 }
 
-function makeFloatMesh(P, N, C, I){
-  var bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
-  var bN = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(N), gl.STATIC_DRAW);
-  var bC = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(C), gl.STATIC_DRAW);
-  var bI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW);
-  return { bP: bP, bN: bN, bC: bC, bI: bI, count: I.length, pType: gl.FLOAT, pNorm: false, nType: gl.FLOAT, cType: gl.FLOAT, cNorm: false, bMin: [0,0,0], bSize: [1,1,1] };
+function addFlatQuad(P, N, C, I, a, b, c, d, col){
+  var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+  var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+  var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+  var nl = Math.hypot(nx, ny, nz) || 1;
+  nx /= nl; ny /= nl; nz /= nl;
+  var base = P.length / 3;
+  var pts = [a, b, c, d];
+  for(var i = 0; i < 4; i++){
+    P.push(pts[i][0], pts[i][1], pts[i][2]);
+    N.push(nx, ny, nz);
+    C.push(col[0], col[1], col[2]);
+  }
+  I.push(base, base+1, base+2, base, base+2, base+3);
+}
+function addFlatTri(P, N, C, I, a, b, c, col){
+  var ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+  var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+  var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+  var nl = Math.hypot(nx, ny, nz) || 1;
+  nx /= nl; ny /= nl; nz /= nl;
+  var base = P.length / 3;
+  var pts = [a, b, c];
+  for(var i = 0; i < 3; i++){
+    P.push(pts[i][0], pts[i][1], pts[i][2]);
+    N.push(nx, ny, nz);
+    C.push(col[0], col[1], col[2]);
+  }
+  I.push(base, base+1, base+2);
 }
 
-// Smoothly beveled glossy collectible cube (matching final_step_31.png!)
-function makeBox(hx, hy, hz, col){
-  var P=[], N=[], C=[], I=[];
-  var faces = [
-    [[0,1,0],  [[-hx,hy,-hz],[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz]]],
-    [[0,-1,0], [[-hx,-hy,hz],[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz]]],
-    [[0,0,1],  [[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]],
-    [[0,0,-1], [[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]]],
-    [[1,0,0],  [[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]]],
-    [[-1,0,0], [[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]]]
-  ];
-  for(var f=0; f<faces.length; f++){
-    var b = P.length/3, n = faces[f][0], vs = faces[f][1];
-    for(var k=0; k<4; k++){ P.push(vs[k][0], vs[k][1], vs[k][2]); N.push(n[0], n[1], n[2]); C.push(col[0], col[1], col[2], 0); }
-    I.push(b, b+1, b+2, b, b+2, b+3);
+// Beveled / chamfered box builder — 26 crisp facets so every edge catches specular highlights!
+function createBeveledBox(hx, hy, hz, bev, col){
+  var b = Math.min(bev, hx * 0.4, hy * 0.4, hz * 0.4);
+  var ix = hx - b, iy = hy - b, iz = hz - b;
+  var P = [], N = [], C = [], I = [];
+  function quadOut(a, b2, c, d){
+    // Ensure outward normal by checking dot with quad center
+    var cx = (a[0]+b2[0]+c[0]+d[0])*0.25, cy = (a[1]+b2[1]+c[1]+d[1])*0.25, cz = (a[2]+b2[2]+c[2]+d[2])*0.25;
+    var ux = b2[0]-a[0], uy = b2[1]-a[1], uz = b2[2]-a[2];
+    var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+    var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+    if(nx*cx + ny*cy + nz*cz < 0) addFlatQuad(P, N, C, I, a, d, c, b2, col);
+    else addFlatQuad(P, N, C, I, a, b2, c, d, col);
   }
-  return makeFloatMesh(P, N, C, I);
+  function triOut(a, b2, c){
+    var cx = (a[0]+b2[0]+c[0])/3, cy = (a[1]+b2[1]+c[1])/3, cz = (a[2]+b2[2]+c[2])/3;
+    var ux = b2[0]-a[0], uy = b2[1]-a[1], uz = b2[2]-a[2];
+    var vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+    var nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+    if(nx*cx + ny*cy + nz*cz < 0) addFlatTri(P, N, C, I, a, c, b2, col);
+    else addFlatTri(P, N, C, I, a, b2, c, col);
+  }
+
+  // 6 main inset faces
+  quadOut([-ix, hy,-iz],[ ix, hy,-iz],[ ix, hy, iz],[-ix, hy, iz]); // +Y
+  quadOut([-ix,-hy,-iz],[-ix,-hy, iz],[ ix,-hy, iz],[ ix,-hy,-iz]); // -Y
+  quadOut([ hx,-iy,-iz],[ hx, iy,-iz],[ hx, iy, iz],[ hx,-iy, iz]); // +X
+  quadOut([-hx,-iy,-iz],[-hx,-iy, iz],[-hx, iy, iz],[-hx, iy,-iz]); // -X
+  quadOut([-ix,-iy, hz],[ ix,-iy, hz],[ ix, iy, hz],[-ix, iy, hz]); // +Z
+  quadOut([-ix,-iy,-hz],[-ix, iy,-hz],[ ix, iy,-hz],[ ix,-iy,-hz]); // -Z
+
+  // 12 edge bevels
+  var s1, s2;
+  for(s1 = -1; s1 <= 1; s1 += 2){
+    for(s2 = -1; s2 <= 1; s2 += 2){
+      // Parallel to X (at y=s1, z=s2)
+      quadOut([-ix, s1*hy, s2*iz],[ ix, s1*hy, s2*iz],[ ix, s1*iy, s2*hz],[-ix, s1*iy, s2*hz]);
+      // Parallel to Z (at x=s1, y=s2)
+      quadOut([ s1*hx, s2*iy,-iz],[ s1*hx, s2*iy, iz],[ s1*ix, s2*hy, iz],[ s1*ix, s2*hy,-iz]);
+      // Parallel to Y (at x=s1, z=s2)
+      quadOut([ s1*hx,-iy, s2*iz],[ s1*hx, iy, s2*iz],[ s1*ix, iy, s2*hz],[ s1*ix,-iy, s2*hz]);
+    }
+  }
+  // 8 corner bevel triangles
+  for(var sx = -1; sx <= 1; sx += 2){
+    for(var sy = -1; sy <= 1; sy += 2){
+      for(var sz = -1; sz <= 1; sz += 2){
+        triOut([sx*hx, sy*iy, sz*iz], [sx*ix, sy*hy, sz*iz], [sx*ix, sy*iy, sz*hz]);
+      }
+    }
+  }
+  return makeMesh(P, N, C, I);
 }
 
-// Faceted Golden Diamond Gem (exact v1.0 gem!)
-var gemMesh = (function(){
-  var P=[], N=[], C=[], I=[], col = rgb('#ffd24c'), r = 0.34, h = 0.56;
-  var ring = [[r,0,0],[0,0,r],[-r,0,0],[0,0,-r]];
-  function tri(a,b,c){
-    var ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2], vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
-    var nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, nl=Math.hypot(nx,ny,nz)||1;
-    var base = P.length/3;
-    [a,b,c].forEach(function(v){ P.push(v[0],v[1],v[2]); N.push(nx/nl,ny/nl,nz/nl); C.push(col[0],col[1],col[2],0); });
-    I.push(base, base+1, base+2);
-  }
-  for(var i=0;i<4;i++){
-    var a = ring[i], b = ring[(i+1)%4];
-    tri([0,h,0], b, a);
-    tri([0,-h,0], a, b);
-  }
-  return makeFloatMesh(P, N, C, I);
-})();
-
-// Architectural Atrium Room Geometry: Floor, 4 Walls (328m tall!), and Skylight Ceiling!
+// Floor, Walls, Skylight meshes
 var floorMesh = (function(){
-  var s = ROOM_HALF;
-  return makeFloatMesh([-s,0,-s, -s,0,s, s,0,s, s,0,-s], [0,1,0,0,1,0,0,1,0,0,1,0], [1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0], [0,1,2,0,2,3]);
+  var P = [], N = [], C = [], I = [];
+  addFlatQuad(P, N, C, I, [RX0,0,RZ0],[RX0,0,RZ1],[RX1,0,RZ1],[RX1,0,RZ0], [1,1,1]);
+  return makeMesh(P, N, C, I);
 })();
-var skyMesh = (function(){
-  var s = ROOM_HALF, y = ROOM_H;
-  return makeFloatMesh([-s,y,-s, s,y,-s, s,y,s, -s,y,s], [0,-1,0,0,-1,0,0,-1,0,0,-1,0], [1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0], [0,1,2,0,2,3]);
+
+var wallMesh = (function(){
+  var P = [], N = [], C = [], I = [];
+  // Inward-facing walls
+  addFlatQuad(P, N, C, I, [RX0,0,RZ0],[RX1,0,RZ0],[RX1,RY1,RZ0],[RX0,RY1,RZ0], [1,1,1]); // back (-Z)
+  addFlatQuad(P, N, C, I, [RX1,0,RZ1],[RX0,0,RZ1],[RX0,RY1,RZ1],[RX1,RY1,RZ1], [1,1,1]); // far (+Z)
+  addFlatQuad(P, N, C, I, [RX0,0,RZ1],[RX0,0,RZ0],[RX0,RY1,RZ0],[RX0,RY1,RZ1], [1,1,1]); // right (-X)
+  addFlatQuad(P, N, C, I, [RX1,0,RZ0],[RX1,0,RZ1],[RX1,RY1,RZ1],[RX1,RY1,RZ0], [1,1,1]); // left (+X)
+  return makeMesh(P, N, C, I);
 })();
-var wallsMesh = (function(){
-  var s = ROOM_HALF, h = ROOM_H, P=[], N=[], C=[], I=[];
-  function quad(n, vs){
-    var b = P.length/3;
-    vs.forEach(function(v){ P.push(v[0],v[1],v[2]); N.push(n[0],n[1],n[2]); C.push(1,1,1,0); });
-    I.push(b,b+1,b+2,b,b+2,b+3);
+
+var skylightMesh = (function(){
+  var P = [], N = [], C = [], I = [];
+  addFlatQuad(P, N, C, I, [RX0,RY1,RZ0],[RX1,RY1,RZ0],[RX1,RY1,RZ1],[RX0,RY1,RZ1], [1,1,1]);
+  return makeMesh(P, N, C, I);
+})();
+
+// Platform meshes (one beveled mesh per box, positioned in world space)
+var platformMeshes = boxes.map(function(b){
+  var cy = (b.y0 + b.y1) * 0.5, hy = (b.y1 - b.y0) * 0.5;
+  var m = createBeveledBox(b.hw, hy, b.hd, 0.085, b.col);
+  var mdl = mat4Identity();
+  mdl[12] = b.x; mdl[13] = cy; mdl[14] = b.z;
+  return { mesh: m, model: mdl };
+});
+
+// Player, AI Rival & Tower Enemy beveled cube meshes
+var playerMesh = createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#2ee6c8'));
+var rivalMesh  = createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#ff476c'));
+var enemyMeshes = [
+  createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#9b4dff')), // 0: Patroller
+  createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#ff7b1c')), // 1: Hopper
+  createBeveledBox(HALF, HALF, HALF, 0.08, rgb('#d9264e'))  // 2: Orbit Drone
+];
+
+// Gem faceted octahedron mesh (sharp crisp diamond facets)
+var gemMesh = (function(){
+  var V = [[0,0.44,0],[0.31,0,0],[0,0,0.31],[-0.31,0,0],[0,0,-0.31],[0,-0.44,0]];
+  var F = [[0,2,1],[0,3,2],[0,4,3],[0,1,4],[5,1,2],[5,2,3],[5,3,4],[5,4,1]];
+  var P = [], N = [], C = [], I = [], col = rgb('#ffd858');
+  for(var i = 0; i < F.length; i++){
+    var f = F[i];
+    addFlatTri(P, N, C, I, V[f[0]], V[f[1]], V[f[2]], col);
   }
-  quad([0,0,1],  [[-s,0,-s],[s,0,-s],[s,h,-s],[-s,h,-s]]);
-  quad([0,0,-1], [[s,0,s],[-s,0,s],[-s,h,s],[s,h,s]]);
-  quad([1,0,0],  [[-s,0,s],[-s,0,-s],[-s,h,-s],[-s,h,s]]);
-  quad([-1,0,0], [[s,0,-s],[s,0,s],[s,h,s],[s,h,-s]]);
-  return makeFloatMesh(P, N, C, I);
+  return makeMesh(P, N, C, I);
 })();
 
-var playerMesh = makeBox(HALF, HALF, HALF, rgb('#2ee6c8'));
-var partMesh   = makeBox(0.5, 0.5, 0.5, [1, 1, 1]);
+// Crisp 3D octahedron particle mesh
+var partMesh = (function(){
+  var V = [[0,1,0],[0.78,0,0],[0,0,0.78],[-0.78,0,0],[0,0,-0.78],[0,-1,0]];
+  var F = [[0,2,1],[0,3,2],[0,4,3],[0,1,4],[5,1,2],[5,2,3],[5,3,4],[5,4,1]];
+  var P = [], N = [], C = [], I = [];
+  for(var i = 0; i < F.length; i++){
+    var f = F[i];
+    addFlatTri(P, N, C, I, V[f[0]], V[f[1]], V[f[2]], [1,1,1]);
+  }
+  return makeMesh(P, N, C, I);
+})();
 
+// Player front face decal quad (perspective-correct UV on local -Z face)
 var faceQuad = (function(){
-  var s = 0.44, z = HALF + 0.008;
-  var bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-s,-s,z, s,-s,z, s,s,z, -s,s,z]), gl.STATIC_DRAW);
-  var bu = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bu); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,1, 1,1, 1,0, 0,0]), gl.STATIC_DRAW);
-  var bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0,1,2,0,2,3]), gl.STATIC_DRAW);
+  var r = HALF - 0.075;
+  var z = -HALF - 0.004;
+  // On local -Z face viewed from -Z looking +Z: +X is viewer's LEFT (u=0), -X is viewer's RIGHT (u=1)
+  var pos = new Float32Array([
+     r,  r, z,
+    -r,  r, z,
+    -r, -r, z,
+     r, -r, z
+  ]);
+  var uv = new Float32Array([
+    0, 0,
+    1, 0,
+    1, 1,
+    0, 1
+  ]);
+  var idx = new Uint16Array([0, 2, 1, 0, 3, 2]);
+  var bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+  var bu = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bu); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+  var bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
   return { bp: bp, bu: bu, bi: bi };
 })();
-var faceTextures = [0, 1].map(function(e){
-  var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, makeFaceCanvas(e));
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+
+/* ==================== ULTRA-CRISP 512x512 PROCEDURAL FACE TEXTURES ==================== */
+function makeFaceTex(expr){
+  var S = 512;
+  var c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var g = c.getContext('2d');
+  g.clearRect(0, 0, S, S);
+
+  // Subtle rosy cheeks
+  function cheek(cx, cy){
+    var gr = g.createRadialGradient(cx, cy, 4, cx, cy, 44);
+    gr.addColorStop(0, 'rgba(255,115,130,0.34)');
+    gr.addColorStop(1, 'rgba(255,115,130,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(cx, cy, 44, 0, Math.PI * 2); g.fill();
+  }
+  cheek(112, 315); cheek(400, 315);
+
+  var lx = 178, rx = 334, ey = 228;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  function drawOpenEye(cx, cy, ryScale, pupilR){
+    g.save();
+    g.translate(cx, cy);
+    g.scale(1, ryScale);
+    // Crisp dark rim + white sclera
+    g.fillStyle = '#0c1826';
+    g.beginPath(); g.ellipse(0, 0, 56, 62, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.ellipse(0, 0, 48, 54, 0, 0, Math.PI * 2); g.fill();
+    // Dark pupil
+    g.fillStyle = '#0e1928';
+    g.beginPath(); g.arc(0, 5, pupilR, 0, Math.PI * 2); g.fill();
+    // Glossy dual catchlights
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.arc(-11, -9, pupilR * 0.36, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(11, 13, pupilR * 0.17, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+
+  if(expr === 0){ // Idle: bright expressive eyes + neat smile
+    drawOpenEye(lx, ey, 1.0, 26);
+    drawOpenEye(rx, ey, 1.0, 26);
+    g.strokeStyle = '#0c1826'; g.lineWidth = 17;
+    g.beginPath(); g.arc(256, 300, 52, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
+  } else if(expr === 1){ // Half-blink
+    drawOpenEye(lx, ey + 6, 0.42, 22);
+    drawOpenEye(rx, ey + 6, 0.42, 22);
+    g.strokeStyle = '#0c1826'; g.lineWidth = 17;
+    g.beginPath(); g.arc(256, 300, 50, 0.24 * Math.PI, 0.76 * Math.PI); g.stroke();
+  } else if(expr === 2){ // Closed blink
+    g.strokeStyle = '#0c1826'; g.lineWidth = 18;
+    g.beginPath(); g.arc(lx, ey + 8, 42, 0.14 * Math.PI, 0.86 * Math.PI); g.stroke();
+    g.beginPath(); g.arc(rx, ey + 8, 42, 0.14 * Math.PI, 0.86 * Math.PI); g.stroke();
+    g.lineWidth = 16;
+    g.beginPath(); g.arc(256, 302, 48, 0.24 * Math.PI, 0.76 * Math.PI); g.stroke();
+  } else if(expr === 3){ // Grin (landing / gem pickup): happy ^ ^ eyes + open D grin
+    g.strokeStyle = '#0c1826'; g.lineWidth = 20;
+    g.beginPath(); g.arc(lx, ey + 20, 44, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+    g.beginPath(); g.arc(rx, ey + 20, 44, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+    // Open happy mouth
+    g.fillStyle = '#0c1826';
+    g.beginPath();
+    g.moveTo(192, 312); g.lineTo(320, 312);
+    g.arc(256, 312, 64, 0, Math.PI);
+    g.closePath(); g.fill();
+    g.fillStyle = '#ff6b81';
+    g.beginPath(); g.ellipse(256, 356, 34, 16, 0, 0, Math.PI * 2); g.fill();
+  } else { // Surprised (jumping): wide bright eyes + cute 'o' mouth
+    drawOpenEye(lx, ey - 8, 1.08, 22);
+    drawOpenEye(rx, ey - 8, 1.08, 22);
+    g.fillStyle = '#0c1826';
+    g.beginPath(); g.ellipse(256, 340, 26, 32, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ff6b81';
+    g.beginPath(); g.ellipse(256, 352, 14, 11, 0, 0, Math.PI * 2); g.fill();
+  }
+
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  return t;
+  if(extAniso) gl.texParameterf(gl.TEXTURE_2D, extAniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+  return tex;
+}
+var faceTextures = [0, 1, 2, 3, 4].map(makeFaceTex);
+
+// 512x512 Procedural Rival AI Face Textures (0=determined, 1=smug grin, 2=surprised jump)
+function makeRivalFaceTex(expr){
+  var S = 512;
+  var c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var g = c.getContext('2d');
+  g.clearRect(0, 0, S, S);
+  var lx = 178, rx = 334, ey = 232;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  function rivalEye(cx, cy, pupilR){
+    g.fillStyle = '#120c18';
+    g.beginPath(); g.ellipse(cx, cy, 54, 58, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff5f7';
+    g.beginPath(); g.ellipse(cx, cy, 46, 50, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#140c1a';
+    g.beginPath(); g.arc(cx, cy + 4, pupilR, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.arc(cx - 10, cy - 8, pupilR * 0.36, 0, Math.PI * 2); g.fill();
+  }
+
+  if(expr === 1){ // Triumphant / smug grin
+    g.strokeStyle = '#120c18'; g.lineWidth = 20;
+    g.beginPath(); g.arc(lx, ey + 18, 42, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+    g.beginPath(); g.arc(rx, ey + 18, 42, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke();
+    g.fillStyle = '#120c18';
+    g.beginPath();
+    g.moveTo(192, 314); g.lineTo(320, 314);
+    g.arc(256, 314, 64, 0, Math.PI);
+    g.closePath(); g.fill();
+    g.fillStyle = '#ffd166';
+    g.beginPath(); g.ellipse(256, 358, 32, 14, 0, 0, Math.PI * 2); g.fill();
+  } else if(expr === 2){ // Surprised mid-jump
+    rivalEye(lx, ey - 6, 22);
+    rivalEye(rx, ey - 6, 22);
+    g.fillStyle = '#120c18';
+    g.beginPath(); g.ellipse(256, 344, 24, 30, 0, 0, Math.PI * 2); g.fill();
+  } else { // Determined competitive racer eyes + angled eyebrows + confident smirk
+    rivalEye(lx, ey, 25);
+    rivalEye(rx, ey, 25);
+    // Furrowed competitive brows
+    g.strokeStyle = '#120c18'; g.lineWidth = 22;
+    g.beginPath(); g.moveTo(126, 160); g.lineTo(222, 186); g.stroke();
+    g.beginPath(); g.moveTo(386, 160); g.lineTo(290, 186); g.stroke();
+    // Confident smirk
+    g.lineWidth = 17;
+    g.beginPath(); g.moveTo(206, 340); g.quadraticCurveTo(264, 366, 318, 326); g.stroke();
+  }
+
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if(extAniso) gl.texParameterf(gl.TEXTURE_2D, extAniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+  return tex;
+}
+var rivalFaceTextures = [0, 1, 2].map(makeRivalFaceTex);
+
+// 512x512 Procedural Angry Tower Enemy Face Texture (glowing yellow eyes + zigzag fangs)
+var enemyFaceTex = (function makeEnemyFaceTex(){
+  var S = 512;
+  var c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  var g = c.getContext('2d');
+  g.clearRect(0, 0, S, S);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  // Slanted menacing eyes with glowing golden-yellow sclera
+  function angryEye(cx, cy, dir){
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(dir * 0.24);
+    g.fillStyle = '#12081a';
+    g.beginPath(); g.ellipse(0, 0, 56, 42, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffe55c';
+    g.beginPath(); g.ellipse(0, 2, 46, 32, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#160820';
+    g.beginPath(); g.arc(0, 4, 18, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.arc(-7, -4, 7, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+  angryEye(172, 224, 1);
+  angryEye(340, 224, -1);
+
+  // Heavy angry eyebrows
+  g.strokeStyle = '#12081a'; g.lineWidth = 26;
+  g.beginPath(); g.moveTo(106, 152); g.lineTo(228, 198); g.stroke();
+  g.beginPath(); g.moveTo(406, 152); g.lineTo(284, 198); g.stroke();
+
+  // Jagged chomper mouth with sharp white fangs
+  g.fillStyle = '#12081a';
+  g.beginPath();
+  if(g.roundRect) g.roundRect(148, 306, 216, 74, 24); else g.rect(148, 306, 216, 74);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  for(var f = 0; f < 4; f++){
+    var fx = 166 + f * 46;
+    g.beginPath();
+    g.moveTo(fx, 308); g.lineTo(fx + 20, 344); g.lineTo(fx + 40, 308);
+    g.closePath(); g.fill();
+  }
+
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if(extAniso) gl.texParameterf(gl.TEXTURE_2D, extAniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+  return tex;
+})();
+
+/* ==================== STATIC 2048x2048 SHADOW MAP ==================== */
+var SHADOW_SIZE = 2048;
+var shadowFBO = gl.createFramebuffer();
+var shadowTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW_SIZE, SHADOW_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+var shadowDepthRB = gl.createRenderbuffer();
+gl.bindRenderbuffer(gl.RENDERBUFFER, shadowDepthRB);
+gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW_SIZE, SHADOW_SIZE);
+
+gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shadowTex, 0);
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, shadowDepthRB);
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+// Zone-sliding tight ortho shadow frustum — razor-sharp 2048x2048 PCF shadows at EVERY altitude from 0m to 200m!
+var lightVP = new Float32Array(16);
+var currentShadowZone = -1;
+
+function computeLightVP(yMin, yMax){
+  var yc = (yMin + yMax) * 0.5;
+  var center = [TOWER_X, yc, TOWER_Z - 8];
+  var eye = [center[0] + LIGHT_DIR[0]*150, center[1] + LIGHT_DIR[1]*150, center[2] + LIGHT_DIR[2]*150];
+  var lv = mat4LookAt(new Float32Array(16), eye, center, [0, 1, 0]);
+  var xs = [-32, 32], ys = [yMin, yMax], zs = [-10, 72];
+  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
+  for(var i = 0; i < 2; i++) for(var j = 0; j < 2; j++) for(var k = 0; k < 2; k++){
+    var x = xs[i], y = ys[j], z = zs[k];
+    var vx = lv[0]*x + lv[4]*y + lv[8]*z + lv[12];
+    var vy = lv[1]*x + lv[5]*y + lv[9]*z + lv[13];
+    var vz = lv[2]*x + lv[6]*y + lv[10]*z + lv[14];
+    if(vx < minX) minX = vx; if(vx > maxX) maxX = vx;
+    if(vy < minY) minY = vy; if(vy > maxY) maxY = vy;
+    if(vz < minZ) minZ = vz; if(vz > maxZ) maxZ = vz;
+  }
+  var lp = mat4Ortho(new Float32Array(16), minX - 1, maxX + 1, minY - 1, maxY + 1, -maxZ - 6, -minZ + 6);
+  mat4Mul(lightVP, lp, lv);
+}
+computeLightVP(0, 82);
+
+function makeTierMat(yOff, deg, sc){
+  sc = sc || 1.0;
+  var rad = deg * Math.PI / 180;
+  var c = Math.cos(rad), s = Math.sin(rad);
+  // M = T(TOWER_X, yOff, TOWER_Z) * Ry(rad) * S(sc) * T(-ORIG_TX, 0, -ORIG_TZ)
+  var m = mat4Identity();
+  m[0] = sc * c;  m[2] = -sc * s;
+  m[5] = sc;
+  m[8] = sc * s;  m[10] = sc * c;
+  m[12] = TOWER_X - sc * (c * ORIG_TX + s * ORIG_TZ);
+  m[13] = yOff;
+  m[14] = TOWER_Z - sc * (-s * ORIG_TX + c * ORIG_TZ);
+  return m;
+}
+var towerTierMats = TOWER_TIERS.map(function(t){
+  var sc = t.scale || 1.8;
+  return { yOff: t.yOff, deg: t.deg, scale: sc, height: 60.5 * sc, mat: makeTierMat(t.yOff, t.deg, sc) };
 });
 
-/* ==================== LOAD SCULTA TRASH PARKOUR BUNDLE (46.5 KB!) ==================== */
-var trashMeshes = {};
-async function loadTrashPack(){
-  try{
-    var resp = await fetch((IN_SUB ? '../' : '') + 'assets/trash-parkour.twz');
-    var rawBuf = await resp.arrayBuffer();
-    var head = new Uint8Array(rawBuf, 0, 2);
-    var buf = rawBuf;
-    if(head[0] === 0x1f && head[1] === 0x8b && typeof DecompressionStream !== 'undefined'){
-      var ds = new DecompressionStream('gzip');
-      buf = await new Response(new Blob([rawBuf]).stream().pipeThrough(ds)).arrayBuffer();
-    }
-    var dv = new DataView(buf), u8 = new Uint8Array(buf);
-    var off = 4; // 'TPK1'
-    var count = dv.getUint32(off, true); off += 4;
-    for(var i = 0; i < count; i++){
-      var nlen = u8[off++];
-      var name = '';
-      for(var k = 0; k < nlen; k++) name += String.fromCharCode(u8[off++]);
-      var nv = dv.getUint32(off, true); off += 4;
-      var ni = dv.getUint32(off, true); off += 4;
-      var bMin = [dv.getFloat32(off, true), dv.getFloat32(off+4, true), dv.getFloat32(off+8, true)]; off += 12;
-      var bSize = [dv.getFloat32(off, true), dv.getFloat32(off+4, true), dv.getFloat32(off+8, true)]; off += 12;
+var towerMesh = null;
+var shadowReady = 0.0;
+var tmpMat = new Float32Array(16);
 
-      var qpos = new Uint16Array(buf.slice(off, off + nv * 6)); off += nv * 6;
-      var nrm  = new Int8Array(buf.slice(off, off + nv * 3));   off += nv * 3;
-      var col  = new Uint8Array(buf.slice(off, off + nv * 4));  off += nv * 4;
-      var idx  = new Uint16Array(buf.slice(off, off + ni * 2)); off += ni * 2;
+function bakeStaticShadowMap(zoneIdx){
+  if(zoneIdx == null) zoneIdx = 0;
+  currentShadowZone = zoneIdx;
+  var yMin = Math.max(0, zoneIdx * 52 - 8);
+  var yMax = yMin + 86;
+  computeLightVP(yMin, yMax);
 
-      var bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, qpos, gl.STATIC_DRAW);
-      var bN = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
-      var bC = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.bufferData(gl.ARRAY_BUFFER, col, gl.STATIC_DRAW);
-      var bI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-      trashMeshes[name] = {
-        bP: bP, bN: bN, bC: bC, bI: bI, count: ni,
-        pType: gl.UNSIGNED_SHORT, pNorm: true, nType: gl.BYTE, cType: gl.UNSIGNED_BYTE, cNorm: true,
-        bMin: bMin, bSize: bSize
-      };
-    }
-  } catch(e){
-    console.error('Failed loading trash-parkour.twz:', e);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+  gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+  gl.clearColor(1, 1, 1, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  gl.useProgram(progShadow);
+  gl.enableVertexAttribArray(shLoc.aPos);
+  if(mnLoc.aNrm >= 0) gl.disableVertexAttribArray(mnLoc.aNrm);
+  if(mnLoc.aCol >= 0) gl.disableVertexAttribArray(mnLoc.aCol);
+
+  function drawShadowMesh(m, modelMat, doubleSided){
+    if(doubleSided) gl.disable(gl.CULL_FACE); else { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+    mat4Mul(tmpMat, lightVP, modelMat);
+    gl.uniformMatrix4fv(shLoc.uLightMVP, false, tmpMat);
+    gl.uniform3fv(shLoc.uBoundsMin, m.bMin);
+    gl.uniform3fv(shLoc.uBoundsSize, m.bSize);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.bPos);
+    gl.vertexAttribPointer(shLoc.aPos, 3, m.posType, m.posNorm, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bIdx);
+    gl.drawElements(gl.TRIANGLES, m.count, m.idxType, 0);
   }
-  document.getElementById('ldr').classList.add('off');
-}
 
-/* ==================== PHYSICS (PURE ONLY-UP CLIMB!) ==================== */
-function surfaceAt(x, z, footY){
-  var best = 0, bestPlat = null;
-  for(var i = 0; i < plats.length; i++){
-    var b = plats[i];
-    if(x + HALF > b.x - b.hw && x - HALF < b.x + b.hw && z + HALF > b.z - b.hd && z - HALF < b.z + b.hd){
-      if(b.y <= footY + 0.36 && b.y > best){ best = b.y; bestPlat = b; }
+  for(var i = 0; i < platformMeshes.length; i++){
+    var pm = platformMeshes[i];
+    if(pm.y1 >= yMin - 4 && pm.y0 <= yMax + 4){
+      drawShadowMesh(pm.mesh, pm.model, false);
     }
   }
-  return { y: best, plat: bestPlat };
-}
-function overlapsPlat(b, x, y, z){
-  return (x + HALF > b.x - b.hw && x - HALF < b.x + b.hw &&
-          z + HALF > b.z - b.hd && z - HALF < b.z + b.hd &&
-          y - HALF < b.y - 0.02 && y + HALF > (b.y - b.thick) + 0.02);
-}
-
-var simTime = 0, faceHappyT = 0, fireworkT = 0;
-function step(dt){
-  simTime += dt;
-  var p = G.p;
-  if(faceHappyT > 0) faceHappyT = Math.max(0, faceHappyT - dt);
-
-  // Move floating trash platforms smoothly
-  for(var mi = 0; mi < plats.length; mi++){
-    var pl = plats[mi];
-    if(pl.moveAxis === 't'){
-      var ox = pl.x, oz = pl.z;
-      var s = Math.sin(simTime * pl.moveSpd + pl.movePh) * pl.moveAmp;
-      pl.x = pl.bx + pl.moveDirX * s;
-      pl.z = pl.bz + pl.moveDirZ * s;
-      pl.dx = pl.x - ox;
-      pl.dz = pl.z - oz;
-    }
-  }
-
-  // Carry player cleanly on moving trash platforms
-  if(p.grounded && G.standPlat){
-    p.x += G.standPlat.dx;
-    p.z += G.standPlat.dz;
-  }
-
-  var ix = input.kx + input.sx, iz = input.kz + input.sy;
-  var mag = Math.hypot(ix, iz);
-  if(mag > 1){ ix /= mag; iz /= mag; }
-  if((mag > 0.05 || input.jumpBuf > 0) && !G.started && !G.won) G.started = true;
-  if(G.started && !G.won){
-    G.time += dt;
-    elTime.textContent = G.time.toFixed(1) + 's';
-  }
-
-  var cy = Math.cos(camYaw), sy = Math.sin(camYaw);
-  var wx = ix * cy + iz * sy;
-  var wz = -ix * sy + iz * cy;
-
-  var accel = p.grounded ? 14.5 : 7.0;
-  var k = Math.min(1, accel * dt);
-  p.vx += (wx * SPEED - p.vx) * k;
-  p.vz += (wz * SPEED - p.vz) * k;
-
-  if(input.jumpBuf > 0){
-    if(p.grounded || input.coyote > 0){
-      p.vy = JUMP1; p.grounded = false; p.jumps = 1; input.jumpBuf = 0; input.coyote = 0;
-      G.standPlat = null;
-      p.sy = 1.24; p.sxz = 0.85; sfxJump(false);
-      puff(p.x, p.y - HALF + 0.05, p.z, 6, [0.95, 0.97, 1.0], 0.8, 0.7);
-    } else if(p.jumps < 2){
-      p.vy = JUMP2; p.jumps = 2; input.jumpBuf = 0;
-      p.sy = 1.20; p.sxz = 0.88; sfxJump(true);
-      puff(p.x, p.y - 0.1, p.z, 10, [0.35, 0.96, 0.86], 1.2, 0.8);
-    }
-  }
-  if(input.jumpBuf > 0) input.jumpBuf -= dt;
-  if(input.coyote > 0) input.coyote -= dt;
-
-  p.vy -= GRAV * dt;
-  var prevY = p.y;
-  p.y += p.vy * dt;
-
-  var sInfo = surfaceAt(p.x, p.z, prevY - HALF + 0.06);
-  var surf = sInfo.y, splat = sInfo.plat;
-  if(p.vy <= 0 && p.y - HALF <= surf){
-    if(splat && splat.isBounce){
-      // Springy Glowing Teal Trash Can Lid Boost (+5.8m + double-jump = 7.7m)!
-      p.y = surf + HALF;
-      p.vy = 16.4;
-      p.grounded = false; p.jumps = 1; G.standPlat = null;
-      p.sy = 1.38; p.sxz = 0.76; faceHappyT = 1.0;
-      sfxBounce();
-      puff(p.x, surf + 0.08, p.z, 18, [0.22, 0.96, 0.84], 1.8, 1.5);
-    } else {
-      p.y = surf + HALF; p.vy = 0;
-      if(!p.grounded){ p.sy = 0.76; p.sxz = 1.14; }
-      p.grounded = true; p.jumps = 0; input.coyote = 0;
-      G.standPlat = splat;
-
-      if(splat && splat.cpIdx >= 0){
-        var cp = checkpoints[splat.cpIdx];
-        if(splat.cpIdx > G.curCP || !cp.claimed){
-          cp.claimed = true;
-          if(splat.cpIdx > G.curCP) G.curCP = splat.cpIdx;
-          elCPLbl.textContent = cp.alt + 'm';
-          faceHappyT = 1.8;
-          if(cp.isSummit && !G.won){
-            G.won = true;
-            fireworkT = 8.0;
-            sfxWin();
-            showToast('👑 300m TRASH SUMMIT REACHED!');
-            elWinStats.textContent = 'Climbed 300.0m in ' + G.time.toFixed(1) + 's · Gems: ' + G.gemsGot + '/' + gems.length;
-            setTimeout(function(){ elWin.classList.add('on'); }, 900);
-          } else {
-            sfxCheckpoint();
-            showToast('🚩 CHECKPOINT ' + cp.alt + 'm! (Press C anytime)');
-            puff(p.x, p.y + 0.4, p.z, 22, [1.0, 0.84, 0.28], 1.9, 1.6);
-          }
-        }
+  if(towerMesh){
+    for(var ti = 0; ti < towerTierMats.length; ti++){
+      var tm = towerTierMats[ti];
+      if(tm.yOff + tm.height >= yMin - 4 && tm.yOff <= yMax + 4){
+        drawShadowMesh(towerMesh, tm.mat, true);
       }
     }
-  } else {
-    if(p.grounded){ input.coyote = 0.12; p.grounded = false; G.standPlat = null; }
   }
 
-  // Horizontal collisions against trash objects & atrium walls
-  p.x += p.vx * dt;
-  for(var i = 0; i < plats.length; i++){
-    var bx = plats[i];
-    if(overlapsPlat(bx, p.x, p.y, p.z)){
-      var dyX = bx.y - (p.y - HALF);
-      if(dyX > 0 && dyX <= 0.28 && p.vy <= 1.0) p.y = bx.y + HALF;
-      else { p.x = p.vx > 0 ? bx.x - bx.hw - HALF : bx.x + bx.hw + HALF; p.vx = 0; }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, cv.width, cv.height);
+  shadowReady = 1.0;
+}
+
+// Tag initial arena platformMeshes with vertical bounds for zone shadow culling
+for(var pmi = 0; pmi < platformMeshes.length; pmi++){
+  platformMeshes[pmi].y0 = boxes[pmi].y0;
+  platformMeshes[pmi].y1 = boxes[pmi].y1;
+}
+
+/* ==================== LOAD OPTIMIZED BINARY TOWER MESH & GIANT 208M LAYOUT ==================== */
+var ID_MAT = mat4Identity();
+
+function rotateCollider90(c, yOff, deg, sc){
+  sc = sc || 1.0;
+  var x = c[0], z = c[1], hw = c[2] * sc, hd = c[3] * sc, y0 = c[4] * sc, y1 = c[5] * sc;
+  var dx = (x - ORIG_TX) * sc, dz = (z - ORIG_TZ) * sc;
+  var nx = TOWER_X + dx, nz = TOWER_Z + dz, nhw = hw, nhd = hd;
+  if(deg === 90){ nx = TOWER_X + dz; nz = TOWER_Z - dx; nhw = hd; nhd = hw; }
+  else if(deg === 180){ nx = TOWER_X - dx; nz = TOWER_Z - dz; }
+  else if(deg === 270){ nx = TOWER_X - dz; nz = TOWER_Z + dx; nhw = hd; nhd = hw; }
+  var ny0 = y0 + yOff, ny1 = y1 + yOff;
+  return { x: nx, z: nz, hw: nhw, hd: nhd, y0: ny0, y1: ny1, oneWay: (ny1 - ny0) < 0.72 * sc };
+}
+
+async function loadTowerAssets(){
+  try{
+    var resArr = await Promise.all([
+      fetch('assets/tower.twz'),
+      fetch('assets/tower-v24-single.json')
+    ]);
+    var meshResp = resArr[0], colResp = resArr[1];
+    if(colResp.ok){
+      var colData = await colResp.json();
+      if(colData.summitY) SUMMIT_Y = colData.summitY;
+      if(Array.isArray(colData.origPivot)){ ORIG_TX = colData.origPivot[0]; ORIG_TZ = colData.origPivot[1]; }
+      if(Array.isArray(colData.newPivot)){ TOWER_X = colData.newPivot[0]; TOWER_Z = colData.newPivot[1]; }
+      if(Array.isArray(colData.towerTiers) && colData.towerTiers.length){
+        TOWER_TIERS = colData.towerTiers;
+        towerTierMats = TOWER_TIERS.map(function(t){
+          var sc = t.scale || 1.8;
+          return { yOff: t.yOff, deg: t.deg, scale: sc, height: 60.5 * sc, mat: makeTierMat(t.yOff, t.deg, sc) };
+        });
+      }
+      var baseCols = colData.baseColliders || colData.colliders || [];
+      towerColliders = [];
+      for(var ti = 0; ti < TOWER_TIERS.length; ti++){
+        var tr = TOWER_TIERS[ti];
+        for(var ci = 0; ci < baseCols.length; ci++){
+          towerColliders.push(rotateCollider90(baseCols[ci], tr.yOff, tr.deg, tr.scale || 1.8));
+        }
+      }
+      // Build beveled 3D sky-blocks spiraling up to the 208.0m Golden Summit Platform!
+      var skyCols = [];
+      if(Array.isArray(colData.skyBlocks)){
+        for(var si = 0; si < colData.skyBlocks.length; si++){
+          var sb = colData.skyBlocks[si];
+          var colRGB = rgb(sb.col || '#478ef0');
+          var obj = { x: sb.x, z: sb.z, hw: sb.hw, hd: sb.hd, y0: sb.y0, y1: sb.y1, col: colRGB, oneWay: false };
+          skyCols.push(obj);
+          var cy = (sb.y0 + sb.y1) * 0.5, hy = (sb.y1 - sb.y0) * 0.5;
+          var bm = createBeveledBox(sb.hw, hy, sb.hd, 0.095, colRGB);
+          var mdl = mat4Identity();
+          mdl[12] = sb.x; mdl[13] = cy; mdl[14] = sb.z;
+          platformMeshes.push({ mesh: bm, model: mdl, y0: sb.y0, y1: sb.y1 });
+        }
+      }
+      colliders = boxes.concat(skyCols, towerColliders);
+      rebuildColliderBuckets();
+      if(Array.isArray(colData.towerGems) && colData.towerGems.length){
+        TOWER_GEM_POS = colData.towerGems;
+        if(!G.started && G.collected === 0){
+          G.gems = buildGems();
+          elGtot.textContent = G.gems.length;
+        }
+      }
+      if(Array.isArray(colData.raceRoute) && colData.raceRoute.length >= 2){
+        RACE_ROUTE = colData.raceRoute;
+      }
+      buildEnemySpawns(colData.skyBlocks, RACE_ROUTE);
     }
-  }
-  p.z += p.vz * dt;
-  for(var i = 0; i < plats.length; i++){
-    var bz = plats[i];
-    if(overlapsPlat(bz, p.x, p.y, p.z)){
-      var dyZ = bz.y - (p.y - HALF);
-      if(dyZ > 0 && dyZ <= 0.28 && p.vy <= 1.0) p.y = bz.y + HALF;
-      else { p.z = p.vz > 0 ? bz.z - bz.hd - HALF : bz.z + bz.hd + HALF; p.vz = 0; }
+    if(meshResp.ok && extUint){
+      var rawBuf = await meshResp.arrayBuffer();
+      var head = new Uint8Array(rawBuf, 0, 2);
+      var buf = rawBuf;
+      if(head[0] === 0x1f && head[1] === 0x8b && typeof DecompressionStream !== 'undefined'){
+        var ds = new DecompressionStream('gzip');
+        buf = await new Response(new Blob([rawBuf]).stream().pipeThrough(ds)).arrayBuffer();
+      }
+      var dv = new DataView(buf);
+      var nv = dv.getUint32(4, true);
+      var nf = dv.getUint32(8, true);
+      var minx = dv.getFloat32(12, true), miny = dv.getFloat32(16, true), minz = dv.getFloat32(20, true);
+      var maxx = dv.getFloat32(24, true), maxy = dv.getFloat32(28, true), maxz = dv.getFloat32(32, true);
+      var off = 36;
+      var qpos = new Uint16Array(buf, off, nv * 3); off += nv * 6;
+      var nrm  = new Int8Array(buf, off, nv * 3);   off += nv * 3;
+      var col  = new Uint8Array(buf, off, nv * 3);  off += nv * 3;
+      var idx  = new Uint32Array(buf, off, nf * 3);
+
+      var bPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, qpos, gl.STATIC_DRAW);
+      var bNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bNrm); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.STATIC_DRAW);
+      var bCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferData(gl.ARRAY_BUFFER, col, gl.STATIC_DRAW);
+      var bIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+
+      towerMesh = {
+        bPos: bPos, bNrm: bNrm, bCol: bCol, bIdx: bIdx,
+        count: nf * 3,
+        posType: gl.UNSIGNED_SHORT, posNorm: true,
+        nrmType: gl.BYTE, nrmNorm: true,
+        colType: gl.UNSIGNED_BYTE, colNorm: true,
+        idxType: gl.UNSIGNED_INT,
+        bMin: [minx, miny, minz],
+        bSize: [(maxx - minx) || 1, (maxy - miny) || 1, (maxz - minz) || 1]
+      };
     }
+  } catch(err){
+    console.error('Tower asset load error:', err);
   }
-
-  // Keep player inside the 56m x 56m atrium walls
-  var lim = ROOM_HALF - HALF - 0.1;
-  p.x = Math.max(-lim, Math.min(lim, p.x));
-  p.z = Math.max(-lim, Math.min(lim, p.z));
-
-  p.sy += (1 - p.sy) * Math.min(1, dt * 12);
-  p.sxz += (1 - p.sxz) * Math.min(1, dt * 12);
-  p.tiltX += (p.vz * 0.015 - p.tiltX) * Math.min(1, dt * 10);
-  p.tiltZ += (-p.vx * 0.015 - p.tiltZ) * Math.min(1, dt * 10);
-
-  if(Math.hypot(p.vx, p.vz) > 0.35){
-    var want = Math.atan2(p.vx, p.vz), d = want - p.yaw;
-    while(d > Math.PI) d -= 6.283185;
-    while(d < -Math.PI) d += 6.283185;
-    p.yaw += d * Math.min(1, dt * 12);
-  }
-
-  // Collect golden diamond gems!
-  for(var gi = 0; gi < gems.length; gi++){
-    var gm = gems[gi];
-    if(!gm.alive) continue;
-    if(Math.hypot(p.x - gm.x, p.y - gm.y, p.z - gm.z) < 1.15){
-      gm.alive = false;
-      G.gemsGot++;
-      elGCur.textContent = G.gemsGot;
-      faceHappyT = 1.1;
-      sfxGem();
-      puff(gm.x, gm.y, gm.z, 18, [1.0, 0.84, 0.28], 1.7, 1.5);
-    }
-  }
-
-  // Update Altitude HUD & Rail
-  var alt = Math.max(0, p.y - HALF);
-  elAltCur.textContent = alt.toFixed(1);
-  var pct = Math.max(0, Math.min(100, (alt / 300) * 100));
-  elAltFill.style.height = pct.toFixed(1) + '%';
-  elAltDot.style.bottom = pct.toFixed(1) + '%';
-
-  if(fireworkT > 0){
-    fireworkT -= dt;
-    if(Math.random() < dt * 4.5){
-      var cols = [[1,0.84,0.28],[0.20,0.94,0.82],[0.96,0.36,0.34],[0.32,0.62,1.0]];
-      puff((Math.random()-0.5)*10, 303 + Math.random()*4, (Math.random()-0.5)*10, 16, cols[(Math.random()*cols.length)|0], 2.4, 2.0);
-    }
-  }
-
-  // Particles
-  for(var k = G.parts.length - 1; k >= 0; k--){
-    var pt = G.parts[k];
-    pt.life -= dt;
-    if(pt.life <= 0){ G.parts.splice(k, 1); continue; }
-    pt.vy -= 10.5 * dt;
-    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
-    if(pt.y < 0.05){ pt.y = 0.05; pt.vy *= -0.35; }
-    pt.spin += dt * 7;
+  bakeStaticShadowMap(0);
+  var ldr = document.getElementById('ldr');
+  if(ldr){
+    ldr.style.opacity = '0';
+    setTimeout(function(){ if(ldr.parentNode) ldr.parentNode.removeChild(ldr); }, 420);
   }
 }
 
-/* ==================== SMART ATRIUM CAMERA ==================== */
-function updateCamera(dt){
-  var p = G.p;
-  camDist += (camDistTarget - camDist) * Math.min(1, dt * 8.5);
-  var kt = 1 - Math.exp(-12 * dt);
-  cam.tx += (p.x - cam.tx) * kt;
-  cam.ty += (p.y + 0.85 - cam.ty) * kt;
-  cam.tz += (p.z - cam.tz) * kt;
+/* ==================== RENDERING LOOP ==================== */
+var viewMat = new Float32Array(16);
+var projMat = new Float32Array(16);
+var vpMat   = new Float32Array(16);
+var objMat  = new Float32Array(16);
+var gemGlowArr = new Float32Array(24);
+var gemAliveArr = new Float32Array(8);
+var WHITE = [1, 1, 1];
 
-  EX = cam.tx + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-  EY = Math.max(0.65, Math.min(ROOM_H - 1.0, cam.ty + Math.sin(camPitch) * camDist));
-  EZ = cam.tz + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+function bindAndDrawMain(m, modelMat, matType, tint, doubleSided){
+  if(doubleSided) gl.disable(gl.CULL_FACE);
+  else { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
 
-  // Keep camera cleanly inside the 56m x 56m atrium walls!
-  var cLim = ROOM_HALF - 0.8;
-  EX = Math.max(-cLim, Math.min(cLim, EX));
-  EZ = Math.max(-cLim, Math.min(cLim, EZ));
-}
+  gl.uniformMatrix4fv(mnLoc.uModel, false, modelMat);
+  gl.uniform3fv(mnLoc.uBoundsMin, m.bMin);
+  gl.uniform3fv(mnLoc.uBoundsSize, m.bSize);
+  gl.uniform1i(mnLoc.uMatType, matType);
+  gl.uniform3fv(mnLoc.uTint, tint || WHITE);
 
-/* ==================== INPUT HANDLING ==================== */
-var keys = {};
-window.addEventListener('keydown', function(e){
-  keys[e.code] = true;
-  if(e.code === 'Space'){ e.preventDefault(); input.jumpBuf = 0.14; }
-  if(e.code === 'KeyC'){ warpToCheckpoint(G.curCP); showToast('🚩 WARPED TO ' + checkpoints[G.curCP].alt + 'm'); }
-  if(e.code === 'KeyR'){ restartGame(); }
-  if(e.code === 'KeyM'){ toggleMute(); }
-});
-window.addEventListener('keyup', function(e){ keys[e.code] = false; });
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bPos);
+  gl.vertexAttribPointer(mnLoc.aPos, 3, m.posType, m.posNorm, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bNrm);
+  gl.vertexAttribPointer(mnLoc.aNrm, 3, m.nrmType, m.nrmNorm, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bCol);
+  gl.vertexAttribPointer(mnLoc.aCol, 3, m.colType, m.colNorm, 0, 0);
 
-function readKeys(dt){
-  var x = 0, z = 0;
-  if(keys.KeyA || keys.ArrowLeft)  x -= 1;
-  if(keys.KeyD || keys.ArrowRight) x += 1;
-  if(keys.KeyW || keys.ArrowUp)    z -= 1;
-  if(keys.KeyS || keys.ArrowDown)  z += 1;
-  input.kx = x; input.kz = z;
-  if(keys.KeyQ) camYaw += 2.0 * dt;
-  if(keys.KeyE) camYaw -= 2.0 * dt;
-}
-
-var drag = false, lastX = 0, lastY = 0;
-var stickBase = document.getElementById('stickBase'), knob = document.getElementById('knob');
-var jId = null, jOx = 0, jOy = 0, JR = 54;
-var isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-if(isTouch) document.body.classList.add('touch-mode');
-
-cv.addEventListener('pointerdown', function(e){
-  unlockAudio();
-  if(e.pointerType === 'touch' && !isTouch){ isTouch = true; document.body.classList.add('touch-mode'); }
-  if(e.pointerType === 'touch' && e.clientX < window.innerWidth * 0.45 && e.clientY > window.innerHeight * 0.45 && jId === null){
-    jId = e.pointerId; jOx = e.clientX; jOy = e.clientY;
-    stickBase.style.left = jOx + 'px'; stickBase.style.top = jOy + 'px';
-    knob.style.left = jOx + 'px'; knob.style.top = jOy + 'px';
-    stickBase.classList.add('on'); knob.classList.add('on');
-    return;
-  }
-  drag = true; lastX = e.clientX; lastY = e.clientY;
-});
-window.addEventListener('pointermove', function(e){
-  if(e.pointerId === jId){
-    var dx = e.clientX - jOx, dy = e.clientY - jOy, d = Math.hypot(dx, dy);
-    if(d > JR){ dx = dx/d*JR; dy = dy/d*JR; }
-    knob.style.left = (jOx + dx) + 'px'; knob.style.top = (jOy + dy) + 'px';
-    input.sx = Math.abs(dx/JR) < 0.14 ? 0 : dx/JR;
-    input.sy = Math.abs(dy/JR) < 0.14 ? 0 : dy/JR;
-    return;
-  }
-  if(!drag) return;
-  camYaw -= (e.clientX - lastX) * 0.0068;
-  camPitch = Math.max(-0.28, Math.min(1.22, camPitch + (e.clientY - lastY) * 0.0055));
-  lastX = e.clientX; lastY = e.clientY;
-});
-window.addEventListener('pointerup', function(e){
-  if(e.pointerId === jId){
-    jId = null; input.sx = 0; input.sy = 0;
-    stickBase.classList.remove('on'); knob.classList.remove('on');
-    return;
-  }
-  drag = false;
-});
-cv.addEventListener('wheel', function(e){
-  e.preventDefault();
-  camDistTarget = Math.max(4.5, Math.min(26, camDistTarget + e.deltaY * 0.012));
-}, { passive: false });
-
-document.getElementById('btnCP').addEventListener('click', function(){ unlockAudio(); warpToCheckpoint(G.curCP); showToast('🚩 WARPED TO ' + checkpoints[G.curCP].alt + 'm'); });
-document.getElementById('btnReset').addEventListener('click', function(){ unlockAudio(); restartGame(); });
-document.getElementById('again').addEventListener('click', function(){ unlockAudio(); restartGame(); });
-document.getElementById('jump').addEventListener('pointerdown', function(e){ e.preventDefault(); unlockAudio(); input.jumpBuf = 0.14; });
-function toggleMute(){
-  muted = !muted;
-  document.getElementById('icoSoundOn').style.display = muted ? 'none' : '';
-  document.getElementById('icoSoundOff').style.display = muted ? '' : 'none';
-}
-document.getElementById('btnMute').addEventListener('click', toggleMute);
-
-/* ==================== RENDER LOOP (2048x2048 PCF SHADOWS + CRISP GDSCRIPT ATRIUM!) ==================== */
-var W = 1, H = 1;
-function resize(){
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.max(1, Math.floor(W * dpr));
-  cv.height = Math.max(1, Math.floor(H * dpr));
-}
-resize();
-window.addEventListener('resize', resize);
-
-var projMat = new Float32Array(16), viewMat = new Float32Array(16), vpMat = new Float32Array(16),
-    lightProj = new Float32Array(16), lightView = new Float32Array(16), lightVP = new Float32Array(16),
-    objMat = new Float32Array(16), ID_MAT = mat4Identity(), WHITE = [1, 1, 1];
-
-function drawShadM(mesh, modelMat){
-  if(!mesh) return;
-  gl.uniformMatrix4fv(sLoc.uModel, false, modelMat);
-  gl.uniform3fv(sLoc.uBoundsMin, mesh.bMin);
-  gl.uniform3fv(sLoc.uBoundsSize, mesh.bSize);
-  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.bP);
-  gl.enableVertexAttribArray(sLoc.aPos);
-  gl.vertexAttribPointer(sLoc.aPos, 3, mesh.pType, mesh.pNorm, 0, 0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.bI);
-  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
-}
-
-function drawM(mesh, modelMat, matType, tint){
-  if(!mesh) return;
-  gl.uniformMatrix4fv(mLoc.uModel, false, modelMat);
-  gl.uniform3fv(mLoc.uBoundsMin, mesh.bMin);
-  gl.uniform3fv(mLoc.uBoundsSize, mesh.bSize);
-  gl.uniform1i(mLoc.uMatType, matType);
-  gl.uniform3fv(mLoc.uTint, tint || WHITE);
-  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.bP); gl.enableVertexAttribArray(mLoc.aPos); gl.vertexAttribPointer(mLoc.aPos, 3, mesh.pType, mesh.pNorm, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.bN); gl.enableVertexAttribArray(mLoc.aNrm); gl.vertexAttribPointer(mLoc.aNrm, 3, mesh.nType, true, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.bC); gl.enableVertexAttribArray(mLoc.aColSlot); gl.vertexAttribPointer(mLoc.aColSlot, 4, mesh.cType, mesh.cNorm, 0, 0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.bI);
-  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
-}
-
-function drawTrashScene(shadOnly, pMat){
-  var cy = cam.ty;
-  // 1. All 300m Ascending Trash Parkour Objects!
-  for(var i = 0; i < plats.length; i++){
-    var pl = plats[i];
-    if(shadOnly && Math.abs(pl.y - cy) > 42) continue;
-    var mesh = trashMeshes[pl.kind];
-    if(!mesh) continue;
-    var sx = pl.hw, sz = pl.hd;
-    if(pl.kind === 'straw_bridge' && pl.rot === 90){ sx = pl.hd; sz = pl.hw; }
-    mat4TRS(objMat, pl.x, pl.y, pl.z, pl.rot * Math.PI / 180, 0, 0, sx, pl.sy, sz);
-    if(shadOnly) drawShadM(mesh, objMat);
-    else drawM(mesh, objMat, 0, pl.col);
-  }
-
-  // 2. Floor Crumpled Paper Wads (exact homage to final_step_31.png!)
-  if(cy < 45 && trashMeshes.paper_wad){
-    for(var f = 0; f < floorDeco.length; f++){
-      var fd = floorDeco[f];
-      mat4TRS(objMat, fd.x, fd.y, fd.z, fd.rot * Math.PI / 180, 0, 0, fd.sc, fd.sc, fd.sc);
-      if(shadOnly) drawShadM(trashMeshes.paper_wad, objMat);
-      else drawM(trashMeshes.paper_wad, objMat, 0, fd.col);
-    }
-  }
-
-  // 3. 300m Golden Crown Trash Can Summit Trophy!
-  if(cy > 240 && trashMeshes.golden_trophy_can){
-    mat4TRS(objMat, 0, 300.0, -2.0, 0, 0, 0, 1.45, 1.45, 1.45);
-    if(shadOnly) drawShadM(trashMeshes.golden_trophy_can, objMat);
-    else drawM(trashMeshes.golden_trophy_can, objMat, 0, WHITE);
-  }
-
-  // 4. Glossy Vinyl Teal Player Cube!
-  if(shadOnly) drawShadM(playerMesh, pMat);
-  else drawM(playerMesh, pMat, 2, WHITE);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bIdx);
+  gl.drawElements(gl.TRIANGLES, m.count, m.idxType, 0);
 }
 
 function render(t){
-  var p = G.p;
-  var pMat = mat4TRS(new Float32Array(16), p.x, p.y, p.z, p.yaw, p.tiltX, p.tiltZ, p.sxz, p.sy, p.sxz);
-
-  // ==================== PASS 1: 2048x2048 PCF SHADOW MAP ====================
-  if(hasShadow){
-    var shR = 32.0;
-    var snap = (shR * 2.0) / SHADOW_SZ;
-    var lcx = Math.round(cam.tx / snap) * snap;
-    var lcy = Math.round(cam.ty / snap) * snap;
-    var lcz = Math.round(cam.tz / snap) * snap;
-    mat4LookAt(lightView, [lcx + LIGHT_DIR[0]*72, lcy + LIGHT_DIR[1]*72, lcz + LIGHT_DIR[2]*72], [lcx, lcy, lcz], [0, 1, 0]);
-    mat4Ortho(lightProj, -shR, shR, -shR, shR, 5, 165);
-    mat4Mul(lightVP, lightProj, lightView);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
-    gl.viewport(0, 0, SHADOW_SZ, SHADOW_SZ);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);
-    gl.disable(gl.CULL_FACE);
-    gl.disable(gl.BLEND);
-    gl.useProgram(progShad);
-    gl.uniformMatrix4fv(sLoc.uLightVP, false, lightVP);
-    drawTrashScene(true, pMat);
-    if(sLoc.aPos >= 0) gl.disableVertexAttribArray(sLoc.aPos);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  // Re-bake razor-sharp 2048x2048 shadow map once when crossing a 52m altitude zone
+  var wantZone = Math.max(0, Math.min(3, Math.floor(Math.max(0, G.p.y - 6) / 52)));
+  if(towerMesh && wantZone !== currentShadowZone){
+    bakeStaticShadowMap(wantZone);
   }
 
-  // ==================== PASS 2: CRISP GDSCRIPT ATRIUM + 300M TRASH PARKOUR ====================
-  gl.viewport(0, 0, cv.width, cv.height);
-  gl.clearColor(0.055, 0.086, 0.155, 1.0);
-  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.DEPTH_TEST);
-  gl.disable(gl.CULL_FACE);
-  gl.disable(gl.BLEND);
+  // Build View & Projection matrices matching camera basis
+  viewMat[0]=RR[0]; viewMat[4]=RR[1]; viewMat[8]=RR[2];   viewMat[12]=-(RR[0]*EX+RR[1]*EY+RR[2]*EZ);
+  viewMat[1]=UU[0]; viewMat[5]=UU[1]; viewMat[9]=UU[2];   viewMat[13]=-(UU[0]*EX+UU[1]*EY+UU[2]*EZ);
+  viewMat[2]=-FF[0];viewMat[6]=-FF[1];viewMat[10]=-FF[2]; viewMat[14]= (FF[0]*EX+FF[1]*EY+FF[2]*EZ);
+  viewMat[3]=0;     viewMat[7]=0;     viewMat[11]=0;      viewMat[15]=1;
 
-  mat4Persp(projMat, 0.88, cv.width / cv.height, 0.15, 480);
-  mat4LookAt(viewMat, [EX, EY, EZ], [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
+  mat4Perspective(projMat, FOVY, W / Math.max(1, H), NEAR, FAR);
   mat4Mul(vpMat, projMat, viewMat);
 
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(0.06, 0.09, 0.16, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.disable(gl.BLEND);
+
   gl.useProgram(progMain);
-  gl.uniformMatrix4fv(mLoc.uVP, false, vpMat);
-  gl.uniformMatrix4fv(mLoc.uLightVP, false, lightVP);
-  gl.uniform3f(mLoc.uCamPos, EX, EY, EZ);
-  gl.uniform3fv(mLoc.uLightDir, LIGHT_DIR);
-  gl.uniform3f(mLoc.uPlayerPos, p.x, p.y, p.z);
-  gl.uniform1f(mLoc.uTime, t);
-  gl.uniform1f(mLoc.uHasShadow, hasShadow ? 1.0 : 0.0);
-  if(hasShadow){
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
-    gl.uniform1i(mLoc.uShadowMap, 1);
+  gl.enableVertexAttribArray(mnLoc.aPos);
+  gl.enableVertexAttribArray(mnLoc.aNrm);
+  gl.enableVertexAttribArray(mnLoc.aCol);
+
+  gl.uniformMatrix4fv(mnLoc.uVP, false, vpMat);
+  gl.uniformMatrix4fv(mnLoc.uLightVP, false, lightVP);
+  gl.uniform3f(mnLoc.uCamPos, EX, EY, EZ);
+  gl.uniform3fv(mnLoc.uLightDir, LIGHT_DIR);
+  gl.uniform1f(mnLoc.uShadowReady, shadowReady);
+  gl.uniform1f(mnLoc.uTime, t);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.uniform1i(mnLoc.uShadowMap, 0);
+
+  var p = G.p;
+  var surf = surfaceAt(p.x, p.z, p.y - HALF + 0.05);
+  gl.uniform4f(mnLoc.uPlayerShadow, p.x, p.z, surf, 0.56);
+  gl.uniform3f(mnLoc.uPlayerPos, p.x, p.y, p.z);
+  gl.uniform3f(mnLoc.uRivalPos, AI.x, AI.y, AI.z);
+  gl.uniform1f(mnLoc.uRivalActive, RACE.active ? 1.0 : 0.0);
+
+  // Pick up to 8 closest live gems to the player for local glow illumination
+  var nearGems = [];
+  for(var gi = 0; gi < G.gems.length; gi++){
+    var gm = G.gems[gi];
+    if(!gm.alive) continue;
+    var gdx = gm.x - p.x, gdy = gm.y - p.y, gdz = gm.z - p.z;
+    nearGems.push({ gm: gm, d2: gdx*gdx + gdy*gdy + gdz*gdz });
+  }
+  nearGems.sort(function(a, b){ return a.d2 - b.d2; });
+  for(var gu = 0; gu < 8; gu++){
+    if(gu < nearGems.length){
+      var ng = nearGems[gu].gm;
+      var bob = Math.sin(t * 2.4 + ng.ph) * 0.13;
+      gemGlowArr[gu*3]   = ng.x;
+      gemGlowArr[gu*3+1] = ng.y + bob;
+      gemGlowArr[gu*3+2] = ng.z;
+      gemAliveArr[gu]    = 1.0;
+    } else {
+      gemAliveArr[gu] = 0.0;
+    }
+  }
+  gl.uniform3fv(mnLoc.uGemGlows, gemGlowArr);
+  gl.uniform1fv(mnLoc.uGemAlive, gemAliveArr);
+
+  // 1. Architectural Atrium (72m x 90m Floor, Walls, Open 240m Skylight)
+  bindAndDrawMain(floorMesh, ID_MAT, 4, WHITE, false);
+  bindAndDrawMain(wallMesh, ID_MAT, 5, WHITE, false);
+  bindAndDrawMain(skylightMesh, ID_MAT, 6, WHITE, true);
+
+  // 2. Beveled Parkour Platforms (Arena + 40 Sky-Blocks up to 108m Golden Summit!)
+  for(var bi = 0; bi < platformMeshes.length; bi++){
+    bindAndDrawMain(platformMeshes[bi].mesh, platformMeshes[bi].model, 1, WHITE, false);
   }
 
-  // Architectural Atrium Floor, 328m Paneled Walls & Sunlit Skylight Ceiling
-  drawM(floorMesh, ID_MAT, 4, WHITE);
-  drawM(wallsMesh, ID_MAT, 5, WHITE);
-  drawM(skyMesh,   ID_MAT, 6, WHITE);
-
-  // All 300m Sculpted Trash Objects, Crumpled Papers, Golden Summit Can & Teal Player Cube!
-  drawTrashScene(false, pMat);
-
-  // Floating Sparkling Golden Diamond Gems!
-  for(var gi = 0; gi < gems.length; gi++){
-    var gm = gems[gi];
-    if(!gm.alive || Math.abs(gm.y - cam.ty) > 85) continue;
-    var bob = Math.sin(t * 3.0 + gi) * 0.16;
-    mat4TRS(objMat, gm.x, gm.y + bob, gm.z, t * 1.6 + gi, 0, 0, 1, 1, 1);
-    drawM(gemMesh, objMat, 3, WHITE);
+  // 3. Colossal 1.8x Stacked & Rotated 3D Trash Tower Tiers (0m -> 108m!)
+  if(towerMesh){
+    for(var ti = 0; ti < towerTierMats.length; ti++){
+      var tm = towerTierMats[ti];
+      bindAndDrawMain(towerMesh, tm.mat, 0, WHITE, true);
+    }
   }
 
-  // Particles
-  for(var k = 0; k < G.parts.length; k++){
-    var pt = G.parts[k];
-    var sc = pt.r * Math.max(0.1, pt.life / pt.max);
+  // 4. Beveled Player Cube, AI Rival Cube & Tower Enemies
+  var playerMat = mat4TRS(new Float32Array(16), p.x, p.y, p.z, p.yaw, p.tiltX, p.tiltZ, p.sxz, p.sy, p.sxz);
+  var pTint = (p.invuln > 0 && Math.floor(t * 16) % 2 === 0) ? [1.35, 0.65, 0.72] : WHITE;
+  bindAndDrawMain(playerMesh, playerMat, 2, pTint, false);
+
+  var rivalMat = null;
+  if(RACE.active){
+    rivalMat = mat4TRS(new Float32Array(16), AI.x, AI.y, AI.z, AI.yaw, AI.tiltX, AI.tiltZ, AI.sxz, AI.sy, AI.sxz);
+    bindAndDrawMain(rivalMesh, rivalMat, 2, WHITE, false);
+  }
+
+  var enemyDrawMats = [];
+  for(var ei = 0; ei < G.enemies.length; ei++){
+    var en = G.enemies[ei];
+    if(!en.alive || Math.abs(en.y - EY) > 95) continue;
+    var es = en.type === 2 ? 0.88 : 0.92;
+    var em = mat4TRS(new Float32Array(16), en.x, en.y, en.z, en.yaw, 0, 0, en.sxz * es, en.sy * es, en.sxz * es);
+    bindAndDrawMain(enemyMeshes[en.type] || enemyMeshes[0], em, 2, WHITE, false);
+    enemyDrawMats.push(em);
+  }
+
+  // 5. Spinning Faceted Gems (Gold Arena · Radiant Rose Tower · Crown Summit)
+  var TOWER_GEM_TINT = [1.0, 0.44, 0.92];
+  var CROWN_GEM_TINT = [1.22, 1.15, 0.85];
+  for(var i = 0; i < G.gems.length; i++){
+    var g = G.gems[i];
+    if(!g.alive) continue;
+    var gBob = Math.sin(t * 2.4 + g.ph) * (g.kind === 2 ? 0.20 : 0.13);
+    var gScale = g.kind === 2 ? 1.55 : (g.kind === 1 ? 1.16 : 1.0);
+    var gSpin = t * (g.kind === 2 ? 2.8 : 2.1) + g.ph;
+    mat4TRS(objMat, g.x, g.y + gBob, g.z, gSpin, Math.sin(t * 1.3 + g.ph) * 0.16, 0, gScale, gScale, gScale);
+    bindAndDrawMain(gemMesh, objMat, 3, g.kind === 2 ? CROWN_GEM_TINT : (g.kind === 1 ? TOWER_GEM_TINT : WHITE), false);
+  }
+
+  // 6. Crisp 3D Particles
+  for(var pi = 0; pi < G.parts.length; pi++){
+    var pt = G.parts[pi];
+    var sc = pt.r * Math.max(0.05, pt.life / pt.max);
     mat4TRS(objMat, pt.x, pt.y, pt.z, pt.spin, pt.spin * 0.7, 0, sc, sc, sc);
-    drawM(partMesh, objMat, 7, pt.col);
+    bindAndDrawMain(partMesh, objMat, 7, pt.col, false);
   }
 
-  // Expressive Face Overlay on the Teal Cube Player!
-  if(mLoc.aPos >= 0) gl.disableVertexAttribArray(mLoc.aPos);
-  if(mLoc.aNrm >= 0) gl.disableVertexAttribArray(mLoc.aNrm);
-  if(mLoc.aColSlot >= 0) gl.disableVertexAttribArray(mLoc.aColSlot);
+  // 7. Perspective-Correct Crisp Face Overlays (Player + AI Rival + Tower Enemies)
+  if(mnLoc.aPos >= 0) gl.disableVertexAttribArray(mnLoc.aPos);
+  if(mnLoc.aNrm >= 0) gl.disableVertexAttribArray(mnLoc.aNrm);
+  if(mnLoc.aCol >= 0) gl.disableVertexAttribArray(mnLoc.aCol);
 
   gl.useProgram(progFace);
+  gl.disable(gl.CULL_FACE);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
-  gl.uniformMatrix4fv(fLoc.uVP, false, vpMat);
-  gl.uniformMatrix4fv(fLoc.uModel, false, pMat);
+
+  gl.enableVertexAttribArray(fcLoc.aPos);
+  gl.enableVertexAttribArray(fcLoc.aUV);
+  gl.uniformMatrix4fv(fcLoc.uVP, false, vpMat);
   gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, faceTextures[faceHappyT > 0 ? 1 : 0]);
-  gl.uniform1i(fLoc.uTex, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, faceQuad.bp); gl.enableVertexAttribArray(fLoc.aPos); gl.vertexAttribPointer(fLoc.aPos, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, faceQuad.bu); gl.enableVertexAttribArray(fLoc.aUV);  gl.vertexAttribPointer(fLoc.aUV,  2, gl.FLOAT, false, 0, 0);
+  gl.uniform1i(fcLoc.uTex, 0);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, faceQuad.bp);
+  gl.vertexAttribPointer(fcLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, faceQuad.bu);
+  gl.vertexAttribPointer(fcLoc.aUV, 2, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, faceQuad.bi);
+
+  // Player face
+  gl.uniformMatrix4fv(fcLoc.uModel, false, playerMat);
+  gl.bindTexture(gl.TEXTURE_2D, faceTextures[faceFrameIdx()]);
   gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
-  gl.disableVertexAttribArray(fLoc.aPos); gl.disableVertexAttribArray(fLoc.aUV);
-  gl.depthMask(true); gl.disable(gl.BLEND);
+
+  // AI Rival face
+  if(RACE.active && rivalMat){
+    gl.uniformMatrix4fv(fcLoc.uModel, false, rivalMat);
+    gl.bindTexture(gl.TEXTURE_2D, rivalFaceTextures[AI.expr] || rivalFaceTextures[0]);
+    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+  }
+
+  // Tower Enemy faces
+  if(enemyDrawMats.length > 0){
+    gl.bindTexture(gl.TEXTURE_2D, enemyFaceTex);
+    for(var ef = 0; ef < enemyDrawMats.length; ef++){
+      gl.uniformMatrix4fv(fcLoc.uModel, false, enemyDrawMats[ef]);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
+  }
+
+  gl.disableVertexAttribArray(fcLoc.aPos);
+  gl.disableVertexAttribArray(fcLoc.aUV);
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+
+  // 8. Live 3D-projected floating AI rival marker in Race Mode
+  if(RACE.active){
+    var ax = AI.x, ay = AI.y + 0.92, az = AI.z;
+    var cx = vpMat[0]*ax + vpMat[4]*ay + vpMat[8]*az + vpMat[12];
+    var cy = vpMat[1]*ax + vpMat[5]*ay + vpMat[9]*az + vpMat[13];
+    var cw = vpMat[3]*ax + vpMat[7]*ay + vpMat[11]*az + vpMat[15];
+    var aiM = Math.max(0, Math.round(AI.y - HALF));
+    var sxTag, syTag, arrow = '';
+    if(cw > 0.05){
+      sxTag = (cx / cw * 0.5 + 0.5) * W;
+      syTag = (0.5 - cy / cw * 0.5) * H;
+    } else {
+      sxTag = cx >= 0 ? 48 : W - 48;
+      syTag = ay > EY ? 76 : H - 48;
+    }
+    var padX = 52, padTop = 76, padBot = 62;
+    if(syTag < padTop){ syTag = padTop; arrow = ' ▲'; }
+    else if(syTag > H - padBot){ syTag = H - padBot; arrow = ' ▼'; }
+    if(sxTag < padX){ sxTag = padX; arrow = arrow || ' ◀'; }
+    else if(sxTag > W - padX){ sxTag = W - padX; arrow = arrow || ' ▶'; }
+    elAiTag.textContent = 'AI · ' + aiM + 'm' + arrow;
+    elAiTag.style.left = sxTag.toFixed(0) + 'px';
+    elAiTag.style.top = syTag.toFixed(0) + 'px';
+    elAiTag.classList.add('on');
+  }
 }
 
-/* ==================== BOOTSTRAP ==================== */
-buildTrashOnlyUpCourse();
-elGTot.textContent = gems.length;
-loadTrashPack();
+/* ==================== MAIN LOOP & DEBUG HOOKS ==================== */
+resetGame();
+bakeStaticShadowMap(); // Immediate platform shadows while tower loads
+loadTowerAssets();
 
 var last = 0, acc = 0, FIXED = 1 / 120;
 function frame(now){
+  if(window.innerWidth !== W || window.innerHeight !== H) resize();
   if(!last) last = now;
-  var dt = Math.min(0.05, (now - last) / 1000);
+  var dt = (now - last) / 1000;
   last = now;
+  if(dt > 0.05) dt = 0.05;
+
   readKeys(dt);
   acc += dt;
   var iter = 0;
-  while(acc >= FIXED && iter < 8){ step(FIXED); acc -= FIXED; iter++; }
+  while(acc >= FIXED && iter < 10){ step(FIXED); acc -= FIXED; iter++; }
+  if(iter >= 10) acc = 0;
+
   updateCamera(dt);
   render(now / 1000);
+  syncHud();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-// Verification hooks
 window.__G = G;
-window.__plats = function(){ return plats; };
-window.__cps = function(){ return checkpoints; };
-window.__gems = function(){ return gems; };
-window.__tp = function(x, y, z, yaw, pitch, pyaw){
-  G.p.x = x; G.p.y = y; G.p.z = z; G.p.vx=G.p.vy=G.p.vz=0;
-  if(yaw != null) camYaw = yaw;
-  if(pitch != null) camPitch = pitch;
-  if(pyaw != null) G.p.yaw = pyaw;
-  snapCamera();
+window.__input = input;
+window.__face = face;
+window.__cam = function(){ return { yaw: camYaw, pitch: camPitch, dist: camDist, x: EX, y: EY, z: EZ }; };
+window.__tp = function(x, z, y){ var q = G.p; q.x = x; q.z = z; q.y = (y == null ? 0.5 : y); q.vx = q.vy = q.vz = 0; };
+window.__setCam = function(y, p, d){ if(y != null) camYaw = y; if(p != null) camPitch = p; if(d != null){ camDist = d; camDistTarget = d; } };
+window.__proj = function(x, y, z){
+  var cx = vpMat[0]*x + vpMat[4]*y + vpMat[8]*z + vpMat[12];
+  var cy = vpMat[1]*x + vpMat[5]*y + vpMat[9]*z + vpMat[13];
+  var cw = vpMat[3]*x + vpMat[7]*y + vpMat[11]*z + vpMat[15];
+  if(cw <= 0.01) return null;
+  return [(cx / cw * 0.5 + 0.5) * W, (0.5 - cy / cw * 0.5) * H];
 };
-window.__warpCP = warpToCheckpoint;
 })();
 </script>
 </body>
