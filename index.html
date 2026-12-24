@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1e3a6d">
-<title>Cube Hopper v3.0 — Cartoon City &amp; Editor</title>
+<title>Cube Hopper v3.1 — Cartoon City &amp; 300m Sky Parkour</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%232ee6c8' stroke='%230d2438' stroke-width='4'/%3E%3Ccircle cx='24' cy='28' r='6' fill='%23fff'/%3E%3Ccircle cx='40' cy='28' r='6' fill='%23fff'/%3E%3Ccircle cx='25' cy='28' r='3' fill='%23101a2a'/%3E%3Ccircle cx='41' cy='28' r='3' fill='%23101a2a'/%3E%3Cpath d='M24 41q8 6 16 0' fill='none' stroke='%23101a2a' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,15 +28,23 @@
   }
   .top-left,.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .pill{
-    display:inline-flex;align-items:center;gap:7px;
+    display:inline-flex;align-items:center;gap:6px;
     padding:7px 12px;border-radius:999px;
-    background:rgba(12,22,42,.72);
+    background:rgba(12,22,42,.74);
     border:1px solid rgba(200,228,255,.22);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;
+    font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;
     box-shadow:0 4px 16px rgba(0,0,0,.22);
   }
   .pill .dim{opacity:.55;font-weight:600}
+  .pill-btn{
+    pointer-events:auto;cursor:pointer;color:#ffe694;
+    border-color:rgba(255,216,107,.48);
+    transition:transform .12s ease,background .15s ease;
+  }
+  .pill-btn:hover{background:rgba(28,44,78,.86)}
+  .pill-btn:active{transform:scale(.94)}
+
   .mode-btn{
     pointer-events:auto;cursor:pointer;
     display:inline-flex;align-items:center;gap:6px;
@@ -57,14 +65,14 @@
   .ver-select{
     pointer-events:auto;cursor:pointer;height:36px;padding:0 10px;border-radius:12px;
     font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.03em;
-    color:#dff0ff;background:rgba(12,22,42,.72);border:1px solid rgba(200,228,255,.22);
+    color:#dff0ff;background:rgba(12,22,42,.74);border:1px solid rgba(200,228,255,.22);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);outline:none;
   }
   .ver-select option{background:#0f182e;color:#eef5ff}
 
   .icon-btn{
     pointer-events:auto;width:36px;height:36px;border-radius:12px;
-    border:1px solid rgba(200,228,255,.22);background:rgba(12,22,42,.72);
+    border:1px solid rgba(200,228,255,.22);background:rgba(12,22,42,.74);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     color:#dceaff;display:grid;place-items:center;cursor:pointer;
     transition:transform .12s ease,background .15s ease;
@@ -73,14 +81,49 @@
   .icon-btn:active{transform:scale(.92)}
   .icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+  /* ==================== 300M ALTITUDE RAIL ==================== */
+  #altRail{
+    position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    width:46px;height:260px;border-radius:16px;
+    background:rgba(10,18,36,.68);border:1px solid rgba(200,228,255,.20);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+    display:flex;flex-direction:column;align-items:center;padding:12px 0;
+  }
+  body.in-editor #altRail{display:none}
+  .alt-track{
+    position:relative;width:6px;flex:1;border-radius:99px;
+    background:rgba(255,255,255,.15);
+  }
+  .alt-fill{
+    position:absolute;left:0;right:0;bottom:0;height:0%;border-radius:99px;
+    background:linear-gradient(0deg,#2ee6c8,#48b8ff,#ffd65c);
+    transition:height .1s linear;
+  }
+  .alt-dot{
+    position:absolute;left:50%;bottom:0%;transform:translate(-50%,50%);
+    width:13px;height:13px;border-radius:50%;
+    background:#fff;border:2.5px solid #2ee6c8;
+    box-shadow:0 0 12px rgba(46,230,200,.85);
+    transition:bottom .1s linear;
+  }
+  .alt-mark{
+    position:absolute;left:12px;transform:translateY(50%);
+    font-size:9px;font-weight:800;letter-spacing:.02em;color:rgba(225,240,255,.78);
+    white-space:nowrap;
+  }
+  .alt-mark.top-m{color:#ffd866}
+  .alt-lbl{font-size:9.5px;font-weight:850;letter-spacing:.06em;color:#ffd866;margin-bottom:6px}
+  .alt-bot{font-size:9.5px;font-weight:750;color:rgba(210,232,255,.7);margin-top:6px}
+
   #toast{
     position:absolute;top:calc(env(safe-area-inset-top) + 64px);left:50%;
     transform:translate(-50%,-10px);opacity:0;
-    padding:8px 18px;border-radius:999px;
-    background:rgba(12,24,46,.88);border:1px solid rgba(90,235,215,.55);
+    padding:9px 20px;border-radius:999px;
+    background:rgba(12,24,46,.90);border:1.5px solid rgba(90,235,215,.60);
     color:#9effef;font-size:13.5px;font-weight:800;letter-spacing:.05em;
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    box-shadow:0 8px 26px rgba(0,0,0,.32);
+    box-shadow:0 8px 26px rgba(0,0,0,.35);
     transition:opacity .22s ease,transform .22s ease;white-space:nowrap;
   }
   #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -89,7 +132,7 @@
     position:absolute;bottom:calc(env(safe-area-inset-bottom) + 74px);left:50%;
     transform:translate(-50%,8px);opacity:0;pointer-events:none;
     padding:9px 18px;border-radius:999px;
-    background:rgba(14,26,48,.86);border:1.5px solid rgba(255,216,107,.65);
+    background:rgba(14,26,48,.88);border:1.5px solid rgba(255,216,107,.68);
     color:#ffe89c;font-size:13px;font-weight:800;letter-spacing:.04em;
     box-shadow:0 8px 24px rgba(0,0,0,.35);
     transition:opacity .16s ease,transform .16s ease;cursor:pointer;white-space:nowrap;
@@ -100,7 +143,7 @@
     position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);
     transform:translateX(-50%);
     padding:8px 16px;border-radius:999px;
-    background:rgba(12,22,42,.72);border:1px solid rgba(200,228,255,.20);
+    background:rgba(12,22,42,.74);border:1px solid rgba(200,228,255,.20);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     font-size:12.5px;font-weight:550;color:rgba(235,244,255,.92);
     white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;
@@ -201,17 +244,18 @@
 
   @media (max-width:640px){
     .top{padding:calc(env(safe-area-inset-top) + 10px) 10px 0 10px}
-    .pill,.mode-btn{font-size:12px;padding:6px 10px}
-    .ver-select{height:32px;font-size:11.5px}
+    .pill,.mode-btn{font-size:11.5px;padding:6px 9px}
+    .ver-select{height:32px;font-size:11px}
     .ed-btn{padding:6px 8px;font-size:11.5px}
+    #altRail{right:8px;height:190px;width:40px}
   }
 </style>
 </head>
 <body>
 <div id="ldr">
   <div class="ring"></div>
-  <div id="ldrMsg">Building Cartoon City v3.0…</div>
-  <div class="sub">Loading Sculta 3D houses, doors, sofas &amp; cherry pies</div>
+  <div id="ldrMsg">Building Cartoon City + 300m Sky Parkour…</div>
+  <div class="sub">Loading Sculta 3D houses, sky cottages, sofas &amp; cherry pies</div>
 </div>
 
 <canvas id="c"></canvas>
@@ -220,13 +264,16 @@
   <div class="top">
     <div class="top-left">
       <button class="mode-btn" id="btnEdit" type="button" title="Toggle City Editor (B)">✏️ EDIT CITY</button>
-      <div class="pill" id="housePill">🏠 <span id="hVis">0</span><span class="dim">/<span id="hTot">6</span></span></div>
-      <div class="pill" id="piePill">🥧 <span id="pEat">0</span><span class="dim">/<span id="pTot">6</span></span></div>
-      <div class="pill" id="locPill" style="color:#9effef">Town Square</div>
+      <div class="pill" id="altPill">⛰️ <span id="altCur">0.0</span>m <span class="dim">/ 300m</span></div>
+      <button class="pill pill-btn" id="btnCP" type="button" title="Warp to Parkour Start / Latest Checkpoint (C)">🚩 <span id="cpLbl">Start</span></button>
+      <div class="pill" id="housePill">🏠 <span id="hVis">0</span><span class="dim">/<span id="hTot">9</span></span></div>
+      <div class="pill" id="piePill">🥧 <span id="pEat">0</span><span class="dim">/<span id="pTot">9</span></span></div>
+      <div class="pill" id="locPill" style="color:#9effef">⛲ Town Square</div>
     </div>
     <div class="top-right">
       <select class="ver-select" id="verSelect" aria-label="Switch version">
-        <option value="v3.0" selected>v3.0 · City + Editor</option>
+        <option value="v3.1" selected>v3.1 · 300m Sky Parkour</option>
+        <option value="v3.0">v3.0 · City + Editor</option>
         <option value="v2.4">v2.4 · Single 108m</option>
         <option value="v2.3">v2.3 · Center + Walls</option>
         <option value="v2.2">v2.2 · Enemies</option>
@@ -236,7 +283,7 @@
         <option value="v1.1">v1.1 · 60m Parkour</option>
         <option value="v1.0">v1.0 · Crisp WebGL</option>
       </select>
-      <button class="icon-btn" id="btnHome" title="Return to Town Square (R)" aria-label="Return to Town Square">
+      <button class="icon-btn" id="btnHome" title="Return to Town Square (H)" aria-label="Return to Town Square">
         <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
       </button>
       <button class="icon-btn" id="btnMute" title="Mute sound (M)" aria-label="Toggle sound">
@@ -246,11 +293,24 @@
     </div>
   </div>
 
+  <!-- Sleek 300m Vertical Altitude Meter -->
+  <div id="altRail" aria-hidden="true">
+    <div class="alt-lbl">300m</div>
+    <div class="alt-track">
+      <div class="alt-fill" id="altFill"></div>
+      <div class="alt-mark top-m" style="bottom:100%">👑</div>
+      <div class="alt-mark" style="bottom:66.7%">200</div>
+      <div class="alt-mark" style="bottom:33.3%">100</div>
+      <div class="alt-dot" id="altDot"></div>
+    </div>
+    <div class="alt-bot">0m</div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
   <button id="promptChip" type="button">Press E · Open Door</button>
 
   <div id="editorDock">
-    <div class="ed-sub" id="edStatus">Click anywhere to place · Q/E rotate · Drag right-mouse/orbit · B to Play</div>
+    <div class="ed-sub" id="edStatus">Click anywhere to place · Q/E rotate · Drag to orbit · B to Play</div>
     <div class="ed-bar">
       <button class="ed-btn active" data-tool="house">🏠 House</button>
       <button class="ed-btn" data-tool="sofa">🛋️ Sofa</button>
@@ -259,10 +319,11 @@
       <button class="ed-btn" data-tool="lamp">💡 Lamp</button>
       <button class="ed-btn" data-tool="fountain">⛲ Fountain</button>
       <button class="ed-btn" data-tool="block">🧱 Block</button>
+      <button class="ed-btn" data-tool="pad">🚀 Bounce</button>
       <button class="ed-btn danger" data-tool="delete">🗑️ Delete</button>
       <div class="ed-sep"></div>
       <button class="ed-btn" id="btnRot" title="Rotate 90° (Q/E)">↻ <span id="rotLbl">0°</span></button>
-      <button class="ed-btn" id="btnTheme" title="Cycle house &amp; sofa color theme"><span class="swatch" id="themeSwatch"></span> <span id="themeLbl">Terracotta</span></button>
+      <button class="ed-btn" id="btnTheme" title="Cycle color theme"><span class="swatch" id="themeSwatch"></span> <span id="themeLbl">Terracotta</span></button>
       <button class="ed-btn" id="btnUndo" title="Undo last placement">↩ Undo</button>
       <button class="ed-btn" id="btnResetCity" title="Reset default Cartoon City">↺ Reset</button>
     </div>
@@ -272,7 +333,7 @@
   <div id="knob"></div>
   <button id="jump" type="button">JUMP</button>
   <button id="btnPlaceMob" type="button">PLACE</button>
-  <div id="hint"><kbd>WASD</kbd> walk · <kbd>Space</kbd> jump · Walk up to any house door to go inside! · <kbd>B</kbd> City Editor</div>
+  <div id="hint"><kbd>WASD</kbd> move · <kbd>Space</kbd> double-jump · Climb the <strong>300m Sky Parkour</strong> behind Town Square! · <kbd>C</kbd> Checkpoint · <kbd>B</kbd> Editor</div>
 </div>
 
 <script>
@@ -280,28 +341,29 @@
 'use strict';
 
 /* ==================== VERSION SWITCHER ==================== */
+var IN_SUB = window.location.pathname.indexOf('/versions/') !== -1;
 (function initVersionSwitcher(){
   var sel = document.getElementById('verSelect');
   if(!sel) return;
   sel.addEventListener('change', function(){
-    var inSub = window.location.pathname.indexOf('/versions/') !== -1;
     var map = {
-      'v3.0': inSub ? '../index.html' : 'index.html',
-      'v2.4': inSub ? 'v2.4-single-tower.html' : 'versions/v2.4-single-tower.html',
-      'v2.3': inSub ? 'v2.3-center-and-walls.html' : 'versions/v2.3-center-and-walls.html',
-      'v2.2': inSub ? 'v2.2-tower-enemies.html' : 'versions/v2.2-tower-enemies.html',
-      'v2.1': inSub ? 'v2.1-giant-tower.html' : 'versions/v2.1-giant-tower.html',
-      'v2.0': inSub ? 'v2.0-mega-200m.html' : 'versions/v2.0-mega-200m.html',
-      'v1.2': inSub ? 'v1.2-race-ai-60m.html' : 'versions/v1.2-race-ai-60m.html',
-      'v1.1': inSub ? 'v1.1-parkour-60m.html' : 'versions/v1.1-parkour-60m.html',
-      'v1.0': inSub ? 'v1.0-crisp-webgl.html' : 'versions/v1.0-crisp-webgl.html'
+      'v3.1': IN_SUB ? '../index.html' : 'index.html',
+      'v3.0': IN_SUB ? 'v3.0-city-editor.html' : 'versions/v3.0-city-editor.html',
+      'v2.4': IN_SUB ? 'v2.4-single-tower.html' : 'versions/v2.4-single-tower.html',
+      'v2.3': IN_SUB ? 'v2.3-center-and-walls.html' : 'versions/v2.3-center-and-walls.html',
+      'v2.2': IN_SUB ? 'v2.2-tower-enemies.html' : 'versions/v2.2-tower-enemies.html',
+      'v2.1': IN_SUB ? 'v2.1-giant-tower.html' : 'versions/v2.1-giant-tower.html',
+      'v2.0': IN_SUB ? 'v2.0-mega-200m.html' : 'versions/v2.0-mega-200m.html',
+      'v1.2': IN_SUB ? 'v1.2-race-ai-60m.html' : 'versions/v1.2-race-ai-60m.html',
+      'v1.1': IN_SUB ? 'v1.1-parkour-60m.html' : 'versions/v1.1-parkour-60m.html',
+      'v1.0': IN_SUB ? 'v1.0-crisp-webgl.html' : 'versions/v1.0-crisp-webgl.html'
     };
     var target = map[sel.value];
     if(target) window.location.href = target;
   });
 })();
 
-/* ==================== COLOR THEMES FOR HOUSES & SOFAS ==================== */
+/* ==================== COLOR THEMES ==================== */
 function rgb(h){
   var n = parseInt(h.slice(1), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
@@ -315,8 +377,8 @@ var THEMES = [
   { name: 'Coral',      hex: '#f26b5e', wall: rgb('#fff0ea'), roof: rgb('#e65850'), shut: rgb('#4494e8'), sofa: rgb('#5e7ce2'), rug: rgb('#ffb8a8') }
 ];
 
-var WORLD_R = 38.0;
-var GRAV = 23, SPEED = 7.8, JUMP1 = 10.6, JUMP2 = 9.4, HALF = 0.5;
+var WORLD_R = 44.0;
+var GRAV = 23, SPEED = 7.9, JUMP1 = 10.7, JUMP2 = 9.5, HALF = 0.5;
 var LIGHT_DIR = (function(){
   var x = 0.48, y = 0.82, z = 0.36;
   var l = Math.hypot(x, y, z);
@@ -351,14 +413,15 @@ function sfxPlace(){ unlockAudio(); tone(420, 680, 0.11, 'triangle', 0.09); tone
 function sfxDelete(){ unlockAudio(); tone(320, 140, 0.14, 'sawtooth', 0.07); }
 function sfxPie(){ unlockAudio(); [523,659,784,1046].forEach(function(f,i){ tone(f, f*1.02, 0.14, 'triangle', 0.08, i*0.055); }); }
 function sfxHouseEnter(){ unlockAudio(); [440,554,659].forEach(function(f,i){ tone(f, f*1.01, 0.16, 'sine', 0.07, i*0.06); }); }
-function sfxBounce(){ unlockAudio(); tone(220, 560, 0.18, 'sine', 0.09); }
+function sfxBounce(superB){ unlockAudio(); tone(superB?280:220, superB?920:560, superB?0.24:0.18, 'sine', superB?0.11:0.09); }
+function sfxCheckpoint(){ unlockAudio(); [523,659,784,1046].forEach(function(f,i){ tone(f, f*1.03, 0.18, 'triangle', 0.09, i*0.065); }); }
+function sfxSummit(){ unlockAudio(); [523,659,784,1046,1318,1568].forEach(function(f,i){ tone(f, f*1.01, 0.28, 'triangle', 0.10, i*0.075); }); }
 
 /* ==================== DEFAULT CARTOON CITY SCENE ==================== */
-var SAVE_KEY = 'cube_hopper_v30_city';
+var SAVE_KEY = 'cube_hopper_v31_city';
 function defaultCityItems(){
   return [
-    // 6 Unique Enterable Storybook Houses facing the streets & Town Square!
-    // rot is degrees around Y; at rot=0 the front porch/door faces +Z!
+    // 6 Unique Enterable Storybook Houses around Town Square!
     { type:'house', x:-14.5, y:0, z:-13.5, rot:0,   theme:0, name:'Berry Cottage' },
     { type:'house', x: 14.5, y:0, z:-13.5, rot:0,   theme:1, name:'Mint Villa' },
     { type:'house', x:-14.5, y:0, z: 13.5, rot:180, theme:2, name:'Sunny Bakery' },
@@ -393,10 +456,265 @@ function defaultCityItems(){
   ];
 }
 
+/* ==================== 300M CARTOON SKY PARKOUR GENERATOR ==================== */
+var parkourPlats = [];     // dynamic & static parkour platforms (with col reference)
+var parkourProps = [];     // Sculta decorations on sky islands & bouncy sofas
+var skyHouseItems = [];    // 3 real enterable Sky Houses at 100m, 200m, and 300m!
+var checkpoints = [];      // [{ label, alt, x, y, z, claimed, plat }]
+var skyClouds = [];        // fluffy cartoon clouds from 55m to 285m!
+
+var STAGE_COLORS = [
+  // Stage 1 (0..100m): Sunny Cartoon Neighborhood
+  [rgb('#ff8a65'), rgb('#4dd0b8'), rgb('#ffd166'), rgb('#5ca8ff'), rgb('#f2798f'), rgb('#6fd684')],
+  // Stage 2 (100..200m): Cloud Spire
+  [rgb('#52a8ff'), rgb('#a882ff'), rgb('#45e0cc'), rgb('#ffa66b'), rgb('#7ec4ff'), rgb('#d48cff')],
+  // Stage 3 (200..300m): Stratosphere Royal Crown
+  [rgb('#2ee6c8'), rgb('#ffd85c'), rgb('#ff6b8b'), rgb('#8f75ff'), rgb('#5ce1ff'), rgb('#ffae52')]
+];
+
+function buildParkourCourse(){
+  parkourPlats = [];
+  parkourProps = [];
+  skyHouseItems = [];
+  checkpoints = [];
+  skyClouds = [];
+
+  function addPlat(o){
+    var p = {
+      bx: o.x, by: o.y, bz: o.z, // base position (by = TOP surface!)
+      x: o.x,  y: o.y,  z: o.z,
+      hw: o.hw || 1.75, hd: o.hd || 1.75, thick: o.thick || 0.65,
+      col: o.col || rgb('#4dd0b8'),
+      trimCol: o.trimCol || null,
+      moveAxis: o.moveAxis || null, // 't' (tangent), 'x', 'z', 'y'
+      moveAmp: o.moveAmp || 0,
+      moveSpd: o.moveSpd || 1.15,
+      movePh: o.movePh || 0,
+      moveDirX: o.moveDirX || 0,
+      moveDirZ: o.moveDirZ || 0,
+      isStart: !!o.isStart,
+      cpIdx: o.cpIdx != null ? o.cpIdx : -1,
+      isSuperBounce: !!o.isSuperBounce,
+      hasBeacons: !!o.hasBeacons,
+      dx: 0, dy: 0, dz: 0,
+      collider: null
+    };
+    parkourPlats.push(p);
+    return p;
+  }
+
+  // 1. Parkour Start Gate right north of Town Square Fountain!
+  var pStart = addPlat({ x: 0, y: 0.55, z: -9.2, hw: 2.3, hd: 1.8, thick: 0.55, col: rgb('#2ee6c8'), trimCol: rgb('#ffd65c'), isStart: true, hasBeacons: true });
+  checkpoints.push({ label: 'Start', alt: 0, x: 0, y: 1.2, z: -9.2, claimed: true, plat: pStart });
+
+  // Starter climb over the north street clear of all city rooftops (max roof = 5.8m)
+  addPlat({ x:  0.0, y: 2.2, z: -13.6, hw: 1.9, hd: 1.6, col: rgb('#ffd166') });
+  addPlat({ x:  3.4, y: 4.0, z: -16.8, hw: 1.85, hd: 1.6, col: rgb('#ff8a65') });
+  addPlat({ x:  7.4, y: 5.8, z: -17.2, hw: 1.85, hd: 1.6, col: rgb('#5ca8ff') });
+  var curX = 11.4, curY = 7.6, curZ = -15.4;
+  addPlat({ x: curX, y: curY, z: curZ, hw: 1.85, hd: 1.65, col: rgb('#6fd684') });
+
+  // Spiral angle & radius tracking from (11.4, -15.4)
+  var curTheta = Math.atan2(curZ, curX); // ~ -0.934 rad
+  var prevTop = { x: curX, y: curY, z: curZ, hw: 1.85, hd: 1.65 };
+
+  // Build 12 exact 25m sections: 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300!
+  for(var sec = 0; sec < 12; sec++){
+    var targetY = (sec + 1) * 25.0;
+    var stage = sec < 4 ? 0 : (sec < 8 ? 1 : 2);
+    var pal = STAGE_COLORS[stage];
+    var isMilestoneHouse = (targetY === 100 || targetY === 200);
+    var isSummit = (targetY === 300);
+
+    // Every section uses 8 intermediate steps + 1 Checkpoint / Milestone Island!
+    // Step 4 in every section is a SUPER BOUNCY CARTOON SOFA (+4.5m boost!)
+    // Total rise needed: targetY - prevTop.y (first section ~17.4m, others 25.0m)
+    var totalRise = targetY - prevTop.y;
+    var steps = (sec === 0) ? 6 : 8;
+    var sofaIdx = (sec === 0) ? 3 : 4;
+    var sofaBoost = 4.4;
+    var normalSteps = steps; // including final landing onto island (so steps+1 jumps total, 1 is sofa)
+    var baseStepY = (totalRise - sofaBoost) / normalSteps; // ~2.29m per normal jump (100% easy double-jump!)
+
+    // For Summit section (sec===11, 275m -> 300m), steer cleanly into (0, 300, 8.4) south edge of the 300m Palace Plaza!
+    var startTheta = curTheta;
+    var startR = Math.hypot(prevTop.x, prevTop.z);
+
+    for(var s = 0; s < steps; s++){
+      var prevWasSofa = (s === sofaIdx + 1);
+      var dy = prevWasSofa ? sofaBoost : baseStepY;
+      var nextY = prevTop.y + dy;
+
+      var nx, nz, dAng;
+      if(isSummit){
+        // Spiral smoothly inward toward (0, z=12.4) at the end of step 7, ready to jump onto (0, 300, 0) Plaza!
+        var frac = (s + 1) / (steps + 1);
+        // Pick end angle cleanly at +PI/2 (due South +Z, right facing the 300m Palace door!)
+        var endTheta = startTheta;
+        while(endTheta < startTheta + 1.8) endTheta += 6.2831853;
+        var tgtAng = Math.PI * 0.5;
+        while(tgtAng < startTheta + 2.2) tgtAng += 6.2831853;
+        curTheta = startTheta + (tgtAng - startTheta) * frac;
+        var rNow = startR + (12.0 - startR) * frac;
+        nx = Math.cos(curTheta) * rNow;
+        nz = Math.sin(curTheta) * rNow;
+      } else {
+        var rWant = 16.2 + 2.3 * Math.sin(curTheta * 0.72 + sec * 0.5);
+        var arcStep = prevWasSofa ? 5.25 : 4.95; // crisp ~1.8m edge-to-edge gap!
+        dAng = arcStep / rWant;
+        curTheta += dAng;
+        nx = Math.cos(curTheta) * rWant;
+        nz = Math.sin(curTheta) * rWant;
+      }
+
+      // Clamp horizontal center distance so no jump ever exceeds 5.5m!
+      var hdx = nx - prevTop.x, hdz = nz - prevTop.z, hdist = Math.hypot(hdx, hdz);
+      var maxDist = prevWasSofa ? 5.55 : 5.25;
+      if(hdist > maxDist){
+        nx = prevTop.x + hdx * (maxDist / hdist);
+        nz = prevTop.z + hdz * (maxDist / hdist);
+        curTheta = Math.atan2(nz, nx);
+      }
+
+      var isSofaPad = (s === sofaIdx);
+      // Add smooth moving platforms starting from Section 1 (above 30m) on select steps!
+      var isMoving = (!isSofaPad && !prevWasSofa && sec >= 1 && (s === 2 || (stage >= 1 && s === 6)));
+      var hw = isSofaPad ? 2.05 : (stage === 2 ? 1.62 : (stage === 1 ? 1.72 : 1.82));
+      var hd = hw;
+
+      var tx = -Math.sin(curTheta), tz = Math.cos(curTheta);
+      var plat = addPlat({
+        x: nx, y: nextY, z: nz,
+        hw: hw, hd: hd, thick: 0.62,
+        col: isSofaPad ? rgb('#ffd85c') : pal[(sec * 3 + s) % pal.length],
+        trimCol: isSofaPad ? rgb('#ff6b8b') : null,
+        isSuperBounce: isSofaPad,
+        moveAxis: isMoving ? 't' : null,
+        moveAmp: isMoving ? (stage === 2 ? 2.1 : 1.6) : 0,
+        moveSpd: isMoving ? (1.05 + stage * 0.22 + (s % 2) * 0.15) : 0,
+        movePh: sec * 1.3 + s * 0.9,
+        moveDirX: tx, moveDirZ: tz
+      });
+
+      if(isSofaPad){
+        // Place a real plump Sculta Cartoon Sofa right on top of the bounce pad!
+        var sofaRot = Math.round(((-curTheta * 180 / Math.PI) + 90) / 90) * 90;
+        parkourProps.push({ type: 'sky_sofa', x: nx, y: nextY, z: nz, rot: sofaRot, theme: (sec + stage) % THEMES.length });
+      }
+      prevTop = { x: nx, y: nextY, z: nz, hw: hw, hd: hd };
+    }
+
+    // Now place the 25m Checkpoint / Milestone Island at exact targetY!
+    var cpIdx = checkpoints.length;
+    if(isSummit){
+      // 👑 300m GRAND SKY SUMMIT PALACE PLAZA centered right over Town Square at (0, 300, 0)!
+      // Make sure there's a bridge step if needed from prevTop to south edge (0, 300, 8.4)
+      var dToEdge = Math.hypot(prevTop.x - 0, prevTop.z - 8.4);
+      if(dToEdge > 4.8){
+        var bx = prevTop.x * 0.45, bz = prevTop.z + (8.4 - prevTop.z) * 0.55;
+        var by = Math.min(298.5, prevTop.y + 1.8);
+        addPlat({ x: bx, y: by, z: bz, hw: 2.0, hd: 1.8, thick: 0.65, col: rgb('#ffd85c') });
+      }
+      var sumPlat = addPlat({
+        x: 0, y: 300.0, z: 0, hw: 8.4, hd: 8.4, thick: 1.35,
+        col: rgb('#fff3c4'), trimCol: rgb('#ffd24c'),
+        cpIdx: cpIdx, hasBeacons: true
+      });
+      checkpoints.push({ label: '300m 👑', alt: 300, x: 0, y: 300.6, z: 6.8, claimed: false, plat: sumPlat, isSummit: true });
+      // Enterable Golden Sky King's Palace!
+      skyHouseItems.push({ type: 'house', x: 0, y: 300.0, z: -3.2, rot: 0, theme: 2, name: "Sky King's Palace" });
+      // Summit Fountain + Trees + Streetlamps!
+      parkourProps.push({ type: 'fountain', x: 0, y: 300.0, z: 3.9, rot: 0, theme: 2 });
+      parkourProps.push({ type: 'tree', x: -6.4, y: 300.0, z: -5.8, rot: 30, theme: 0 });
+      parkourProps.push({ type: 'tree', x:  6.4, y: 300.0, z: -5.8, rot: 140, theme: 0 });
+      parkourProps.push({ type: 'tree', x: -6.4, y: 300.0, z:  5.8, rot: 220, theme: 0 });
+      parkourProps.push({ type: 'tree', x:  6.4, y: 300.0, z:  5.8, rot: 310, theme: 0 });
+      parkourProps.push({ type: 'lamp', x: -4.2, y: 300.0, z:  6.8, rot: 0, theme: 0 });
+      parkourProps.push({ type: 'lamp', x:  4.2, y: 300.0, z:  6.8, rot: 0, theme: 0 });
+      prevTop = { x: 0, y: 300.0, z: 0, hw: 8.4, hd: 8.4 };
+
+    } else if(isMilestoneHouse){
+      // ☁️ 100m Cloud Cottage & ✨ 200m Starlight Villa — HUGE floating terrace with an ENTERABLE Sky House!
+      var rIsl = 18.0;
+      curTheta += 5.0 / rIsl;
+      // Place landing edge cleanly 4.4m from prevTop, with the house sitting safely behind (-Z) of the landing deck!
+      var landX = prevTop.x + Math.cos(curTheta) * 4.8;
+      var landZ = prevTop.z + Math.sin(curTheta) * 4.8;
+      // Clamp landing point gently inside world radius
+      var lDist = Math.hypot(landX, landZ);
+      if(lDist > 26){ landX *= 26 / lDist; landZ *= 26 / lDist; }
+      // Island center sits so its front terrace (+Z) is at (landX, landZ) and the house sits 5.5m behind (-Z)!
+      var ix = landX, iz = landZ - 4.0;
+      var islPlat = addPlat({
+        x: ix, y: targetY, z: iz, hw: 5.4, hd: 5.6, thick: 1.05,
+        col: targetY === 100 ? rgb('#dff0ff') : rgb('#eee4ff'),
+        trimCol: targetY === 100 ? rgb('#48a4ff') : rgb('#a874ff'),
+        cpIdx: cpIdx, hasBeacons: true
+      });
+      checkpoints.push({
+        label: targetY + 'm 🏠', alt: targetY,
+        x: ix, y: targetY + 0.6, z: iz + 4.2,
+        claimed: false, plat: islPlat
+      });
+      skyHouseItems.push({
+        type: 'house', x: ix, y: targetY, z: iz - 1.7, rot: 0,
+        theme: targetY === 100 ? 3 : 4,
+        name: targetY === 100 ? '100m Cloud Cottage' : '200m Starlight Villa'
+      });
+      parkourProps.push({ type: 'tree', x: ix - 4.3, y: targetY, z: iz + 3.8, rot: 40, theme: 0 });
+      parkourProps.push({ type: 'lamp', x: ix + 4.3, y: targetY, z: iz + 3.8, rot: 180, theme: 0 });
+
+      // Next section departs cleanly from the open front-right terrace corner so it NEVER touches the house!
+      var depX = ix + 4.6, depZ = iz + 4.4;
+      curTheta = Math.atan2(depZ, depX);
+      prevTop = { x: depX, y: targetY, z: depZ, hw: 1.8, hd: 1.8 };
+
+    } else {
+      // Standard 25m Checkpoint Island (25, 50, 75, 125, 150, 175, 225, 250, 275m)
+      var rCp = 16.5;
+      curTheta += 5.0 / rCp;
+      var cpx = Math.cos(curTheta) * rCp, cpz = Math.sin(curTheta) * rCp;
+      var cdx = cpx - prevTop.x, cdz = cpz - prevTop.z, cdist = Math.hypot(cdx, cdz);
+      if(cdist > 5.4){
+        cpx = prevTop.x + cdx * (5.4 / cdist);
+        cpz = prevTop.z + cdz * (5.4 / cdist);
+        curTheta = Math.atan2(cpz, cpx);
+      }
+      var cpPlat = addPlat({
+        x: cpx, y: targetY, z: cpz, hw: 2.45, hd: 2.45, thick: 0.80,
+        col: rgb('#fff5d6'), trimCol: rgb('#ffd24c'),
+        cpIdx: cpIdx, hasBeacons: true
+      });
+      checkpoints.push({ label: targetY + 'm', alt: targetY, x: cpx, y: targetY + 0.6, z: cpz, claimed: false, plat: cpPlat });
+      // Add a cute tree or streetlamp on alternating checkpoint corners (leaving plenty of landing space!)
+      if(sec % 2 === 0){
+        parkourProps.push({ type: 'lamp', x: cpx + 1.85, y: targetY, z: cpz - 1.85, rot: 0, theme: 0 });
+      } else {
+        parkourProps.push({ type: 'tree', x: cpx - 1.9, y: targetY, z: cpz - 1.9, rot: sec * 55, theme: 0 });
+      }
+      prevTop = { x: cpx, y: targetY, z: cpz, hw: 2.45, hd: 2.45 };
+    }
+  }
+
+  // Fluffy Cartoon Clouds ringing the upper sky (55m..288m)
+  for(var ci = 0; ci < 28; ci++){
+    var ca = ci * 2.39996;
+    var cr = 28 + (ci % 4) * 9.5;
+    var cy = 58 + (ci / 27) * 228;
+    skyClouds.push({
+      ang: ca, rad: cr, y: cy,
+      spd: (ci % 2 === 0 ? 1 : -1) * (0.012 + (ci % 5) * 0.004),
+      sx: 3.2 + (ci % 3) * 1.4,
+      sy: 1.25 + (ci % 2) * 0.45,
+      sz: 2.2 + (ci % 4) * 0.8
+    });
+  }
+}
+
 var cityItems = [];
-var houses = []; // live runtime house states (door angles, visited, pie eaten, interior bounds)
+var houses = [];
 var colliders = [];
-var pieDrops = []; // standalone placed pies too
+var pieDrops = [];
 
 function loadSavedCity(){
   try{
@@ -412,7 +730,7 @@ function saveCity(){
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(cityItems)); }catch(e){}
 }
 
-/* ==================== TRANSFORM & COLLIDER BUILDER (SUPPORTS ANY ROTATED ENTERABLE HOUSE!) ==================== */
+/* ==================== TRANSFORM & COLLIDER BUILDER ==================== */
 function rotXZ(lx, lz, deg){
   var r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
   return [lx * c + lz * s, -lx * s + lz * c];
@@ -428,12 +746,44 @@ function addLocalBox(cx, cy, cz, deg, lx, ly0, ly1, lz, lhw, lhd, extra){
   return b;
 }
 
+function registerHouseItem(it, prevState, hCount){
+  var deg = it.rot || 0;
+  var key = it.x.toFixed(1)+','+it.y.toFixed(1)+','+it.z.toFixed(1);
+  var ps = prevState[key] || {};
+  var h = {
+    idx: houses.length,
+    item: it,
+    name: it.name || (THEMES[it.theme % THEMES.length].name + ' House #' + hCount),
+    doorOpen: !!ps.doorOpen,
+    doorAng: ps.doorAng || 0,
+    visited: !!ps.visited,
+    pieEaten: !!ps.pieEaten,
+    doorCol: null
+  };
+  houses.push(h);
+
+  // Hollow enterable house colliders (works at y=0 OR y=100, 200, 300m!)
+  addLocalBox(it.x, it.y, it.z, deg, 0,    0, 0.16, 0,     3.28, 2.78);
+  addLocalBox(it.x, it.y, it.z, deg, 0,    0, 0.15, 3.40,  1.25, 0.58);
+  addLocalBox(it.x, it.y, it.z, deg, 0,    0, 3.10, -2.75, 3.30, 0.16);
+  addLocalBox(it.x, it.y, it.z, deg, -3.25,0, 3.10,  0,    0.16, 2.90);
+  addLocalBox(it.x, it.y, it.z, deg,  3.25,0, 3.10,  0,    0.16, 2.90);
+  addLocalBox(it.x, it.y, it.z, deg, -1.94,0, 3.10,  2.75, 1.31, 0.16);
+  addLocalBox(it.x, it.y, it.z, deg,  1.94,0, 3.10,  2.75, 1.31, 0.16);
+  addLocalBox(it.x, it.y, it.z, deg,  0,   2.28, 3.10, 2.75, 0.68, 0.16);
+  h.doorCol = addLocalBox(it.x, it.y, it.z, deg, 0, 0.16, 2.26, 2.75, 0.60, 0.10, { isDoor: true, house: h });
+  addLocalBox(it.x, it.y, it.z, deg,  0.00, 0.16, 0.68, -1.75, 0.98, 0.44, { bouncy: true });
+  addLocalBox(it.x, it.y, it.z, deg,  0.00, 0.16, 0.62, -0.05, 0.68, 0.40);
+  addLocalBox(it.x, it.y, it.z, deg,  2.72, 0.16, 1.20, -0.10, 0.25, 0.72);
+}
+
 function rebuildWorldFromItems(){
-  // Preserve visited / pieEaten state across editor rebuilds by matching house position
   var prevState = {};
   for(var hi = 0; hi < houses.length; hi++){
     var ph = houses[hi];
-    prevState[ph.item.x.toFixed(1)+','+ph.item.z.toFixed(1)] = { visited: ph.visited, pieEaten: ph.pieEaten, doorOpen: ph.doorOpen, doorAng: ph.doorAng };
+    prevState[ph.item.x.toFixed(1)+','+ph.item.y.toFixed(1)+','+ph.item.z.toFixed(1)] = {
+      visited: ph.visited, pieEaten: ph.pieEaten, doorOpen: ph.doorOpen, doorAng: ph.doorAng
+    };
   }
   houses = [];
   colliders = [];
@@ -445,38 +795,7 @@ function rebuildWorldFromItems(){
     var deg = it.rot || 0;
     if(it.type === 'house'){
       hCount++;
-      var key = it.x.toFixed(1)+','+it.z.toFixed(1);
-      var ps = prevState[key] || {};
-      var h = {
-        idx: houses.length,
-        item: it,
-        name: it.name || (THEMES[it.theme % THEMES.length].name + ' House #' + hCount),
-        doorOpen: !!ps.doorOpen,
-        doorAng: ps.doorAng || 0,
-        visited: !!ps.visited,
-        pieEaten: !!ps.pieEaten,
-        doorCol: null
-      };
-      houses.push(h);
-
-      // Exact hollow enterable house colliders!
-      // 1. Interior hardwood floor (y=0.16) + Front porch (y=0.15)
-      addLocalBox(it.x, it.y, it.z, deg, 0,    0, 0.16, 0,     3.28, 2.78);
-      addLocalBox(it.x, it.y, it.z, deg, 0,    0, 0.15, 3.40,  1.25, 0.58);
-      // 2. Back wall (-Z), Left wall (-X), Right wall (+X)
-      addLocalBox(it.x, it.y, it.z, deg, 0,    0, 3.10, -2.75, 3.30, 0.16);
-      addLocalBox(it.x, it.y, it.z, deg, -3.25,0, 3.10,  0,    0.16, 2.90);
-      addLocalBox(it.x, it.y, it.z, deg,  3.25,0, 3.10,  0,    0.16, 2.90);
-      // 3. Front wall (+Z) split LEFT & RIGHT leaving a wide 1.24m WALK-THROUGH DOORWAY at X in [-0.62..+0.62]!
-      addLocalBox(it.x, it.y, it.z, deg, -1.94,0, 3.10,  2.75, 1.31, 0.16);
-      addLocalBox(it.x, it.y, it.z, deg,  1.94,0, 3.10,  2.75, 1.31, 0.16);
-      addLocalBox(it.x, it.y, it.z, deg,  0,   2.28, 3.10, 2.75, 0.68, 0.16);
-      // 4. Dynamic Door collider (disabled whenever door is swinging open!)
-      h.doorCol = addLocalBox(it.x, it.y, it.z, deg, 0, 0.16, 2.26, 2.75, 0.60, 0.10, { isDoor: true, house: h });
-      // 5. Interior Furniture Colliders: Bouncy Sofa (back wall) + Coffee Table (center) + Bookshelf (right wall)
-      addLocalBox(it.x, it.y, it.z, deg,  0.00, 0.16, 0.68, -1.75, 0.98, 0.44, { bouncy: true });
-      addLocalBox(it.x, it.y, it.z, deg,  0.00, 0.16, 0.62, -0.05, 0.68, 0.40);
-      addLocalBox(it.x, it.y, it.z, deg,  2.72, 0.16, 1.20, -0.10, 0.25, 0.72);
+      registerHouseItem(it, prevState, hCount);
     } else if(it.type === 'sofa'){
       addLocalBox(it.x, it.y, it.z, deg, 0, 0, 0.56, 0, 0.98, 0.44, { bouncy: true });
     } else if(it.type === 'tree'){
@@ -488,10 +807,45 @@ function rebuildWorldFromItems(){
       addLocalBox(it.x, it.y, it.z, deg, 0, 0.64, 1.78, 0, 0.95, 0.95);
     } else if(it.type === 'block'){
       addLocalBox(it.x, it.y, it.z, deg, 0, 0, 1.2, 0, 1.1, 1.1);
+    } else if(it.type === 'pad'){
+      addLocalBox(it.x, it.y, it.z, deg, 0, 0, 0.48, 0, 1.35, 1.35, { superBounce: true });
     } else if(it.type === 'pie'){
       pieDrops.push({ item: it, eaten: false });
     }
   }
+
+  // Register the 3 Enterable Sky Houses at 100m, 200m, and 300m!
+  for(var si = 0; si < skyHouseItems.length; si++){
+    hCount++;
+    registerHouseItem(skyHouseItems[si], prevState, hCount);
+  }
+
+  // Register all 300m Sky Parkour platforms + sky props into colliders!
+  for(var pi = 0; pi < parkourPlats.length; pi++){
+    var pl = parkourPlats[pi];
+    var colObj = {
+      x: pl.x, z: pl.z, hw: pl.hw, hd: pl.hd,
+      y0: pl.y - pl.thick, y1: pl.y,
+      plat: pl,
+      superBounce: pl.isSuperBounce
+    };
+    pl.collider = colObj;
+    colliders.push(colObj);
+  }
+  for(var ki = 0; ki < parkourProps.length; ki++){
+    var pr = parkourProps[ki];
+    if(pr.type === 'sky_sofa'){
+      addLocalBox(pr.x, pr.y, pr.z, pr.rot || 0, 0, 0, 0.56, 0, 0.98, 0.44, { superBounce: true });
+    } else if(pr.type === 'fountain'){
+      addLocalBox(pr.x, pr.y, pr.z, pr.rot || 0, 0, 0, 0.64, 0, 2.05, 2.05);
+      addLocalBox(pr.x, pr.y, pr.z, pr.rot || 0, 0, 0.64, 1.78, 0, 0.95, 0.95);
+    } else if(pr.type === 'tree'){
+      addLocalBox(pr.x, pr.y, pr.z, pr.rot || 0, 0, 0, 2.20, 0, 0.34, 0.34);
+    } else if(pr.type === 'lamp'){
+      addLocalBox(pr.x, pr.y, pr.z, pr.rot || 0, 0, 0, 3.20, 0, 0.22, 0.22);
+    }
+  }
+
   syncHud();
 }
 
@@ -501,7 +855,12 @@ var G = {
   parts: [],
   insideHouse: null,
   nearDoorHouse: null,
-  nearPieTarget: null
+  nearPieTarget: null,
+  curCP: 0,
+  bestAlt: 0,
+  summitWon: false,
+  onParkour: false,
+  standPlat: null
 };
 
 var ED = {
@@ -514,12 +873,17 @@ var ED = {
 };
 
 var input = { kx: 0, kz: 0, sx: 0, sy: 0, jumpBuf: 0, coyote: 0 };
-var camYaw = 0, camPitch = 0.42, camDist = 9.2, camDistTarget = 9.2;
+var camYaw = 0, camPitch = 0.36, camDist = 9.4, camDistTarget = 9.4;
 var cam = { x: 0, y: 5.5, z: 16.5, tx: 0, ty: 1.2, tz: 8.5 };
 var EX = 0, EY = 5.5, EZ = 16.5;
 
 /* ==================== HUD REFERENCES & UPDATES ==================== */
 var elBtnEdit = document.getElementById('btnEdit'),
+    elAltCur = document.getElementById('altCur'),
+    elAltFill = document.getElementById('altFill'),
+    elAltDot = document.getElementById('altDot'),
+    elBtnCP = document.getElementById('btnCP'),
+    elCPLbl = document.getElementById('cpLbl'),
     elHVis = document.getElementById('hVis'),
     elHTot = document.getElementById('hTot'),
     elPEat = document.getElementById('pEat'),
@@ -539,7 +903,7 @@ function showToast(msg){
   elToast.textContent = msg;
   elToast.classList.add('on');
   if(toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ elToast.classList.remove('on'); }, 2200);
+  toastTimer = setTimeout(function(){ elToast.classList.remove('on'); }, 2600);
 }
 
 function syncHud(){
@@ -554,13 +918,53 @@ function syncHud(){
   elPEat.textContent = pe;
   elPTot.textContent = houses.length + pieDrops.length;
 
+  var cp = checkpoints[G.curCP] || checkpoints[0];
+  if(cp) elCPLbl.textContent = cp.label;
+
+  var alt = Math.max(0, G.p.y - HALF);
   if(ED.active){
     elLoc.textContent = 'City Editor (' + cityItems.length + ' objects)';
   } else if(G.insideHouse){
-    elLoc.textContent = '🏠 Inside ' + G.insideHouse.name;
+    elLoc.textContent = '🏠 ' + G.insideHouse.name;
+  } else if(alt >= 298){
+    elLoc.textContent = '👑 300m Sky Summit!';
+  } else if(alt >= 200){
+    elLoc.textContent = '✨ Stratosphere Parkour';
+  } else if(alt >= 100){
+    elLoc.textContent = '☁️ Cloud Spire Parkour';
+  } else if(alt >= 6){
+    elLoc.textContent = '🗼 Sky Parkour Climb';
   } else {
     elLoc.textContent = Math.hypot(G.p.x, G.p.z) < 9.5 ? '⛲ Town Square' : '🌳 Cartoon City';
   }
+}
+
+function snapCamera(){
+  cam.tx = G.p.x;
+  cam.ty = G.p.y + (G.insideHouse ? 0.65 : 0.90);
+  cam.tz = G.p.z;
+}
+
+function warpToCheckpoint(idx){
+  var cp = checkpoints[idx != null ? idx : G.curCP] || checkpoints[0];
+  if(!cp) return;
+  G.p.x = cp.x; G.p.y = cp.y; G.p.z = cp.z;
+  G.p.vx = G.p.vy = G.p.vz = 0;
+  G.p.grounded = false; G.p.jumps = 0;
+  G.onParkour = true;
+  snapCamera();
+  puff(cp.x, cp.y, cp.z, 18, [0.32, 0.96, 0.86], 1.6, 1.3);
+  syncHud();
+}
+
+function warpHome(){
+  G.p.x = 0; G.p.y = 0.6; G.p.z = 8.5;
+  G.p.vx = G.p.vy = G.p.vz = 0;
+  G.onParkour = false;
+  camYaw = 0; camPitch = 0.36;
+  snapCamera();
+  showToast('⛲ BACK AT TOWN SQUARE');
+  syncHud();
 }
 
 function syncEditorUI(){
@@ -595,8 +999,8 @@ function toggleEditor(){
     ED.gz = Math.round(G.p.z - 5);
     ED.gy = 0;
   } else {
-    camDistTarget = 9.2;
-    camPitch = 0.42;
+    camDistTarget = 9.4;
+    camPitch = 0.36;
   }
   syncEditorUI();
 }
@@ -608,7 +1012,7 @@ function puff(x, y, z, n, col, spd, up){
     G.parts.push({
       x: x, y: y, z: z,
       vx: Math.cos(a) * s, vy: (0.4 + Math.random() * 0.8) * up, vz: Math.sin(a) * s,
-      r: 0.08 + Math.random() * 0.11, life: 0.45 + Math.random() * 0.35, max: 0.75,
+      r: 0.08 + Math.random() * 0.13, life: 0.45 + Math.random() * 0.45, max: 0.85,
       col: col, spin: Math.random() * 6.28
     });
   }
@@ -619,11 +1023,9 @@ function makeFaceCanvas(expr){
   var c = document.createElement('canvas'); c.width = 256; c.height = 256;
   var g = c.getContext('2d');
   g.clearRect(0, 0, 256, 256);
-  // Soft rosy cheeks
   g.fillStyle = 'rgba(255,112,138,0.42)';
   g.beginPath(); g.ellipse(62, 148, 22, 13, 0, 0, 6.283); g.fill();
   g.beginPath(); g.ellipse(194, 148, 22, 13, 0, 0, 6.283); g.fill();
-  // Cute glossy eyes
   [90, 166].forEach(function(ex){
     g.fillStyle = '#0f1b2e';
     g.beginPath(); g.ellipse(ex, 112, 18, expr === 1 ? 10 : 22, 0, 0, 6.283); g.fill();
@@ -631,7 +1033,6 @@ function makeFaceCanvas(expr){
     g.beginPath(); g.arc(ex - 6, 102, 7, 0, 6.283); g.fill();
     g.beginPath(); g.arc(ex + 6, 118, 3.5, 0, 6.283); g.fill();
   });
-  // Happy smile
   g.strokeStyle = '#0f1b2e'; g.lineWidth = 10; g.lineCap = 'round';
   g.beginPath();
   if(expr === 1){
@@ -707,7 +1108,7 @@ var FS_HEAD = isGL2
 var MAIN_VS = VS_HEAD + [
   'ATTR vec3 aPos;',
   'ATTR vec3 aNrm;',
-  'ATTR vec4 aColSlot;', // rgb + matSlot (0..6 normalized or raw float)
+  'ATTR vec4 aColSlot;',
   'uniform mat4 uModel;',
   'uniform mat4 uVP;',
   'uniform vec3 uBoundsMin;',
@@ -731,13 +1132,14 @@ var MAIN_FS = FS_HEAD + [
   'VARY vec4 vColSlot;',
   'uniform vec3 uCamPos;',
   'uniform vec3 uLightDir;',
-  'uniform int uMode;', // 0=sculta model, 1=city ground, 2=player/block, 3=particle
+  'uniform int uMode;', // 0=sculta model, 1=city ground, 2=player/parkour block, 3=glow/particle/cloud
   'uniform vec3 uTint;',
   'uniform vec3 uWallCol;',
   'uniform vec3 uRoofCol;',
   'uniform vec3 uShutCol;',
   'uniform vec3 uSofaCol;',
   'uniform vec3 uRugCol;',
+  'uniform vec3 uFogCol;',
   'uniform float uAlpha;',
   'uniform vec3 uPlayerPos;',
   'uniform float uEditorGrid;',
@@ -764,7 +1166,9 @@ var MAIN_FS = FS_HEAD + [
   '  float dist = length(uCamPos - vWorld);',
 
   '  if(uMode == 3){',
-  '    vec3 pc = pow(max(uTint, vec3(0.002)), vec3(2.2)) * (0.95 + 0.35 * max(0.0, dot(N, L)));',
+  '    vec3 pc = pow(max(uTint, vec3(0.002)), vec3(2.2)) * (0.98 + 0.35 * max(0.0, dot(N, L)));',
+  '    float f3 = smoothstep(95.0, 520.0, dist) * 0.58;',
+  '    pc = mix(pc, uFogCol, f3);',
   '    OUT(vec4(pow(max(aces(pc), vec3(0.0001)), vec3(1.0/2.2)), uAlpha));',
   '    return;',
   '  }',
@@ -786,32 +1190,25 @@ var MAIN_FS = FS_HEAD + [
   '  float specPow = 36.0;',
 
   '  if(uMode == 1){',
-  '    // Crisp procedural sunny Cartoon City ground: grass blocks, cobblestone town square, sidewalks, asphalt roads & crosswalks!',
   '    vec2 p = vWorld.xz;',
   '    float rSq = length(p);',
   '    float ax = abs(p.x), az = abs(p.y);',
-  '    // Default lush sunny cartoon grass with subtle mow stripes',
   '    float mow = step(0.5, fract((p.x + p.y) * 0.18));',
   '    baseCol = mix(vec3(0.36, 0.74, 0.35), vec3(0.41, 0.78, 0.39), mow);',
-  '    // Sidewalks framing the cross-boulevards',
   '    if(ax < 7.2 || az < 7.2){',
   '      baseCol = vec3(0.84, 0.82, 0.76);',
   '      float swG = gridL(p * 0.5, 1.1);',
   '      baseCol *= (1.0 - swG * 0.08);',
   '    }',
-  '    // Asphalt streets with dashed yellow centerlines & crisp white crosswalks',
   '    if(ax < 5.0 || az < 5.0){',
   '      baseCol = vec3(0.24, 0.27, 0.34);',
-  '      // Yellow dashed center stripes outside town square',
   '      if(rSq > 8.2){',
   '        if(ax < 0.14 && fract(p.y * 0.25) < 0.52) baseCol = vec3(0.98, 0.80, 0.26);',
   '        if(az < 0.14 && fract(p.x * 0.25) < 0.52) baseCol = vec3(0.98, 0.80, 0.26);',
   '      }',
-  '      // White crosswalk zebra stripes right around the Town Square entrances!',
   '      if(ax < 4.4 && az > 7.4 && az < 9.4 && fract(p.x * 1.1) < 0.55) baseCol = vec3(0.95, 0.96, 0.98);',
   '      if(az < 4.4 && ax > 7.4 && ax < 9.4 && fract(p.y * 1.1) < 0.55) baseCol = vec3(0.95, 0.96, 0.98);',
   '    }',
-  '    // Central Town Square Cobblestone Plaza',
   '    if(rSq < 7.8){',
   '      float ring = smoothstep(7.2, 7.8, rSq);',
   '      vec3 plaza = vec3(0.86, 0.82, 0.74);',
@@ -819,21 +1216,24 @@ var MAIN_FS = FS_HEAD + [
   '      plaza *= (1.0 - cob * 0.10);',
   '      baseCol = mix(plaza, vec3(0.70, 0.67, 0.62), ring);',
   '    }',
-  '    // Subtle editor placement grid when in Edit Mode',
   '    if(uEditorGrid > 0.5){',
   '      float eg = gridL(p, 1.15);',
   '      baseCol = mix(baseCol, vec3(0.30, 0.95, 0.86), eg * 0.26);',
   '    }',
   '    specStr = 0.06; specPow = 18.0;',
+  '  } else if(uMode == 2 && N.y > 0.7){',
+  '    // Subtle crisp tile sheen on parkour platform tops for easy depth perception!',
+  '    float pg = gridL(vWorld.xz * 0.5, 1.0);',
+  '    baseCol = mix(baseCol, baseCol * 1.09 + vec3(0.03), pg * 0.35);',
   '  }',
 
-  '  // Dynamic player drop shadow on ground & house floors',
+  '  // Crisp dynamic player drop shadow (extended to 9m for super accurate parkour landings!)',
   '  if(N.y > 0.7 && vWorld.y <= uPlayerPos.y - 0.35){',
   '    float dyP = max(0.0, (uPlayerPos.y - 0.5) - vWorld.y);',
-  '    if(dyP < 5.5){',
+  '    if(dyP < 9.0){',
   '      float dH = length(vWorld.xz - uPlayerPos.xz);',
-  '      float rad = mix(0.58, 0.30, clamp(dyP / 5.0, 0.0, 1.0));',
-  '      ao *= 1.0 - (1.0 - smoothstep(rad * 0.35, rad * 1.15, dH)) * mix(0.48, 0.14, clamp(dyP / 5.0, 0.0, 1.0));',
+  '      float rad = mix(0.60, 0.30, clamp(dyP / 8.5, 0.0, 1.0));',
+  '      ao *= 1.0 - (1.0 - smoothstep(rad * 0.35, rad * 1.15, dH)) * mix(0.52, 0.16, clamp(dyP / 8.5, 0.0, 1.0));',
   '    }',
   '  }',
 
@@ -850,10 +1250,9 @@ var MAIN_FS = FS_HEAD + [
   '  vec3 lit = albedo * (hemi * ao + sunCol * diff * 0.96) + sunCol * spec + skyFill * fres * 0.45;',
   '  if(isGlow > 0.5) lit += albedo * 0.85;',
 
-  '  // Crisp sunny storybook atmospheric mist at far horizon',
-  '  float fog = smoothstep(38.0, 115.0, dist) * 0.72;',
-  '  vec3 fogCol = vec3(0.45, 0.72, 0.98);',
-  '  lit = mix(lit, fogCol, fog);',
+  '  // Long-range atmospheric depth so you can see 300m up from the ground & city rooftops from 300m!',
+  '  float fog = smoothstep(85.0, 460.0, dist) * 0.62;',
+  '  lit = mix(lit, uFogCol, fog);',
 
   '  OUT(vec4(pow(max(aces(lit), vec3(0.0001)), vec3(1.0/2.2)), uAlpha));',
   '}'
@@ -905,6 +1304,7 @@ var mLoc = {
   uShutCol: gl.getUniformLocation(progMain, 'uShutCol'),
   uSofaCol: gl.getUniformLocation(progMain, 'uSofaCol'),
   uRugCol:  gl.getUniformLocation(progMain, 'uRugCol'),
+  uFogCol:  gl.getUniformLocation(progMain, 'uFogCol'),
   uAlpha:   gl.getUniformLocation(progMain, 'uAlpha'),
   uPlayerPos: gl.getUniformLocation(progMain, 'uPlayerPos'),
   uEditorGrid: gl.getUniformLocation(progMain, 'uEditorGrid')
@@ -948,10 +1348,11 @@ function makeRoundedBox(hx, hy, hz, col){
 }
 
 var groundMesh = (function(){
-  var s = 120;
+  var s = 150;
   return makeFloatMesh([-s,0,-s, -s,0,s, s,0,s, s,0,-s], [0,1,0,0,1,0,0,1,0,0,1,0], [1,1,1,0, 1,1,1,0, 1,1,1,0, 1,1,1,0], [0,1,2,0,2,3]);
 })();
 var playerMesh = makeRoundedBox(HALF, HALF, HALF, rgb('#2ee6c8'));
+var unitBox    = makeRoundedBox(1.0, 0.5, 1.0, [1, 1, 1]); // scale (hw, thick, hd) cleanly!
 var blockMesh  = makeRoundedBox(1.1, 0.6, 1.1, [1, 1, 1]);
 var partMesh   = makeRoundedBox(0.5, 0.5, 0.5, [1, 1, 1]);
 
@@ -976,7 +1377,7 @@ var faceTextures = [0, 1].map(function(e){
 var scultaMeshes = {};
 async function loadCityPack(){
   try{
-    var resp = await fetch('assets/city-pack.twz');
+    var resp = await fetch((IN_SUB ? '../' : '') + 'assets/city-pack.twz');
     var rawBuf = await resp.arrayBuffer();
     var head = new Uint8Array(rawBuf, 0, 2);
     var buf = rawBuf;
@@ -1019,15 +1420,15 @@ async function loadCityPack(){
 
 /* ==================== PHYSICS & INTERACTION ==================== */
 function surfaceAt(x, z, footY){
-  var best = 0;
+  var best = 0, bestCol = null;
   for(var i = 0; i < colliders.length; i++){
     var b = colliders[i];
-    if(b.isDoor && b.house.doorAng > 0.55) continue; // open door lets you walk right through!
+    if(b.isDoor && b.house.doorAng > 0.55) continue;
     if(x + HALF > b.x - b.hw && x - HALF < b.x + b.hw && z + HALF > b.z - b.hd && z - HALF < b.z + b.hd){
-      if(b.y1 <= footY + 0.32 && b.y1 > best) best = b.y1;
+      if(b.y1 <= footY + 0.36 && b.y1 > best){ best = b.y1; bestCol = b; }
     }
   }
-  return best;
+  return { y: best, col: bestCol };
 }
 function overlaps(b, x, y, z){
   if(b.isDoor && b.house.doorAng > 0.55) return false;
@@ -1042,10 +1443,10 @@ function interact(){
   if(G.nearPieTarget){
     if(G.nearPieTarget.isHouse){
       G.nearPieTarget.house.pieEaten = true;
-      showToast('YUM! CHERRY PIE IN ' + G.nearPieTarget.house.name.toUpperCase() + '!');
+      showToast('🥧 YUM! CHERRY PIE IN ' + G.nearPieTarget.house.name.toUpperCase() + '!');
     } else {
       G.nearPieTarget.drop.eaten = true;
-      showToast('YUM! STREET CHERRY PIE!');
+      showToast('🥧 YUM! STREET CHERRY PIE!');
     }
     sfxPie();
     faceHappyT = 1.4;
@@ -1060,9 +1461,32 @@ function interact(){
   }
 }
 
+var simTime = 0;
+var fireworkT = 0;
 function step(dt){
+  simTime += dt;
   var p = G.p;
   if(faceHappyT > 0) faceHappyT = Math.max(0, faceHappyT - dt);
+
+  // 1. Update Moving Parkour Platforms & track exact frame delta (dx, dy, dz) for player carry!
+  for(var mi = 0; mi < parkourPlats.length; mi++){
+    var pl = parkourPlats[mi];
+    if(pl.moveAxis === 't'){
+      var ox = pl.x, oz = pl.z;
+      var s = Math.sin(simTime * pl.moveSpd + pl.movePh) * pl.moveAmp;
+      pl.x = pl.bx + pl.moveDirX * s;
+      pl.z = pl.bz + pl.moveDirZ * s;
+      pl.dx = pl.x - ox;
+      pl.dz = pl.z - oz;
+      if(pl.collider){ pl.collider.x = pl.x; pl.collider.z = pl.z; }
+    }
+  }
+
+  // Carry player smoothly if standing on a moving platform!
+  if(!ED.active && p.grounded && G.standPlat){
+    p.x += G.standPlat.dx;
+    p.z += G.standPlat.dz;
+  }
 
   // Move vector relative to camera yaw
   var ix = input.kx + input.sx, iz = input.kz + input.sy;
@@ -1073,11 +1497,10 @@ function step(dt){
   var wz = -ix * sy + iz * cy;
 
   if(ED.active){
-    // In Edit Mode, WASD / joystick pans the editor focus smoothly across the city!
     ED.gx = Math.max(-WORLD_R + 2, Math.min(WORLD_R - 2, ED.gx + wx * 16 * dt));
     ED.gz = Math.max(-WORLD_R + 2, Math.min(WORLD_R - 2, ED.gz + wz * 16 * dt));
   } else {
-    var accel = p.grounded ? 14 : 6.5;
+    var accel = p.grounded ? 14.5 : 7.0;
     var k = Math.min(1, accel * dt);
     p.vx += (wx * SPEED - p.vx) * k;
     p.vz += (wz * SPEED - p.vz) * k;
@@ -1085,6 +1508,7 @@ function step(dt){
     if(input.jumpBuf > 0){
       if(p.grounded || input.coyote > 0){
         p.vy = JUMP1; p.grounded = false; p.jumps = 1; input.jumpBuf = 0; input.coyote = 0;
+        G.standPlat = null;
         p.sy = 1.24; p.sxz = 0.85; sfxJump(false);
         puff(p.x, p.y - HALF + 0.05, p.z, 6, [0.95, 0.97, 1.0], 0.8, 0.7);
       } else if(p.jumps < 2){
@@ -1100,33 +1524,65 @@ function step(dt){
     var prevY = p.y;
     p.y += p.vy * dt;
 
-    var surf = surfaceAt(p.x, p.z, prevY - HALF + 0.05);
+    var surfInfo = surfaceAt(p.x, p.z, prevY - HALF + 0.06);
+    var surf = surfInfo.y, scol = surfInfo.col;
     if(p.vy <= 0 && p.y - HALF <= surf){
-      // Check if landing on a bouncy cartoon sofa!
-      var hitBouncy = false;
-      for(var bi = 0; bi < colliders.length; bi++){
-        var cb = colliders[bi];
-        if(cb.bouncy && Math.abs(cb.y1 - surf) < 0.06 && p.x + HALF > cb.x - cb.hw && p.x - HALF < cb.x + cb.hw && p.z + HALF > cb.z - cb.hd && p.z - HALF < cb.z + cb.hd){
-          hitBouncy = true; break;
-        }
-      }
-      if(hitBouncy && Math.abs(p.vy) > 3.2){
+      var isSuper = !!(scol && scol.superBounce);
+      var isBouncy = !!(scol && scol.bouncy);
+      if(isSuper){
         p.y = surf + HALF;
-        p.vy = Math.min(11.2, Math.abs(p.vy) * 0.95 + 3.5);
-        p.grounded = false; p.jumps = 1;
+        p.vy = 16.4; // Juicy Sky Sofa / Bounce Pad super-launch (+5.8m + double jump = 7.7m)!
+        p.grounded = false; p.jumps = 1; G.standPlat = null;
+        p.sy = 1.38; p.sxz = 0.76; faceHappyT = 1.1;
+        sfxBounce(true);
+        puff(p.x, surf + 0.08, p.z, 18, [1.0, 0.84, 0.30], 1.8, 1.4);
+        puff(p.x, surf + 0.08, p.z, 10, [0.32, 0.96, 0.86], 1.5, 1.2);
+      } else if(isBouncy && Math.abs(p.vy) > 3.2){
+        p.y = surf + HALF;
+        p.vy = Math.min(11.4, Math.abs(p.vy) * 0.95 + 3.5);
+        p.grounded = false; p.jumps = 1; G.standPlat = null;
         p.sy = 1.28; p.sxz = 0.82; faceHappyT = 0.9;
-        sfxBounce();
+        sfxBounce(false);
         puff(p.x, surf + 0.06, p.z, 10, [0.98, 0.84, 0.36], 1.2, 1.0);
       } else {
         p.y = surf + HALF; p.vy = 0;
         if(!p.grounded){ p.sy = 0.76; p.sxz = 1.14; }
         p.grounded = true; p.jumps = 0; input.coyote = 0;
+        G.standPlat = (scol && scol.plat) ? scol.plat : null;
+
+        // Track when player joins the Sky Parkour & claim Checkpoints!
+        if(scol && scol.plat){
+          G.onParkour = true;
+          var cpi = scol.plat.cpIdx;
+          if(cpi >= 0){
+            var cp = checkpoints[cpi];
+            if(cpi > G.curCP || !cp.claimed){
+              cp.claimed = true;
+              if(cpi > G.curCP) G.curCP = cpi;
+              faceHappyT = 2.0;
+              if(cp.isSummit){
+                G.summitWon = true;
+                fireworkT = 6.0;
+                sfxSummit();
+                showToast('👑 300m SKY SUMMIT REACHED! ENTER THE PALACE!');
+                for(var fw = 0; fw < 4; fw++){
+                  puff(p.x + (Math.random()-0.5)*6, p.y + 2 + Math.random()*3, p.z + (Math.random()-0.5)*6, 22, [1.0, 0.85, 0.25], 2.8, 2.2);
+                }
+              } else {
+                sfxCheckpoint();
+                showToast('🚩 CHECKPOINT ' + cp.alt + 'm REACHED!' + (cp.alt === 100 || cp.alt === 200 ? ' ENTER THE SKY HOUSE!' : ''));
+                puff(p.x, p.y + 0.5, p.z, 24, [0.30, 0.96, 0.86], 2.0, 1.8);
+              }
+              syncHud();
+            }
+          }
+        }
       }
     } else {
-      if(p.grounded){ input.coyote = 0.11; p.grounded = false; }
+      if(p.grounded){ input.coyote = 0.12; p.grounded = false; G.standPlat = null; }
     }
 
-    // X & Z collisions with smooth 0.26m step-up onto porches & house floors!
+    // X & Z collisions with smooth 0.28m step-up onto porches & house floors!
     p.x += p.vx * dt;
     for(var i = 0; i < colliders.length; i++){
       var bx = colliders[i];
@@ -1160,7 +1616,33 @@ function step(dt){
       p.yaw += d * Math.min(1, dt * 12);
     }
 
-    // Check proximity to EVERY house's door, interior, and cherry pie!
+    // Friendly Checkpoint Safety Net: if climbing above a checkpoint and you fall >14m below it, snap right back!
+    var alt = Math.max(0, p.y - HALF);
+    if(alt > G.bestAlt) G.bestAlt = alt;
+    if(G.onParkour && G.curCP > 0){
+      var activeCP = checkpoints[G.curCP];
+      if(activeCP && p.y < activeCP.y - 14.5 && p.vy < -10){
+        warpToCheckpoint(G.curCP);
+        showToast('🚩 SAVED BACK AT ' + activeCP.alt + 'm CHECKPOINT');
+      }
+    }
+
+    // Live altitude HUD + rail update
+    elAltCur.textContent = alt.toFixed(1);
+    var pct = Math.max(0, Math.min(100, (alt / 300) * 100));
+    elAltFill.style.height = pct.toFixed(1) + '%';
+    elAltDot.style.bottom = pct.toFixed(1) + '%';
+
+    // Summit celebration fireworks!
+    if(fireworkT > 0){
+      fireworkT -= dt;
+      if(Math.random() < dt * 4.5){
+        var cols = [[1,0.85,0.25],[0.28,0.96,0.86],[1,0.45,0.62],[0.65,0.52,1]];
+        puff((Math.random()-0.5)*14, 303 + Math.random()*5, (Math.random()-0.5)*14, 16, cols[(Math.random()*cols.length)|0], 2.5, 2.0);
+      }
+    }
+
+    // Check proximity to EVERY ground house AND all 3 Sky Houses (100m, 200m, 300m)!
     var prevInside = G.insideHouse;
     G.insideHouse = null;
     G.nearDoorHouse = null;
@@ -1169,10 +1651,11 @@ function step(dt){
 
     for(var hi = 0; hi < houses.length; hi++){
       var h = houses[hi], it = h.item;
+      var dyH = p.y - it.y;
+      if(dyH < -1.0 || dyH > 4.2) continue; // Altitude filter so 100m houses & 0m houses never cross-trigger!
       var inv = rotXZ(p.x - it.x, p.z - it.z, -(it.rot || 0));
       var lx = inv[0], lz = inv[1];
-      // Inside this house's cozy room!
-      if(Math.abs(lx) < 3.15 && Math.abs(lz) < 2.65 && p.y < 3.2){
+      if(Math.abs(lx) < 3.15 && Math.abs(lz) < 2.65 && dyH >= 0 && dyH < 3.2){
         G.insideHouse = h;
         if(!h.visited){
           h.visited = true;
@@ -1183,7 +1666,6 @@ function step(dt){
           syncHud();
         }
       }
-      // Door proximity: auto-open smoothly when walking right up to the doorway!
       var doorD = Math.hypot(lx, lz - 2.75);
       if(doorD < 2.25 && !h.doorOpen){
         h.doorOpen = true;
@@ -1193,7 +1675,6 @@ function step(dt){
       }
       if(doorD < bestDoorD){ bestDoorD = doorD; G.nearDoorHouse = h; }
 
-      // Cherry pie on the coffee table at local (0, 0.62, -0.05)!
       if(!h.pieEaten){
         var pieD = Math.hypot(lx, lz + 0.05);
         if(pieD < bestPieD){
@@ -1203,9 +1684,9 @@ function step(dt){
         }
       }
     }
-    for(var pi = 0; pi < pieDrops.length; pi++){
-      var pd = pieDrops[pi];
-      if(pd.eaten) continue;
+    for(var pdi = 0; pdi < pieDrops.length; pdi++){
+      var pd = pieDrops[pdi];
+      if(pd.eaten || Math.abs(p.y - pd.item.y) > 2.5) continue;
       var dd = Math.hypot(p.x - pd.item.x, p.z - pd.item.z);
       if(dd < bestPieD){
         bestPieD = dd;
@@ -1213,7 +1694,7 @@ function step(dt){
       }
     }
 
-    if(prevInside !== G.insideHouse){
+    if(prevInside !== G.insideHouse || ((simTime * 4)|0) !== (((simTime - dt) * 4)|0)){
       syncHud();
     }
     if(G.nearPieTarget){
@@ -1227,10 +1708,10 @@ function step(dt){
     }
   }
 
-  // Smoothly animate every house's hinged 3D door!
+  // Smoothly animate every house's hinged 3D door (ground + sky houses!)
   for(var hi = 0; hi < houses.length; hi++){
     var hh = houses[hi];
-    var targetA = hh.doorOpen ? 1.82 : 0.0; // swings 104° inward cleanly on its left hinge!
+    var targetA = hh.doorOpen ? 1.82 : 0.0;
     hh.doorAng += (targetA - hh.doorAng) * Math.min(1, dt * 8.5);
   }
 
@@ -1246,7 +1727,7 @@ function step(dt){
   }
 }
 
-/* ==================== SMART CAMERA (AUTO-GLIDES COMFORTABLY INSIDE HOUSES!) ==================== */
+/* ==================== SMART CAMERA (GROUND, 300M SKY & INDOOR HOUSES!) ==================== */
 var vpMat = new Float32Array(16), invVP = new Float32Array(16);
 function updateCamera(dt){
   var p = G.p;
@@ -1266,7 +1747,7 @@ function updateCamera(dt){
   EY = Math.max(0.65, cam.ty + Math.sin(desiredPitch) * camDist);
   EZ = cam.tz + Math.cos(camYaw) * Math.cos(desiredPitch) * camDist;
 
-  // Keep camera cleanly inside room walls (inner faces X=+-3.11, Z=+-2.61) with clear over-the-shoulder view!
+  // Keep camera cleanly inside room walls for BOTH ground houses AND 100m/200m/300m Sky Houses!
   if(!ED.active && G.insideHouse){
     var hi = G.insideHouse.item;
     var locCam = rotXZ(EX - hi.x, EZ - hi.z, -(hi.rot || 0));
@@ -1275,7 +1756,7 @@ function updateCamera(dt){
     var wCam = rotXZ(cx, cz, hi.rot || 0);
     EX = hi.x + wCam[0];
     EZ = hi.z + wCam[1];
-    EY = Math.min(2.68, Math.max(1.65, EY));
+    EY = Math.min(hi.y + 2.68, Math.max(hi.y + 1.65, EY));
   }
 }
 
@@ -1296,10 +1777,9 @@ function screenToGround(clientX, clientY){
   var dy = p1[1] - p0[1];
   if(Math.abs(dy) < 1e-4) return null;
   var t = (0 - p0[1]) / dy;
-  if(t < 0 || t > 200) return null;
+  if(t < 0 || t > 240) return null;
   var gx = Math.max(-WORLD_R + 3, Math.min(WORLD_R - 3, p0[0] + (p1[0] - p0[0]) * t));
   var gz = Math.max(-WORLD_R + 3, Math.min(WORLD_R - 3, p0[2] + (p1[2] - p0[2]) * t));
-  // Snap cleanly to 0.5m grid (1.0m for houses)
   var snap = ED.tool === 'house' ? 1.0 : 0.5;
   return [Math.round(gx / snap) * snap, Math.round(gz / snap) * snap];
 }
@@ -1327,11 +1807,11 @@ function placeOrDeleteAt(gx, gz){
     }
     return;
   }
-  // If placing furniture (sofa/pie) inside an existing house, sit cleanly on the house floor (y=0.16)!
   var py = 0;
   if(ED.tool === 'sofa' || ED.tool === 'pie'){
     for(var hi = 0; hi < houses.length; hi++){
       var h = houses[hi].item;
+      if(h.y > 1) continue;
       var loc = rotXZ(gx - h.x, gz - h.z, -(h.rot || 0));
       if(Math.abs(loc[0]) < 3.0 && Math.abs(loc[1]) < 2.5){ py = 0.16; break; }
     }
@@ -1342,10 +1822,10 @@ function placeOrDeleteAt(gx, gz){
   sfxPlace();
   puff(gx, py + 0.6, gz, 16, [0.35, 0.96, 0.86], 1.7, 1.3);
   saveCity(); rebuildWorldFromItems();
-  showToast('PLACED ' + ED.tool.toUpperCase() + (ED.tool === 'house' ? ' (ENTERABLE!)' : '!'));
+  showToast('PLACED ' + (ED.tool === 'pad' ? 'BOUNCE PAD' : ED.tool.toUpperCase()) + (ED.tool === 'house' ? ' (ENTERABLE!)' : '!'));
 }
 
-/* ==================== INPUT HANDLING (KEYBOARD, MOUSE & TOUCH) ==================== */
+/* ==================== INPUT HANDLING ==================== */
 var keys = {};
 window.addEventListener('keydown', function(e){
   keys[e.code] = true;
@@ -1356,7 +1836,12 @@ window.addEventListener('keydown', function(e){
     else interact();
   }
   if(e.code === 'KeyQ' && ED.active){ ED.rot = (ED.rot + 270) % 360; syncEditorUI(); }
-  if(e.code === 'KeyR' && !ED.active){ G.p.x=0; G.p.y=0.6; G.p.z=8.5; G.p.vx=G.p.vy=G.p.vz=0; }
+  if(e.code === 'KeyC' && !ED.active){ warpToCheckpoint(G.curCP); showToast('🚩 WARPED TO ' + checkpoints[G.curCP].label); }
+  if(e.code === 'KeyH' && !ED.active){ warpHome(); }
+  if(e.code === 'KeyR' && !ED.active){
+    if(G.onParkour && G.p.y > 5){ warpToCheckpoint(G.curCP); showToast('🚩 BACK AT ' + checkpoints[G.curCP].label); }
+    else warpHome();
+  }
   if(e.code === 'KeyM'){ toggleMute(); }
 });
 window.addEventListener('keyup', function(e){ keys[e.code] = false; });
@@ -1368,10 +1853,7 @@ function readKeys(dt){
   if(keys.KeyW || keys.ArrowUp)    z -= 1;
   if(keys.KeyS || keys.ArrowDown)  z += 1;
   input.kx = x; input.kz = z;
-  if(!ED.active){
-    if(keys.KeyQ) camYaw += 2.0 * dt;
-    if(keys.KeyE) {} // interact
-  }
+  if(!ED.active && keys.KeyQ) camYaw += 2.0 * dt;
 }
 
 var drag = false, dragMoved = false, lastX = 0, lastY = 0;
@@ -1409,7 +1891,7 @@ window.addEventListener('pointermove', function(e){
   var mdx = e.clientX - lastX, mdy = e.clientY - lastY;
   if(Math.abs(mdx) + Math.abs(mdy) > 3) dragMoved = true;
   camYaw -= mdx * 0.0068;
-  camPitch = Math.max(0.14, Math.min(1.25, camPitch + mdy * 0.0055));
+  camPitch = Math.max(-0.22, Math.min(1.28, camPitch + mdy * 0.0055));
   lastX = e.clientX; lastY = e.clientY;
 });
 window.addEventListener('pointerup', function(e){
@@ -1426,15 +1908,21 @@ window.addEventListener('pointerup', function(e){
 });
 cv.addEventListener('wheel', function(e){
   e.preventDefault();
-  camDistTarget = Math.max(4.5, Math.min(34, camDistTarget + e.deltaY * 0.012));
+  camDistTarget = Math.max(4.5, Math.min(38, camDistTarget + e.deltaY * 0.012));
 }, { passive: false });
 
 // UI Button Bindings
 elBtnEdit.addEventListener('click', toggleEditor);
 elPrompt.addEventListener('click', interact);
+elBtnCP.addEventListener('click', function(){
+  unlockAudio();
+  if(ED.active) toggleEditor();
+  warpToCheckpoint(G.curCP);
+  showToast('🚩 WARPED TO ' + checkpoints[G.curCP].label);
+});
 document.getElementById('jump').addEventListener('pointerdown', function(e){ e.preventDefault(); unlockAudio(); input.jumpBuf = 0.14; });
 document.getElementById('btnPlaceMob').addEventListener('click', function(){ placeOrDeleteAt(ED.gx, ED.gz); });
-document.getElementById('btnHome').addEventListener('click', function(){ G.p.x=0; G.p.y=0.6; G.p.z=8.5; G.p.vx=G.p.vy=G.p.vz=0; });
+document.getElementById('btnHome').addEventListener('click', warpHome);
 function toggleMute(){
   muted = !muted;
   document.getElementById('icoSoundOn').style.display = muted ? 'none' : '';
@@ -1468,7 +1956,26 @@ resize();
 window.addEventListener('resize', resize);
 
 var projMat = new Float32Array(16), viewMat = new Float32Array(16), objMat = new Float32Array(16), tmpMat = new Float32Array(16), ID_MAT = mat4Identity();
-var WHITE = [1, 1, 1], RED_DEL = [1.0, 0.35, 0.42];
+var WHITE = [1, 1, 1], RED_DEL = [1.0, 0.35, 0.42], CLOUD_COL = [0.98, 0.99, 1.0];
+var GOLD_GLOW = [1.0, 0.85, 0.32], TEAL_GLOW = [0.22, 0.96, 0.84], PAD_PINK = [1.0, 0.44, 0.64];
+
+function skyColorAt(y){
+  var t = Math.max(0, Math.min(1, y / 300));
+  // 0m Sunny Blue -> 150m Deep Sky Azure -> 300m Royal Twilight Indigo
+  var r, g, b;
+  if(t < 0.5){
+    var u = t * 2;
+    r = 0.42 + (0.24 - 0.42) * u;
+    g = 0.69 + (0.50 - 0.69) * u;
+    b = 0.96 + (0.90 - 0.96) * u;
+  } else {
+    var u2 = (t - 0.5) * 2;
+    r = 0.24 + (0.11 - 0.24) * u2;
+    g = 0.50 + (0.20 - 0.50) * u2;
+    b = 0.90 + (0.52 - 0.90) * u2;
+  }
+  return [r, g, b];
+}
 
 function drawM(mesh, modelMat, mode, tint, theme, alpha){
   if(!mesh) return;
@@ -1497,17 +2004,12 @@ function drawHouseAssembly(x, y, z, deg, themeIdx, doorAng, pieEaten, tint, alph
   var rad = deg * Math.PI / 180;
   var baseM = mat4TRS(new Float32Array(16), x, y, z, rad, 0, 0, 1, 1, 1);
 
-  // 1. Hollow Enterable House Shell
   drawM(scultaMeshes.house_enterable, baseM, 0, tint, th, alpha);
-  // 2. Swinging Hinged Front Door (pivoted at left hinge local (-0.58, 0.16, 2.75)!)
   var doorLoc = mat4TRS(new Float32Array(16), -0.58, 0.16, 2.75, doorAng, 0, 0, 1, 1, 1);
   drawM(scultaMeshes.door_hinged, mat4Mul(tmpMat, baseM, doorLoc), 0, tint, th, alpha);
-  // 3. Cozy Interior Furniture (Rug + Coffee Table + Floor Lamp + Potted Plant + Bookshelf)
   drawM(scultaMeshes.interior_props, baseM, 0, tint, th, alpha);
-  // 4. Plump Cartoon Sofa facing the door!
   var sofaLoc = mat4TRS(new Float32Array(16), 0, 0.16, -1.75, 0, 0, 0, 1, 1, 1);
   drawM(scultaMeshes.sofa, mat4Mul(tmpMat, baseM, sofaLoc), 0, tint, th, alpha);
-  // 5. Steaming Cartoon Cherry Pie right on the coffee table!
   if(!pieEaten){
     var pieLoc = mat4TRS(new Float32Array(16), 0, 0.62, -0.05, 0, 0, 0, 1, 1, 1);
     drawM(scultaMeshes.pie, mat4Mul(tmpMat, baseM, pieLoc), 0, tint, th, alpha);
@@ -1515,14 +2017,15 @@ function drawHouseAssembly(x, y, z, deg, themeIdx, doorAng, pieEaten, tint, alph
 }
 
 function render(t){
+  var sky = skyColorAt(cam.ty);
   gl.viewport(0, 0, cv.width, cv.height);
-  gl.clearColor(0.42, 0.69, 0.96, 1.0); // crisp sunny cartoon sky!
+  gl.clearColor(sky[0], sky[1], sky[2], 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
   gl.disable(gl.CULL_FACE);
   gl.disable(gl.BLEND);
 
-  mat4Persp(projMat, 0.88, cv.width / cv.height, 0.15, 220);
+  mat4Persp(projMat, 0.88, cv.width / cv.height, 0.15, 720);
   mat4LookAt(viewMat, [EX, EY, EZ], [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
   mat4Mul(vpMat, projMat, viewMat);
 
@@ -1530,6 +2033,7 @@ function render(t){
   gl.uniformMatrix4fv(mLoc.uVP, false, vpMat);
   gl.uniform3f(mLoc.uCamPos, EX, EY, EZ);
   gl.uniform3fv(mLoc.uLightDir, LIGHT_DIR);
+  gl.uniform3fv(mLoc.uFogCol, [Math.pow(sky[0], 2.2), Math.pow(sky[1], 2.2), Math.pow(sky[2], 2.2)]);
   gl.uniform3f(mLoc.uPlayerPos, G.p.x, G.p.y, G.p.z);
   gl.uniform1f(mLoc.uEditorGrid, ED.active ? 1.0 : 0.0);
 
@@ -1566,15 +2070,82 @@ function render(t){
     } else if(it.type === 'block'){
       mat4TRS(objMat, it.x, it.y + 0.6, it.z, rad, 0, 0, 1, 1, 1);
       drawM(blockMesh, objMat, 2, tint === RED_DEL ? RED_DEL : THEMES[(it.theme||0)%THEMES.length].roof, THEMES[0], 1.0);
+    } else if(it.type === 'pad'){
+      mat4TRS(objMat, it.x, it.y + 0.24, it.z, rad, 0, 0, 1.35, 0.48, 1.35);
+      drawM(unitBox, objMat, 2, tint === RED_DEL ? RED_DEL : GOLD_GLOW, THEMES[0], 1.0);
+      mat4TRS(objMat, it.x, it.y + 0.50, it.z, rad, 0, 0, 0.95, 0.12, 0.95);
+      drawM(unitBox, objMat, 3, PAD_PINK, THEMES[0], 1.0);
     }
   }
 
-  // 3. Expressive Player Cube + Face Overlay
+  // 3. The 3 Enterable Sky Houses (100m Cloud Cottage, 200m Starlight Villa, 300m Sky King's Palace!)
+  for(var si = 0; si < skyHouseItems.length; si++){
+    var sit = skyHouseItems[si];
+    var sh = houses[housePtr++];
+    drawHouseAssembly(sit.x, sit.y, sit.z, sit.rot || 0, sit.theme || 0, sh ? sh.doorAng : 0, sh ? sh.pieEaten : false, WHITE, 1.0);
+  }
+
+  // 4. 300m Sky Parkour Platforms, Glowing Checkpoints & Sky Props!
+  for(var pi = 0; pi < parkourPlats.length; pi++){
+    var pl = parkourPlats[pi];
+    // Main cartoon slab
+    mat4TRS(objMat, pl.x, pl.y - pl.thick * 0.5, pl.z, 0, 0, 0, pl.hw, pl.thick, pl.hd);
+    drawM(unitBox, objMat, 2, pl.col, THEMES[0], 1.0);
+    // Underside/edge trim accent for crisp 3D depth!
+    if(pl.trimCol){
+      mat4TRS(objMat, pl.x, pl.y - pl.thick - 0.08, pl.z, 0, 0, 0, pl.hw * 0.92, 0.20, pl.hd * 0.92);
+      drawM(unitBox, objMat, 2, pl.trimCol, THEMES[0], 1.0);
+    }
+    // Glowing Checkpoint / Start Beacon Pillars
+    if(pl.hasBeacons){
+      var cpClaimed = pl.cpIdx >= 0 && checkpoints[pl.cpIdx] && checkpoints[pl.cpIdx].claimed;
+      var bCol = (pl.isStart || cpClaimed) ? TEAL_GLOW : GOLD_GLOW;
+      var bxOff = Math.min(pl.hw - 0.35, 3.6);
+      var bzOff = pl.hd > 4 ? pl.hd - 0.55 : 0;
+      for(var side = -1; side <= 1; side += 2){
+        mat4TRS(objMat, pl.x + side * bxOff, pl.y + 1.15, pl.z + bzOff, 0, 0, 0, 0.18, 2.3, 0.18);
+        drawM(unitBox, objMat, 2, WHITE, THEMES[0], 1.0);
+        var bob = Math.sin(t * 3.0 + pi) * 0.12;
+        mat4TRS(objMat, pl.x + side * bxOff, pl.y + 2.55 + bob, pl.z + bzOff, t * 1.4, 0.4, 0.4, 0.32, 0.64, 0.32);
+        drawM(unitBox, objMat, 3, bCol, THEMES[0], 1.0);
+      }
+    }
+  }
+  for(var ki = 0; ki < parkourProps.length; ki++){
+    var pr = parkourProps[ki];
+    var prad = (pr.rot || 0) * Math.PI / 180;
+    if(pr.type === 'sky_sofa'){
+      mat4TRS(objMat, pr.x, pr.y, pr.z, prad, 0, 0, 1, 1, 1);
+      drawM(scultaMeshes.sofa, objMat, 0, WHITE, THEMES[(pr.theme||0)%THEMES.length], 1.0);
+    } else if(pr.type === 'fountain'){
+      mat4TRS(objMat, pr.x, pr.y, pr.z, prad, 0, 0, 1, 1, 1);
+      drawM(scultaMeshes.fountain, objMat, 0, WHITE, THEMES[2], 1.0);
+    } else if(pr.type === 'tree'){
+      mat4TRS(objMat, pr.x, pr.y, pr.z, prad, 0, 0, 1, 1, 1);
+      drawM(scultaMeshes.tree, objMat, 0, WHITE, THEMES[0], 1.0);
+    } else if(pr.type === 'lamp'){
+      mat4TRS(objMat, pr.x, pr.y, pr.z, prad, 0, 0, 1, 1, 1);
+      drawM(scultaMeshes.streetlamp, objMat, 0, WHITE, THEMES[0], 1.0);
+    }
+  }
+
+  // 5. Fluffy Cartoon Sky Clouds drifting around the 300m Spire!
+  for(var ci = 0; ci < skyClouds.length; ci++){
+    var cl = skyClouds[ci];
+    var ca = cl.ang + t * cl.spd;
+    var cx = Math.cos(ca) * cl.rad, cz = Math.sin(ca) * cl.rad;
+    mat4TRS(objMat, cx, cl.y, cz, -ca, 0, 0, cl.sx, cl.sy, cl.sz);
+    drawM(unitBox, objMat, 3, CLOUD_COL, THEMES[0], 1.0);
+    mat4TRS(objMat, cx + cl.sx * 0.45, cl.y + cl.sy * 0.35, cz, -ca, 0, 0, cl.sx * 0.65, cl.sy * 0.85, cl.sz * 0.78);
+    drawM(unitBox, objMat, 3, CLOUD_COL, THEMES[0], 1.0);
+  }
+
+  // 6. Expressive Player Cube
   var p = G.p;
   var pMat = mat4TRS(new Float32Array(16), p.x, p.y, p.z, p.yaw, p.tiltX, p.tiltZ, p.sxz, p.sy, p.sxz);
   drawM(playerMesh, pMat, 2, WHITE, THEMES[0], 1.0);
 
-  // 4. Particles
+  // 7. Particles
   for(var k = 0; k < G.parts.length; k++){
     var pt = G.parts[k];
     var sc = pt.r * Math.max(0.1, pt.life / pt.max);
@@ -1582,7 +2153,7 @@ function render(t){
     drawM(partMesh, objMat, 3, pt.col, THEMES[0], 1.0);
   }
 
-  // 5. Translucent 3D Ghost Preview in City Editor Mode!
+  // 8. Translucent 3D Ghost Preview in City Editor Mode!
   if(ED.active && ED.tool !== 'delete'){
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -1609,12 +2180,15 @@ function render(t){
     } else if(ED.tool === 'block'){
       mat4TRS(objMat, ED.gx, 0.6, ED.gz, gRad, 0, 0, 1, 1, 1);
       drawM(blockMesh, objMat, 2, THEMES[ED.theme].roof, THEMES[0], 0.60);
+    } else if(ED.tool === 'pad'){
+      mat4TRS(objMat, ED.gx, 0.24, ED.gz, gRad, 0, 0, 1.35, 0.48, 1.35);
+      drawM(unitBox, objMat, 2, GOLD_GLOW, THEMES[0], 0.65);
     }
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   }
 
-  // 6. Player Face Decal
+  // 9. Player Face Decal
   if(mLoc.aPos >= 0) gl.disableVertexAttribArray(mLoc.aPos);
   if(mLoc.aNrm >= 0) gl.disableVertexAttribArray(mLoc.aNrm);
   if(mLoc.aColSlot >= 0) gl.disableVertexAttribArray(mLoc.aColSlot);
@@ -1637,6 +2211,7 @@ function render(t){
 }
 
 /* ==================== BOOTSTRAP ==================== */
+buildParkourCourse();
 loadSavedCity();
 rebuildWorldFromItems();
 syncEditorUI();
@@ -1657,11 +2232,14 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 
-// Debug / preview hooks
+// Debug / verification hooks
 window.__G = G;
 window.__ED = ED;
 window.__houses = function(){ return houses; };
-window.__tp = function(x, y, z, yaw){ G.p.x = x; G.p.y = y; G.p.z = z; if(yaw != null) camYaw = yaw; };
+window.__plats = function(){ return parkourPlats; };
+window.__cps = function(){ return checkpoints; };
+window.__tp = function(x, y, z, yaw, pitch){ G.p.x = x; G.p.y = y; G.p.z = z; G.p.vx=G.p.vy=G.p.vz=0; if(yaw != null) camYaw = yaw; if(pitch != null) camPitch = pitch; snapCamera(); };
+window.__warpCP = warpToCheckpoint;
 window.__toggleEdit = toggleEditor;
 })();
 </script>

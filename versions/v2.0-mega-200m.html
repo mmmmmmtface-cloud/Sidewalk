@@ -319,6 +319,7 @@
     <div class="top-right">
       <div class="pill" id="time">0.0s</div>
       <select class="ver-select" id="verSelect" aria-label="Switch game version" title="Switch saved game version">
+        <option value="v3.1">v3.1 · 300m Sky Parkour</option>
         <option value="v3.0">v3.0 · City + Editor</option>
         <option value="v2.4">v2.4 · Single 108m</option>
         <option value="v2.3">v2.3 · Center + Walls</option>
@@ -389,7 +390,8 @@
   sel.addEventListener('change', function(){
     var inSub = window.location.pathname.indexOf('/versions/') !== -1;
     var map = {
-      'v3.0': inSub ? '../index.html' : 'index.html',
+      'v3.1': inSub ? '../index.html' : 'index.html',
+      'v3.0': inSub ? 'v3.0-city-editor.html' : 'versions/v3.0-city-editor.html',
       'v2.4': inSub ? 'v2.4-single-tower.html' : 'versions/v2.4-single-tower.html',
       'v2.3': inSub ? 'v2.3-center-and-walls.html' : 'versions/v2.3-center-and-walls.html',
       'v2.2': inSub ? 'v2.2-tower-enemies.html' : 'versions/v2.2-tower-enemies.html',

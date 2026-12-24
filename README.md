@@ -1,17 +1,19 @@
-# Sidewalk — Cube Hopper v3.0 (Cartoon City & City Editor)
+# Sidewalk — Cube Hopper v3.1 (Cartoon City + 300m Sky Parkour & Editor)
 
-A crisp, zero-dependency 3D platformer, walkable **Cartoon City**, and **in-game City Editor** built with pure vanilla WebGL2 (no Three.js) and smooth cartoon 3D models created with **Sculta 0.5.0**:
+A crisp, zero-dependency 3D platformer, walkable **Cartoon City**, **300m Sky Parkour**, and **in-game City Editor** built with pure vanilla WebGL2 (no Three.js) and smooth cartoon 3D models created with **Sculta 0.5.0**:
 
-- **Walk Into Literally Every House:** Every house in the city has a real swinging hinged 3D **Door** and a full furnished living room inside — complete with a bouncy **Sculta Sofa**, **Coffee Table**, **Cherry Pie**, rug, glowing floor lamp, potted plant, and bookshelf!
-- **Built-In City Editor (`EDIT CITY` / `B`):** Click anywhere to place new enterable **Houses**, **Sofas**, **Pies**, **Trees**, **Streetlamps**, **Fountains**, or **Jump Blocks** — rotate 90°, switch color themes (`Terracotta`, `Mint`, `Sunny`, `Sky Blue`, `Lavender`, `Coral`), undo/delete, auto-saved to your browser, and immediately walk inside every house you place!
+- **300m Cartoon Sky Parkour:** Starting right behind Town Square, climb 112 colorful platforms, moving sky platforms, and super-bouncy Sculta sky sofas all the way up to **300m**—with checkpoints every 25m and **3 enterable Sky Houses** at **100m** (*Cloud Cottage*), **200m** (*Starlight Villa*), and **300m** (*Sky King's Palace*)!
+- **Walk Into Literally Every House:** Every ground and sky house has a real swinging hinged 3D **Door** and a full furnished living room inside — complete with a bouncy **Sculta Sofa**, **Coffee Table**, **Cherry Pie**, rug, glowing floor lamp, potted plant, and bookshelf!
+- **Built-In City Editor (`EDIT CITY` / `B`):** Click anywhere to place new enterable **Houses**, **Sofas**, **Pies**, **Trees**, **Streetlamps**, **Fountains**, **Jump Blocks**, or **Super Bounce Pads** — rotate 90°, switch color themes (`Terracotta`, `Mint`, `Sunny`, `Sky Blue`, `Lavender`, `Coral`), undo/delete, auto-saved to your browser, and immediately walk inside every house you place!
 
-**Play latest (v3.0 · City + Editor):** https://mmmmmmtface-cloud.github.io/Sidewalk/
+**Play latest (v3.1 · 300m Sky Parkour):** https://mmmmmmtface-cloud.github.io/Sidewalk/
 
 ## Saved Versions (All Playable)
 
 | Version | Highlights | Direct Link |
 | :--- | :--- | :--- |
-| **v3.0 (Latest)** | Walkable **Cartoon City** (enter every house with swinging doors, sofas & cherry pies!) + live **City Editor** to build & customize your own town | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v3.0-city-editor.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.0-city-editor.html) |
+| **v3.1 (Latest)** | Cartoon City + Editor + towering **300m Sky Parkour** (112 platforms, moving pads, bouncy Sculta sofas, 25m checkpoints, enterable Sky Houses at **100m**, **200m**, and **300m**, + Bounce Pad editor tool) | [`index.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/) / [`v3.1-city-parkour.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.1-city-parkour.html) |
+| **v3.0** | Walkable **Cartoon City** (enter every house with swinging doors, sofas & cherry pies!) + live **City Editor** to build & customize your own town | [`v3.0-city-editor.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v3.0-city-editor.html) |
 | **v2.4** | Based on v2.2 with **one single `1.8×` (`108m`) tower**, **zero floating platforms up**, and enemies patrolling the climb | [`v2.4-single-tower.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.4-single-tower.html) |
 | **v2.3** | Single colossal `3.35×` (`201m`) tower dead-center in a `112m × 112m` room with 48 tower-only enemies + 50–70% harder enemy-free 4-wall parkour gauntlet | [`v2.3-center-and-walls.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.3-center-and-walls.html) |
 | **v2.2** | 3D Tower Enemies (Patrollers, Hoppers, Orbit Drones) with Mario-style stomp-bounce & knockback on the 208m giant tower | [`v2.2-tower-enemies.html`](https://mmmmmmtface-cloud.github.io/Sidewalk/versions/v2.2-tower-enemies.html) |
@@ -25,9 +27,10 @@ A crisp, zero-dependency 3D platformer, walkable **Cartoon City**, and **in-game
 
 - **Move:** `WASD` or Arrow keys (mobile: bottom-left virtual joystick)
 - **Jump / Double Jump:** `Space` (mobile: `JUMP` button)
-- **Stomp Enemies:** Land on top of Center Tower enemies to bounce higher & refresh your double jump
-- **Race AI Mode:** Click **`RACE AI`** (`CHILL` / `PRO` / `TURBO`) to race the AI rival up the **201m center tower**
-- **Warp to Checkpoint:** `C` (or tap the flag icon in the HUD)
-- **Camera Orbit / Zoom:** Drag to orbit (`Q`/`E`), scroll wheel to zoom
-- **Version Switcher:** Use the **`v2.3 · Center + Walls`** selector in the top-right HUD
-- **Restart / Mute:** `R` / `M`
+- **Interact (Doors & Cherry Pies):** `E` or tap the action chip (doors also auto-open as you walk up!)
+- **Warp to Checkpoint / Parkour Start:** `C` or click the **`🚩`** pill in the HUD
+- **Return to Town Square:** `H` or click the **`🏠`** button
+- **Toggle City Editor:** `B` or click **`✏️ EDIT CITY`** (`Q`/`E` rotate, click to place/delete)
+- **Camera Orbit / Zoom:** Drag to orbit, scroll wheel to zoom
+- **Version Switcher:** Use the **`v3.1 · 300m Sky Parkour`** selector in the top-right HUD
+- **Mute:** `M`
